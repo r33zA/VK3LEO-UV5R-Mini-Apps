@@ -1,2 +1,33 @@
-# VK3LEO-UV5R-Mini-Apps
-Apps and utilities for Open-UV5R-Mini.
+# VK3LEO UV5R Mini Apps
+
+Independent Australian-focused apps for [Open-UV5R-Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini).
+
+| App | Version | Status |
+| --- | --- | --- |
+| [VK HAM REF](../../tree/dev/vk-ham-ref) | 0.1 | Development preview; hardware test pending |
+
+No stable app release yet. The [dev branch](../../tree/dev) contains the first development build.
+
+## First build
+
+1. Open [Make an App](https://megathelegend.github.io/Open-UV5R-Mini/remote.html#make) in a supported Chromium browser.
+2. Choose **Open files** and select the dev branch's `vk-ham-ref/manifest.json` and `vk-ham-ref/vk-ham-ref.c` together.
+3. Click **Build**. Verify the name and version. Do not install if compilation reports errors.
+4. After a successful build, connect the Mini normally, approve **Build and install** and confirm with MENU on the handset.
+5. Open MENU > APPS > VK HAM REF. Test all seven sections, scroll limits, shortcuts, exit and normal radio operation.
+
+Alternatively, try adding the [dev branch URL](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) to the Web Apps Manager's third-party repositories. Repository discovery has not yet been tested.
+
+This app does not request a fixed module ID. It uses the public UI API, makes no RF or settings calls, and does not replace the upstream HAM REF app. No firmware flash is intended. Save a radio backup first. App installation and the vendor toolchain have not been tested for this preview.
+
+## Development
+
+- `main`: tested releases.
+- `dev`: development previews, including 0.1 until handset testing succeeds.
+- Use an app folder containing its source and manifest, following the [upstream app repository format](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps).
+- No separate root apps.json is required.
+- Host tests on dev: `sh tests/run.sh` (requires a C compiler). This tests UI navigation with an API stub, not the actual radio ABI or vendor compiler.
+
+## Licence and acknowledgement
+
+Original project code: MIT (see LICENSE). Developed with AI assistance. Uses the documented Open-UV5R-Mini API; thanks to MegaTheLEGEND and contributors. No upstream app source is bundled or relicensed. The project is independent of upstream.
