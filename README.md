@@ -4,9 +4,9 @@ Independent Australian-focused apps for [Open-UV5R-Mini](https://github.com/Mega
 
 | App | Version | Status |
 | --- | --- | --- |
-| [VK HAM REF](../../tree/dev/vk-ham-ref) | 0.1 | Development preview; hardware test pending |
+| [VK HAM REF](vk-ham-ref/) | 0.1 | Development preview; hardware test pending |
 
-No stable app release yet. The [dev branch](../../tree/dev) contains the first development build.
+No stable app release yet. The [dev branch](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) contains the first development build.
 
 ## First build
 
