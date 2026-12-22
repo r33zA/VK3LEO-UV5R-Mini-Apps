@@ -1,7 +1,7 @@
 {
   "name": "VK HAM REF",
   "title": "Australian Ham Reference",
-  "version": "0.9",
+  "version": "0.10",
   "author": "@r33zA",
   "category": "Tools",
   "description": "Offline Australian radio reference: amateur bands, 80 CB positions, 74 marine allocations, APRS, 60 Australian airports, satellites and phonetic alphabet.",
@@ -9,5 +9,5 @@
   "source": "vk-ham-ref.c",
   "picture": "vk-ham-ref.png",
   "warning": "Development release candidate; data permissions and final validation pending. Reference only.",
-  "news": "Audit wording refinements, consistent numeric-entry cancellation and expanded regression tests. Frequencies unchanged."
+  "news": "Read-only pages scroll directly without a selection highlight; menu and directory highlights retained. Reference data unchanged."
 }

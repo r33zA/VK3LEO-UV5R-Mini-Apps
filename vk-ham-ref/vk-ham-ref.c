@@ -1,11 +1,11 @@
-/* VK HAM REF 0.9: Australian radio quick reference.
+/* VK HAM REF 0.10: Australian radio quick reference.
  * Original code using the Open-UV5R-Mini public app API.
  * No radio tuning, transmitting, settings writes or persistent storage.
  * SPDX-License-Identifier: MIT
  */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.9"
+#define APP_VERSION "0.10"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define ROWS 9
@@ -160,7 +160,7 @@ static const char *const calls[] = {
     "SEE ACMA POLICY"
 };
 static const char *const about[] = {
-    "VK HAM REF 0.9", "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
+    "VK HAM REF " APP_VERSION, "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
     "ACMA / AMSA GUIDANCE", "REFERENCE ONLY", "CHECK CURRENT RULES", "GITHUB: R33ZA"
 };
 
@@ -1324,13 +1324,13 @@ static const Page sat_sections[] = {
 static int sub_tab, sub_selected, airport_tab, airport_selected;
 static int region_tab, region_selected, airport_top, airport_digit;
 static bool airport_invalid;
-static int selected, page, top, cb_ch, cb_top, cb_digit, ref_sel, index_top;
+static int selected, page, top, cb_ch, cb_top, cb_digit, index_top;
 static bool dirty, cb_guide, cb_invalid, mar_info, mar_invalid;
 static int mar_pos, mar_top, mar_digits, mar_number;
 
 static void enter(void)
 {
-    selected = 0; page = -1; top = 0; ref_sel = index_top = 0;
+    selected = 0; page = -1; top = 0; index_top = 0;
     sub_tab=region_tab=airport_tab=-1; sub_selected=region_selected=airport_selected=airport_top=0;
     airport_digit=-1; airport_invalid=false;
     cb_ch = 1; cb_top = 1; cb_digit = -1;
@@ -1376,7 +1376,7 @@ static int max_top(void)
 static void open_page(int p)
 {
     selected = page = p;
-    ref_sel=0; sub_tab=region_tab=airport_tab=-1; sub_selected=region_selected=airport_selected=airport_top=0;
+    sub_tab=region_tab=airport_tab=-1; sub_selected=region_selected=airport_selected=airport_top=0;
     airport_digit=-1; airport_invalid=false;
     if (p<index_top) index_top=p;
     if (p>=index_top+INDEX_ROWS) index_top=p-INDEX_ROWS+1;
@@ -1391,15 +1391,6 @@ static void select_index(int p)
     selected=p;
     if(p<index_top) index_top=p;
     if(p>=index_top+INDEX_ROWS) index_top=p-INDEX_ROWS+1;
-    dirty=true;
-}
-static void select_ref(int p)
-{
-    if(p<0) p=0;
-    if(p>=current_ref()->count) p=current_ref()->count-1;
-    ref_sel=p;
-    if(p<top) top=p;
-    if(p>=top+ROWS) top=p-ROWS+1;
     dirty=true;
 }
 /* Preserve the highlighted row within the viewport where possible. */
@@ -1428,13 +1419,11 @@ static void jump_airport(int delta)
     airport_top=page_top(old,delta,regions[region_tab].count,INDEX_ROWS,0);
     airport_selected=clamp_position(airport_selected,airport_top,airport_top+INDEX_ROWS-1);
 }
-static void jump_ref(int delta)
+/* Read-only pages move the viewport directly; there is no selected row. */
+static void scroll_ref(int delta)
 {
-    int old=top;
-    select_ref(ref_sel+delta);
-    top=page_top(old,delta,current_ref()->count,ROWS,0);
-    if(ref_sel<top) ref_sel=top;
-    if(ref_sel>=top+ROWS) ref_sel=top+ROWS-1;
+    int next=clamp_position(top+delta,0,max_top());
+    if(next!=top) { top=next; dirty=true; }
 }
 static void index_page(void)
 {
@@ -1570,10 +1559,10 @@ static uint16_t ref_color(const char *s)
     return COLOR_TEXT;
 }
 /* Leading frequency token cyan, description white. */
-static void ref_row(int r, const char *s, bool active)
+static void ref_row(int r, const char *s)
 {
     uint16_t color=ref_color(s);
-    if (color!=COLOR_TEXT || active) { row(r,s,active && color==COLOR_DIM?COLOR_TEXT:color,active); return; }
+    if (color!=COLOR_TEXT) { row(r,s,color,false); return; }
     char part[21];
     int n=0;
     bool number=(*s>='0'&&*s<='9')||*s=='-', freq=false;
@@ -1781,9 +1770,10 @@ static void draw(void)
         const Page *p = current_ref();
         Clear(page == CB_PAGE ? "CB GUIDE" : p->title, "");
         for (int i = 0; i < ROWS && top + i < p->count; ++i)
-            ref_row(i, p->lines[top + i], page!=ABOUT_PAGE && top+i==ref_sel);
+            ref_row(i, p->lines[top + i]);
         scrollbar(top, max_top(), ROWS, p->count);
-        footer(page==CB_PAGE?"MENU LIST  EXIT":max_top()>0?"F+UP/DN PAGE  EXIT":"EXIT BACK");
+        footer(page==CB_PAGE?(max_top()>0?"F+UP/DN  MENU/EXIT":"MENU LIST  EXIT"):
+               max_top()>0?"F+UP/DN PAGE  EXIT":"EXIT BACK");
     }
 }
 static AppsResult_t key(KEY_Code_t k)
@@ -1792,19 +1782,19 @@ static AppsResult_t key(KEY_Code_t k)
     if (k == KEY_ACT_EXIT) {
         if (page < 0) return APPS_EXIT;
         if(page==AIR_PAGE && sub_tab==1 && airport_tab>=0) {
-            airport_tab=-1; top=ref_sel=0; dirty=true; return APPS_STAY;
+            airport_tab=-1; top=0; dirty=true; return APPS_STAY;
         }
         if(airport_menu()) {
             if(airport_digit>=0) {
                 airport_digit=-1; airport_invalid=false; dirty=true; return APPS_STAY;
             }
             airport_invalid=false;
-            region_tab=-1; top=ref_sel=0; dirty=true; return APPS_STAY;
+            region_tab=-1; top=0; dirty=true; return APPS_STAY;
         }
         if(sub_tab>=0) {
-            sub_tab=region_tab=airport_tab=-1; top=ref_sel=0; dirty=true; return APPS_STAY;
+            sub_tab=region_tab=airport_tab=-1; top=0; dirty=true; return APPS_STAY;
         }
-        if(page==CB_PAGE && cb_guide) { cb_guide=false; top=ref_sel=0; dirty=true; return APPS_STAY; }
+        if(page==CB_PAGE && cb_guide) { cb_guide=false; top=0; dirty=true; return APPS_STAY; }
         if(page==CB_PAGE && cb_digit>=0) { cb_digit=-1; cb_invalid=false; dirty=true; return APPS_STAY; }
         if(page==MAR_PAGE && !mar_info && mar_digits) { mar_digits=mar_number=0; mar_invalid=false; dirty=true; return APPS_STAY; }
         if(page==MAR_PAGE && mar_info) { mar_info=false; dirty=true; return APPS_STAY; }
@@ -1820,7 +1810,7 @@ static AppsResult_t key(KEY_Code_t k)
         else if(k==KEY_ACT_MENU || (digit>=1 && digit<=COUNT(regions))) {
             if(digit>=1 && digit<=COUNT(regions)) region_selected=digit-1;
             region_tab=region_selected; airport_tab=-1;
-            airport_selected=airport_top=0; top=ref_sel=0;
+            airport_selected=airport_top=0; top=0;
             airport_digit=-1; airport_invalid=false;
         } else return APPS_STAY;
         dirty=true; return APPS_STAY;
@@ -1835,7 +1825,7 @@ static AppsResult_t key(KEY_Code_t k)
                 airport_digit=-1; dirty=true;
                 if(number>=1 && number<=count) {
                     select_airport(number-1);
-                    airport_tab=airport_selected; top=ref_sel=0;
+                    airport_tab=airport_selected; top=0;
                 } else airport_invalid=true;
             }
         } else if(k==KEY_ACT_UP) select_airport(airport_selected-1);
@@ -1844,7 +1834,7 @@ static AppsResult_t key(KEY_Code_t k)
         else if(k==KEY_STAR) jump_airport(INDEX_ROWS);
         else if(k==KEY_ACT_MENU) {
             airport_digit=-1; airport_invalid=false;
-            airport_tab=airport_selected; top=ref_sel=0; dirty=true;
+            airport_tab=airport_selected; top=0; dirty=true;
         }
         return APPS_STAY;
     }
@@ -1857,7 +1847,7 @@ static AppsResult_t key(KEY_Code_t k)
             if(digit>=1 && digit<=n) sub_selected=digit-1;
             sub_tab=sub_selected; region_tab=airport_tab=-1;
             region_selected=airport_selected=airport_top=0;
-            top=ref_sel=0;
+            top=0;
         } else return APPS_STAY;
         dirty=true; return APPS_STAY;
     }
@@ -1895,11 +1885,11 @@ static AppsResult_t key(KEY_Code_t k)
         else if (k == KEY_ACT_DOWN) cb_select(cb_ch + 1);
         else if (k == KEY_HASH) jump_cb(-CB_ROWS);
         else if (k == KEY_STAR) jump_cb(CB_ROWS);
-        else if (k == KEY_ACT_MENU) { cb_guide = true; cb_digit = -1; cb_invalid=false; top = ref_sel = 0; dirty = true; }
+        else if (k == KEY_ACT_MENU) { cb_guide = true; cb_digit = -1; cb_invalid=false; top = 0; dirty = true; }
         return APPS_STAY;
     }
     if (page == CB_PAGE && cb_guide && k == KEY_ACT_MENU) {
-        cb_guide = false; top = ref_sel = 0; dirty = true; return APPS_STAY;
+        cb_guide = false; top = 0; dirty = true; return APPS_STAY;
     }
     if (digit>=0 && digit<=9 && page<0) { open_page(digit==0?ABOUT_PAGE:digit-1); return APPS_STAY; }
     if (k == KEY_ACT_MENU) {
@@ -1911,10 +1901,10 @@ static AppsResult_t key(KEY_Code_t k)
         else if (k == KEY_STAR) select_index(selected+INDEX_ROWS<COUNT(pages)?selected+INDEX_ROWS:COUNT(pages)-1);
     } else {
         if(page!=ABOUT_PAGE) {
-            if(k==KEY_ACT_UP) select_ref(ref_sel-1);
-            else if(k==KEY_ACT_DOWN) select_ref(ref_sel+1);
-            else if(k==KEY_HASH) jump_ref(-ROWS);
-            else if(k==KEY_STAR) jump_ref(ROWS);
+            if(k==KEY_ACT_UP) scroll_ref(-1);
+            else if(k==KEY_ACT_DOWN) scroll_ref(1);
+            else if(k==KEY_HASH) scroll_ref(-ROWS);
+            else if(k==KEY_STAR) scroll_ref(ROWS);
         }
     }
     return APPS_STAY;

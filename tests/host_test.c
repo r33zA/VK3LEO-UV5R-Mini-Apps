@@ -2,35 +2,56 @@
 #include <stdio.h>
 #include <string.h>
 #include "../vk-ham-ref/vk-ham-ref.c"
-static unsigned draws;
+static unsigned draws, row_highlights;
 _Static_assert(COUNT(pages)==10,"main page count");
 _Static_assert(COUNT(regions)==8,"VK region count");
 _Static_assert(COUNT(airport_sections)==60,"airport count");
 _Static_assert(COUNT(marine_channels)==74,"marine count");
-void Clear(const char *a,const char *b) { assert(strlen(a)<=12 && strlen(b)<=20); ++draws; }
+void Clear(const char *a,const char *b) { assert(strlen(a)<=12 && strlen(b)<=20); ++draws; row_highlights=0; }
 void UI_PrintString(const char *s,uint8_t x,uint8_t y,uint16_t fg,uint16_t bg,uint8_t size) {
-    (void)fg; (void)bg;
+    (void)fg;
+    if(bg==COLOR_ACCENT) ++row_highlights;
     if(strlen(s)>20 || x+strlen(s)*6>126) fprintf(stderr,"Overflow: %s at %u\n",s,x);
     assert(strlen(s)<=20 && size==1 && x+strlen(s)*6<=126 && y+8<=128);
 }
-void ST7735S_FillRect(uint8_t x,uint8_t y,uint8_t w,uint8_t h,uint16_t c) { (void)c; assert(x+w<=128 && y+h<=128); }
+void ST7735S_FillRect(uint8_t x,uint8_t y,uint8_t w,uint8_t h,uint16_t c) { if(c==COLOR_ACCENT && w>2) ++row_highlights; assert(x+w<=128 && y+h<=128); }
 static void press(KEY_Code_t k) { assert(key(k)==APPS_STAY); tick(false); }
+static void scroll_checks(void) {
+    const Page *p=current_ref();
+    assert(p->count>0 && top==0);
+    assert(row_highlights==0);
+    int limit=max_top();
+    unsigned before=draws;
+    press(KEY_ACT_UP);
+    assert(top==0 && draws==before && row_highlights==0);
+    press(KEY_ACT_DOWN);
+    assert(top==(limit>0?1:0) && row_highlights==0);
+    assert(draws==before+(limit>0?1u:0u));
+    press(KEY_ACT_UP); assert(top==0 && row_highlights==0);
+    press(KEY_STAR); assert(top==(limit<ROWS?limit:ROWS) && row_highlights==0);
+    press(KEY_HASH); assert(top==0 && row_highlights==0);
+    for(int i=0;i<p->count+2;++i) {
+        int expected=top<limit?top+1:limit;
+        before=draws; int old=top;
+        press(KEY_ACT_DOWN);
+        assert(top==expected && draws==before+(old!=top?1u:0u) && row_highlights==0);
+    }
+    assert(top==limit);
+    for(int i=0;i<p->count+2;++i) {
+        int expected=top>0?top-1:0;
+        press(KEY_ACT_UP); assert(top==expected && row_highlights==0);
+    }
+    assert(top==0);
+}
 static void leaf(void) {
     const Page *p=current_ref();
-    assert(p->count>0);
     unsigned before=draws;
     press(KEY_ACT_MENU); assert(draws==before && current_ref()==p);
     press(KEY_1); assert(draws==before && current_ref()==p);
-    if(page==ABOUT_PAGE) { press(KEY_ACT_DOWN); assert(ref_sel==0 && top==0); return; }
-    press(KEY_STAR); assert(top==(max_top()<ROWS?max_top():ROWS));
-    press(KEY_HASH); assert(top==0 && ref_sel==0);
-    for(int i=0;i<p->count+2;++i) press(KEY_ACT_DOWN);
-    assert(ref_sel==p->count-1 && top==max_top());
-    for(int i=0;i<p->count+2;++i) press(KEY_ACT_UP);
-    assert(top==0 && ref_sel==0);
+    scroll_checks();
 }
 int main(void) {
-    enter(); tick(true); unsigned d=draws; tick(false); assert(draws==d);
+    enter(); tick(true); assert(row_highlights>0); unsigned d=draws; tick(false); assert(draws==d);
     press(KEY_ACT_UP); assert(selected==9); press(KEY_ACT_DOWN); assert(selected==0);
     for(int p=0;p<COUNT(pages);++p) {
         press((KEY_Code_t)(p==ABOUT_PAGE?0:p+1)); assert(page==p);
@@ -45,7 +66,7 @@ int main(void) {
                         const Region *reg=&regions[r];
                         assert(reg->first==total); total+=reg->count;
                         press((KEY_Code_t)(r+1));
-                        assert(airport_menu() && region_tab==r && airport_selected==0);
+                        assert(airport_menu() && region_tab==r && airport_selected==0 && row_highlights>0);
                         for(int j=0;j<reg->count;++j) {
                             if(j) press(KEY_ACT_DOWN);
                             assert(airport_selected==j);
@@ -114,16 +135,18 @@ int main(void) {
             press(KEY_8); press(KEY_ACT_UP); assert(cb_digit==-1 && cb_ch==39);
             cb_select(1); press(KEY_STAR); assert(cb_ch==8 && cb_top==8);
             press(KEY_HASH); assert(cb_ch==1 && cb_top==1);
+            assert(row_highlights>0);
             press(KEY_ACT_MENU); assert(cb_guide);
+            scroll_checks();
             for(int i=0;i<100;++i) press(KEY_ACT_DOWN);
             assert(top==max_top());
-            press(KEY_ACT_MENU); assert(!cb_guide && ref_sel==0 && top==0);
+            press(KEY_ACT_MENU); assert(!cb_guide && top==0 && row_highlights>0);
             press(KEY_ACT_MENU); assert(cb_guide);
             press(KEY_ACT_EXIT); assert(page==CB_PAGE && !cb_guide);
         } else if(p==MAR_PAGE) {
             assert(COUNT(marine_channels)==74);
             for(int i=0;i<COUNT(marine_channels);++i) {
-                marine_select(i); tick(false); press(KEY_ACT_MENU); assert(mar_info);
+                marine_select(i); tick(false); assert(row_highlights>0); press(KEY_ACT_MENU); assert(mar_info && row_highlights==0);
                 press(KEY_ACT_EXIT); assert(page==MAR_PAGE && !mar_info);
             }
             press(KEY_2); press(KEY_1); press(KEY_ACT_MENU);
@@ -160,6 +183,6 @@ int main(void) {
         assert(mar_pos>=0 && mar_pos<COUNT(marine_channels));
         if(airport_menu()) assert(airport_selected>=0 && airport_selected<regions[region_tab].count);
     }
-    puts("PASS: nested menus, 60 airports and two-digit shortcuts, all leaf screens, 80 CB positions, 74 marine rows, navigation, display bounds and 20000 mixed keys");
+    puts("PASS: nested menus, 60 airports and two-digit shortcuts, all leaf screens, 80 CB positions, 74 marine rows, navigation, direct reference scrolling, highlight rules, display bounds and 20000 mixed keys");
     return 0;
 }

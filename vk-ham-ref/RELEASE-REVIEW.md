@@ -43,7 +43,7 @@ No permissions have been obtained. This tracker is an engineering review, not le
 - [ ] Resolve source reuse/attribution and current public dev exposure.
 - [x] Run host tests and record actual compiler results (v0.8 and v0.9, macOS).
 - [x] Build and install v0.9 on the maintainer's radio (user-reported).
-- [ ] Record target app image size, applicable slot limit and exact firmware/hardware details; broader compatibility remains untested.
+- [ ] Record exact target app image size, applicable slot limit and exact firmware/hardware details; the 0.9 app menu photo displays +32K (rounded indicator). Broader compatibility remains untested.
 - [ ] Final README, licence/attribution and genuine hardware photos approved.
 - [x] v0.9 release candidate tested on hardware (22/22 user-reported passes).
 - [ ] Owner approval to merge dev into main and publish v1.0.
@@ -179,3 +179,9 @@ Maintainer reported **22/22 passed** on the v0.9 development release candidate (
 | Normal radio operation after exiting | PASS |
 
 This records the maintainer's hardware report, not an independently observed test or a guarantee of compatibility with other variants. Actual compiled size and peak memory use were not supplied. No application code, data, manifest or release version changed. Data permissions, Kingscote current-cycle primary-source confirmation, documentation/photos and approval to publish remain open. Do not merge to main or publish a stable release yet.
+
+## v0.10 read-only UI refinement — 22 December 2026
+
+Hardware photographs provided by VK3LEO show the v0.9 CB guide selection highlight obscuring warning text, the About page confirming 0.9, and the firmware app menu reporting +32K for VK HAM REF. The displayed value is rounded and is not a RAM or peak stack measurement. Exact target binary size remains open.
+
+Implemented direct viewport scrolling across read-only pages, removed their selection state, preserved highlights on actionable lists, retained warning colours and original data. Upstream app compiler uses two-component version encoding, so incremented minor version to 0.10 instead of 0.9.1 (see [version parser](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/web/lib/userapp.js)). Static comparison confirms all reference data and menu tables unchanged except the About version display. Expanded host tests check row highlights, direct scrolling and no redraw at boundaries. New host and hardware checks pending; v0.9 passes remain historical. No photos uploaded in this commit, no change to main, and permissions remain open.
