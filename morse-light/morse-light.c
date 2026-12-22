@@ -1,13 +1,14 @@
 /* MORSE LIGHT: optical Morse quick messages. Original MIT implementation. */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.2"
+#define APP_VERSION "0.3"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define UNIT_MS 150u
+#define MAX_MESSAGE 40u
 #define COUNT(a) (sizeof(a)/sizeof((a)[0]))
 
-typedef enum { HOME, QUICK, CONFIRM, SEND, RESULT, ABOUT } Screen;
+typedef enum { HOME, QUICK, EDIT, CONFIRM, SEND, RESULT, ABOUT } Screen;
 typedef enum { WAIT_MARK, MARK } Phase;
 typedef enum { FINISHED, STOPPED, INTERRUPTED } Outcome;
 typedef struct { const char *text; bool distress; } Preset;
@@ -26,7 +27,7 @@ static const char *const numerals[] = {
     "-----", ".----", "..---", "...--", "....-", ".....",
     "-....", "--...", "---..", "----."
 };
-static const char *const home_rows[] = {"1 QUICK SEND", "2 ABOUT"};
+static const char *const home_rows[] = {"1 QUICK SEND", "2 NEW MESSAGE", "3 ABOUT"};
 static const char sos_group[] = "...---...";
 
 static const LightFeature_t *lamp;
@@ -36,7 +37,10 @@ static Outcome outcome;
 static unsigned home_pos, preset_pos, letter_pos, element_pos;
 static const char *pattern;
 static uint32_t due;
-static bool dirty, lit, started;
+static bool dirty, lit, started, custom;
+static char message[MAX_MESSAGE+1];
+static TextEntry_t editor;
+static const char *edit_error;
 
 static const char *morse(char c)
 {
@@ -58,6 +62,35 @@ static const char *morse(char c)
     default: return 0;
     }
 }
+static const char *selected_text(void)
+{
+    return custom?message:presets[preset_pos].text;
+}
+static bool distress(void)
+{
+    if(!custom) return presets[preset_pos].distress;
+    return message[0]=='S' && message[1]=='O' && message[2]=='S' && !message[3];
+}
+/* Validate before changing the draft; no unsupported characters are silently
+ * skipped. Only surrounding spaces are removed on a successful review. */
+static const char *validate_message(void)
+{
+    unsigned n=0, first=0;
+    while(n<MAX_MESSAGE && message[n]) {
+        if(message[n]!=' ' && !morse(message[n])) return "UNSUPPORTED SYMBOL";
+        ++n;
+    }
+    while(first<n && message[first]==' ') ++first;
+    while(n>first && message[n-1]==' ') --n;
+    if(n==first) return "ENTER SOME TEXT";
+    unsigned len=n-first;
+    for(unsigned i=0;i<len;++i) {
+        char c=message[first+i];
+        message[i]=(c>='a' && c<='z')?(char)(c-'a'+'A'):c;
+    }
+    message[len]=0;
+    return 0;
+}
 static void set_lamp(bool on)
 {
     if(lamp) lamp->flashlight(on);
@@ -68,11 +101,18 @@ static void show(Screen next)
     screen=next;
     dirty=true;
 }
+static void open_editor(void)
+{
+    custom=true;
+    edit_error=0;
+    TEXT_Start(&editor,message,MAX_MESSAGE,TEXT_FREE);
+    show(EDIT);
+}
 static bool begin_send(void)
 {
     if(!lamp || screen!=CONFIRM) return false;
     letter_pos=element_pos=0;
-    pattern=presets[preset_pos].distress?sos_group:morse(presets[preset_pos].text[0]);
+    pattern=distress()?sos_group:morse(selected_text()[0]);
     if(!pattern) return false;
     phase=WAIT_MARK;
     started=false;
@@ -105,13 +145,13 @@ static void advance(uint32_t now)
             ++element_pos;
             due=now+UNIT_MS;
         } else {
-            const Preset *p=&presets[preset_pos];
-            if(p->distress) { end_send(FINISHED); return; }
+            const char *msg=selected_text();
+            if(distress()) { end_send(FINISHED); return; }
             unsigned gap=3;
             ++letter_pos;
-            while(p->text[letter_pos]==' ') { gap=7; ++letter_pos; }
-            if(!p->text[letter_pos]) { end_send(FINISHED); return; }
-            pattern=morse(p->text[letter_pos]);
+            while(msg[letter_pos]==' ') { gap=7; ++letter_pos; }
+            if(!msg[letter_pos]) { end_send(FINISHED); return; }
+            pattern=morse(msg[letter_pos]);
             if(!pattern) { end_send(INTERRUPTED); return; }
             element_pos=0;
             due=now+UNIT_MS*gap;
@@ -132,17 +172,28 @@ static void footer(const char *str)
     ST7735S_FillRect(0,113,128,1,COLOR_FAINT);
     UI_PrintString(str,2,118,COLOR_TEXT,COLOR_BG,1);
 }
+/* Up to 40 characters, split into two complete 20-column display rows. */
+static void message_rows(unsigned first,const char *msg,uint16_t color)
+{
+    char line[21];
+    for(unsigned r=0;r<2;++r) {
+        unsigned n=0;
+        while(n<20 && *msg) line[n++]=*msg++;
+        line[n]=0;
+        row(first+r,line,color,false);
+    }
+}
 static void draw(void)
 {
-    const Preset *p=&presets[preset_pos];
+    const char *msg=selected_text();
+    bool sos=distress();
     if(screen==HOME) {
         Clear("MORSE LIGHT","");
-        row(0,"OPTICAL SIGNALLING",COLOR_INFO,false);
         for(unsigned i=0;i<COUNT(home_rows);++i)
-            row(i+2,home_rows[i],COLOR_TEXT,i==home_pos);
+            row(i,home_rows[i],COLOR_TEXT,i==home_pos);
         row(6,lamp?"TORCH API READY":"NO LIGHT API",lamp?COLOR_DIM:COLOR_WARN,false);
         row(7,"NO RF TRANSMISSION",COLOR_DIM,false);
-        footer("1-2 MENU OPEN EXIT");
+        footer("1-3 MENU OPEN EXIT");
     } else if(screen==QUICK) {
         Clear("QUICK SEND","");
         for(unsigned i=0;i<COUNT(presets);++i) {
@@ -154,15 +205,29 @@ static void draw(void)
             row(i,label,presets[i].distress?COLOR_WARN:COLOR_TEXT,i==preset_pos);
         }
         footer("1-9 MENU OPEN EXIT");
+    } else if(screen==EDIT) {
+        char line[21];
+        Clear("NEW MESSAGE","");
+        row(0,editor.numbers?"MODE 123":"MODE ABC",COLOR_INFO,false);
+        TEXT_Line(&editor,line,20);
+        row(2,line,COLOR_TEXT,false);
+        char count[8]={(char)('0'+editor.len/10),(char)('0'+editor.len%10),'/', '4','0',0};
+        row(3,count,COLOR_DIM,false);
+        row(4,"2-9 ABC  0 SPACE",COLOR_DIM,false);
+        row(5,"1 PUNCT  # ABC/123",COLOR_DIM,false);
+        row(6,"* DEL  UP/DN CHAR",COLOR_DIM,false);
+        if(edit_error) row(8,edit_error,COLOR_WARN,false);
+        footer("MENU NEXT EXIT BACK");
     } else if(screen==CONFIRM) {
         Clear("CONFIRM SEND","");
-        row(0,p->text,p->distress?COLOR_WARN:COLOR_INFO,false);
-        if(p->distress) {
-            row(1,sos_group,COLOR_INFO,false);
-            row(2,"DISTRESS ONLY",COLOR_WARN,false);
-            row(3,"CALL 000 IF POSSIBLE",COLOR_WARN,false);
+        message_rows(0,msg,sos?COLOR_WARN:COLOR_INFO);
+        if(sos) {
+            row(2,sos_group,COLOR_INFO,false);
+            row(3,"DISTRESS ONLY",COLOR_WARN,false);
+            row(4,"CALL EMERGENCY SVCS",COLOR_WARN,false);
         } else {
-            row(1,"TORCH / NO RF",COLOR_DIM,false);
+            row(3,custom?"CUSTOM MESSAGE":"QUICK MESSAGE",COLOR_DIM,false);
+            row(4,"TORCH / NO RF",COLOR_DIM,false);
         }
         row(5,"8 WPM / ONCE",COLOR_TEXT,false);
         row(6,"150 MS DOT",COLOR_DIM,false);
@@ -170,10 +235,10 @@ static void draw(void)
         footer(lamp?"MENU SEND  EXIT":"EXIT BACK");
     } else if(screen==SEND) {
         char symbol[2]={pattern[element_pos],0};
-        char letter[2]={p->text[letter_pos],0};
+        char letter[2]={msg[letter_pos],0};
         Clear("SENDING","");
-        row(0,p->text,p->distress?COLOR_WARN:COLOR_INFO,false);
-        row(2,p->distress?"SOS GROUP":letter,COLOR_TEXT,false);
+        message_rows(0,msg,sos?COLOR_WARN:COLOR_INFO);
+        row(2,sos?"SOS GROUP":letter,COLOR_TEXT,false);
         row(3,pattern,COLOR_INFO,false);
         row(4,symbol,COLOR_DIM,false);
         row(6,lit?"TORCH ON":"TORCH OFF",lit?COLOR_INFO:COLOR_DIM,false);
@@ -183,9 +248,8 @@ static void draw(void)
         Clear("MORSE LIGHT","");
         row(0,outcome==FINISHED?"MESSAGE COMPLETE":outcome==STOPPED?"SEND STOPPED":"SEND INTERRUPTED",
             outcome==FINISHED?COLOR_INFO:COLOR_WARN,false);
-        row(2,p->text,COLOR_TEXT,false);
+        message_rows(2,msg,COLOR_TEXT);
         row(4,"TORCH OFF",COLOR_DIM,false);
-        row(6,"MENU REVIEW AGAIN",COLOR_TEXT,false);
         footer("MENU REVIEW  EXIT");
     } else {
         Clear("ABOUT","");
@@ -205,12 +269,14 @@ static void enter(void)
           && f->flashlight)?f:0;
     home_pos=preset_pos=letter_pos=element_pos=0;
     pattern=0; started=false; due=0;
+    custom=false; message[0]=0; edit_error=0;
     phase=WAIT_MARK; outcome=STOPPED;
     set_lamp(false);
     show(HOME);
 }
 static void leave(void)
 {
+    if(screen==EDIT) TEXT_End();
     set_lamp(false);
     started=false;
     pattern=0;
@@ -220,22 +286,38 @@ static void leave(void)
 static AppsResult_t key(KEY_Code_t k)
 {
     int digit=KEY_Digit(k);
+    if(screen==EDIT) {
+        TextResult_t result=TEXT_Key(&editor,k,gAppsUptimeMs);
+        edit_error=0;
+        if(result==TEXT_DONE) {
+            edit_error=validate_message();
+            if(edit_error) TEXT_Start(&editor,message,MAX_MESSAGE,TEXT_FREE);
+            else show(CONFIRM);
+        } else if(result==TEXT_CANCEL) show(HOME);
+        dirty=true;
+        return APPS_STAY;
+    }
     if(screen==SEND) {
         if(k==KEY_ACT_EXIT || k==KEY_ACT_MENU) end_send(STOPPED);
         return APPS_STAY;
     }
     if(k==KEY_ACT_EXIT) {
         if(screen==HOME) { set_lamp(false); return APPS_EXIT; }
-        if(screen==CONFIRM || screen==RESULT) show(QUICK);
+        if(screen==CONFIRM || screen==RESULT) {
+            if(custom) open_editor();
+            else show(QUICK);
+        }
         else show(HOME);
         return APPS_STAY;
     }
     if(screen==HOME) {
         if(k==KEY_ACT_UP && home_pos>0) { --home_pos; dirty=true; }
         else if(k==KEY_ACT_DOWN && home_pos+1<COUNT(home_rows)) { ++home_pos; dirty=true; }
-        else if(k==KEY_ACT_MENU || (digit>=1 && digit<=2)) {
-            if(digit>=1 && digit<=2) home_pos=(unsigned)(digit-1);
-            show(home_pos==0?QUICK:ABOUT);
+        else if(k==KEY_ACT_MENU || (digit>=1 && digit<=3)) {
+            if(digit>=1 && digit<=3) home_pos=(unsigned)(digit-1);
+            if(home_pos==0) { custom=false; show(QUICK); }
+            else if(home_pos==1) open_editor();
+            else show(ABOUT);
         }
     } else if(screen==QUICK) {
         if(k==KEY_ACT_UP && preset_pos>0) { --preset_pos; dirty=true; }
@@ -261,4 +343,4 @@ static AppsResult_t tick(bool full)
     return APPS_STAY;
 }
 USER_APP("MORSE LIGHT", enter, key, tick, leave,
-         "1 QUICK SEND\n2 ABOUT\nUP/DN SELECT\n1-9 PICK MESSAGE\nMENU REVIEW/SEND\nMENU/EXIT STOP\nEXIT BACK/LEAVE");
+         "1 QUICK SEND\n2 NEW MESSAGE\n3 ABOUT\nUP/DN SELECT\n1-9 PICK MESSAGE\nMENU REVIEW/SEND\nMENU/EXIT STOP\nEXIT BACK/LEAVE");

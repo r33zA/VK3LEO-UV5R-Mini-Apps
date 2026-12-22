@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 typedef enum {KEY_0,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,
-              KEY_ACT_MENU,KEY_ACT_UP,KEY_ACT_DOWN,KEY_ACT_EXIT,KEY_OTHER} KEY_Code_t;
+              KEY_ACT_MENU,KEY_ACT_UP,KEY_ACT_DOWN,KEY_ACT_EXIT,KEY_OTHER,KEY_HASH,KEY_STAR} KEY_Code_t;
 typedef enum {APPS_STAY,APPS_EXIT} AppsResult_t;
 enum {COLOR_INFO,COLOR_ACCENT,COLOR_TEXT,COLOR_DIM,COLOR_FAINT,COLOR_BG,COLOR_WARN};
 typedef struct {
@@ -21,5 +21,12 @@ static inline int KEY_Digit(KEY_Code_t k) { return k<=KEY_9?(int)k:-1; }
 void Clear(const char *,const char *);
 void UI_PrintString(const char *,uint8_t,uint8_t,uint16_t,uint16_t,uint8_t);
 void ST7735S_FillRect(uint8_t,uint8_t,uint8_t,uint8_t,uint16_t);
+typedef enum {TEXT_CALL,TEXT_NAME,TEXT_FREE} TextKind_t;
+typedef enum {TEXT_EDITING,TEXT_DONE,TEXT_CANCEL} TextResult_t;
+typedef struct {char *buf; uint8_t max,len,kind; bool numbers; int8_t tap_key; uint8_t tap_i; uint32_t tap_ms;} TextEntry_t;
+void TEXT_Start(TextEntry_t *,char *,uint8_t,TextKind_t);
+TextResult_t TEXT_Key(TextEntry_t *,KEY_Code_t,uint32_t);
+void TEXT_Line(const TextEntry_t *,char *,uint8_t);
+void TEXT_End(void);
 #define USER_APP(name,en,ke,ti,le,help) _Static_assert(sizeof(name)<=13,"name too long")
 #endif
