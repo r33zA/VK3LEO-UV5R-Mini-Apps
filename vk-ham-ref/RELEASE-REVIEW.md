@@ -19,7 +19,7 @@ Opened 22 December 2026 against v0.8, commit `37c5fae15a05ca3d574e9ceceed9eabd36
 | Satellites | Rechecked all five displayed satellite profiles against ARISS and AMSAT list dated 17 December 2026; frequency pairs, tones and SO-50 timer match. | Keep dated status warning; recheck near release and review permissions. |
 | Marine | All 74 rows independently compared with ACMA HTML allocation table; zero discrepancies in channel IDs, ship/coast frequencies (including blank directions), and allocation categories. ASM1/ASM2 years match. | Improve selected descriptions and digital/direction labels; statutory cross-check, attribution and final hardware tests remain. |
 | Callsigns and phonetic alphabet | Traditional VK0–VK9 regions, five-year reconfirmation and 12-month assignments verified; all 26 phonetic words checked against ACMA and ICAO spelling guidance. | Clarify VK9 islands and visitor context; document spelling convention. |
-| Airband | Independent recheck of eight of 60 airport profiles (56 selected frequency rows); zero frequency or primary service-label discrepancies in this subset. | Remaining 52 airport profiles, source permissions, screenshot gaps and terminology review. |
+| Airband | All 60 profiles / 262 selected rows compared with source evidence, no numeric discrepancies identified. 59 profiles / 260 rows match official current-cycle references; Kingscote's two rows corroborated by prior ERSA and current secondary sources. | Current-cycle primary evidence for Kingscote, screenshot gaps, terminology and source permissions. See [airport audit](AIRPORT-AUDIT.md). |
 
 ## Data rights — release gate
 
@@ -36,7 +36,8 @@ No permissions have been obtained. This tracker is an engineering review, not le
 ## Acceptance criteria
 
 - [x] Feature-complete v0.8 and user-reported hardware checks.
-- [ ] Full independently documented reference data audit.
+- [ ] Full independently documented reference data audit (airport coverage complete; Kingscote current-cycle primary evidence and remaining wording/statutory caveats open).
+- [x] Static code and memory efficiency review ([report](CODE-REVIEW.md)); target image, RAM and stack measurement remain open.
 - [ ] Resolve source reuse/attribution and current public dev exposure.
 - [x] Run host tests and record actual compiler results (v0.8, macOS; rerun for v0.9).
 - [ ] Check firmware build, app size and compatible hardware.
@@ -115,3 +116,10 @@ All displayed frequencies and their main service labels in these profiles matche
 Total: 56 selected rows across eight profiles, zero discrepancies. YPPD document fetch failed and was not counted. Remaining 52 profiles still require this independent pass; no NOTAM review has been performed. Airport entries are listening references, not a navigation or flight guide.
 
 No application code changed; wording changes are staged as review findings for a later release-candidate commit. Source rights remain unresolved.
+
+
+## Audit pass 3 and final static code review — 22 December 2026
+
+- [Airport audit](AIRPORT-AUDIT.md): remaining 52 airport profiles, 206 rows reviewed. All 60 profiles and 262 displayed rows now compared; no numeric corrections identified. Kingscote remains corroborated rather than independently confirmed from the November official frequency cells. Port Hedland verified using its official DAP chart; Darwin using Defence TERMA 2612. Some PDF screenshots failed, as documented.
+- [Code and memory review](CODE-REVIEW.md): static inspection complete; no critical defects identified. All 830 reference strings fit the 20-character design limit. Small defensive fixes and expanded tests recommended; no compression rewrite justified without measured target size. Existing user-run host test and hardware evidence retained. Actual target binary, stack and RAM measurement still required.
+- No code/version changes. Source rights and final wording review remain release gates before publication.
