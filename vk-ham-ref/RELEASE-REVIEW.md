@@ -42,9 +42,10 @@ No permissions have been obtained. This tracker is an engineering review, not le
 - [x] Static code and memory efficiency review ([report](CODE-REVIEW.md)); target image, RAM and stack measurement remain open.
 - [ ] Resolve source reuse/attribution and current public dev exposure.
 - [x] Run host tests and record actual compiler results (v0.8 and v0.9, macOS).
-- [ ] Check firmware build, app size and compatible hardware.
+- [x] Build and install v0.9 on the maintainer's radio (user-reported).
+- [ ] Record target app image size, applicable slot limit and exact firmware/hardware details; broader compatibility remains untested.
 - [ ] Final README, licence/attribution and genuine hardware photos approved.
-- [ ] v0.9 release candidate tested on hardware.
+- [x] v0.9 release candidate tested on hardware (22/22 user-reported passes).
 - [ ] Owner approval to merge dev into main and publish v1.0.
 
 No app code or version change in this review.
@@ -147,3 +148,34 @@ PASS: nested menus, 60 airports and two-digit shortcuts, all leaf screens, 80 CB
 ```
 
 Strict C11 host compilation and the expanded suite passed. This is a user-run host test against the API stub, not a new firmware build or sanitizer run. Next gate: official builder compilation, hardware regression checklist and target image size recording. Source permissions and other documented release gates remain open. No application files modified by this documentation update.
+
+## v0.9 hardware regression result — 22 December 2026
+
+Maintainer reported **22/22 passed** on the v0.9 development release candidate (application code at `b6fe40edc016bb4362536c1fe566583d92ef937a`).
+
+| Check | Result |
+| --- | --- |
+| Build and install v0.9 | PASS |
+| About displays v0.9 | PASS |
+| App opens and exits normally | PASS |
+| 2M and 70CM | PASS |
+| UHF CB | PASS |
+| APRS / Packet | PASS |
+| Marine VHF | PASS |
+| VK callsign regions | PASS |
+| Airband and airport directory | PASS |
+| Satellites | PASS |
+| Phonetic alphabet | PASS |
+| CB 99 displays INVALID CHANNEL | PASS |
+| CB single-digit entry then EXIT cancels | PASS |
+| Marine single-digit entry then EXIT cancels | PASS |
+| CB guide MENU returns to channel list | PASS |
+| Marine CH70 updated DSC description | PASS |
+| Queensland airport 13 direct entry | PASS |
+| Port Hedland updated AFIS/CTAF description | PASS |
+| Rapid scrolling and page jumps | PASS |
+| Repeated section entry and exit | PASS |
+| No text clipping or display corruption | PASS |
+| Normal radio operation after exiting | PASS |
+
+This records the maintainer's hardware report, not an independently observed test or a guarantee of compatibility with other variants. Actual compiled size and peak memory use were not supplied. No application code, data, manifest or release version changed. Data permissions, Kingscote current-cycle primary-source confirmation, documentation/photos and approval to publish remain open. Do not merge to main or publish a stable release yet.
