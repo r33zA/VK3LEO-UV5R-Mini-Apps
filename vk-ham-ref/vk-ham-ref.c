@@ -63,7 +63,7 @@ static const char *const two[] = {
     "145.4125-145.4875",
     "FM / E1 SHARED IN",
     "145.4875-145.6625",
-    "C DV/DATA IN; D ALSO",
+    "C IN / D SHARED",
     "145.6625-145.8000",
     "FM / E2 SHARED IN",
     "145.800-146.000 SAT",
@@ -487,6 +487,24 @@ static void select_ref(int p)
     if(p>=top+ROWS) top=p-ROWS+1;
     dirty=true;
 }
+/* Preserve the highlighted row within the viewport where possible. */
+static int clamp_position(int v,int lo,int hi)
+{
+    return v<lo?lo:v>hi?hi:v;
+}
+static int page_top(int old,int delta,int count,int visible,int first)
+{
+    int last=first+(count>visible?count-visible:0);
+    return clamp_position(old+delta,first,last);
+}
+static void jump_ref(int delta)
+{
+    int old=top;
+    select_ref(ref_sel+delta);
+    top=page_top(old,delta,pages[page].count,ROWS,0);
+    if(ref_sel<top) ref_sel=top;
+    if(ref_sel>=top+ROWS) ref_sel=top+ROWS-1;
+}
 static void index_page(void)
 {
     page = -1; top = 0; cb_digit = -1;
@@ -504,6 +522,13 @@ static void cb_select(int ch)
 }
 /* Units of 100 Hz; channels 41-80 are the interleaved raster.
  * 61-63 have nominal centres only and are not authorised channels. */
+static void jump_cb(int delta)
+{
+    int old=cb_top;
+    cb_select(cb_ch+delta);
+    cb_top=page_top(old,delta,80,CB_ROWS,1);
+    cb_ch=clamp_position(cb_ch,cb_top,cb_top+CB_ROWS-1);
+}
 static uint32_t cb_freq(int ch)
 {
     return ch <= 40 ? 4764250u + (uint32_t)(ch - 1) * 250u
@@ -660,6 +685,13 @@ static void marine_select(int pos)
     if(pos>=mar_top+MAR_ROWS) mar_top=pos-MAR_ROWS+1;
     mar_digits=mar_number=0; mar_invalid=false; dirty=true;
 }
+static void jump_marine(int delta)
+{
+    int old=mar_top;
+    marine_select(mar_pos+delta);
+    mar_top=page_top(old,delta,COUNT(marine_channels),MAR_ROWS,0);
+    mar_pos=clamp_position(mar_pos,mar_top,mar_top+MAR_ROWS-1);
+}
 static int marine_find(int channel)
 {
     for(int i=0;i<COUNT(marine_channels);++i) {
@@ -786,8 +818,8 @@ static AppsResult_t key(KEY_Code_t k)
             } else { mar_info=true; mar_invalid=false; dirty=true; }
         } else if(k==KEY_ACT_UP) marine_select(mar_pos-1);
         else if(k==KEY_ACT_DOWN) marine_select(mar_pos+1);
-        else if(k==KEY_HASH) marine_select(mar_pos-MAR_ROWS);
-        else if(k==KEY_STAR) marine_select(mar_pos+MAR_ROWS);
+        else if(k==KEY_HASH) jump_marine(-MAR_ROWS);
+        else if(k==KEY_STAR) jump_marine(MAR_ROWS);
         return APPS_STAY;
     }
     if (page == CB_PAGE && !cb_guide) {
@@ -800,8 +832,8 @@ static AppsResult_t key(KEY_Code_t k)
             }
         } else if (k == KEY_ACT_UP) cb_select(cb_ch - 1);
         else if (k == KEY_ACT_DOWN) cb_select(cb_ch + 1);
-        else if (k == KEY_HASH) cb_select(cb_ch - CB_ROWS);
-        else if (k == KEY_STAR) cb_select(cb_ch + CB_ROWS);
+        else if (k == KEY_HASH) jump_cb(-CB_ROWS);
+        else if (k == KEY_STAR) jump_cb(CB_ROWS);
         else if (k == KEY_ACT_MENU) { cb_guide = true; cb_digit = -1; top = ref_sel = 0; dirty = true; }
         return APPS_STAY;
     }
@@ -820,8 +852,8 @@ static AppsResult_t key(KEY_Code_t k)
         if(page!=ABOUT_PAGE) {
             if(k==KEY_ACT_UP) select_ref(ref_sel-1);
             else if(k==KEY_ACT_DOWN) select_ref(ref_sel+1);
-            else if(k==KEY_HASH) select_ref(ref_sel-ROWS);
-            else if(k==KEY_STAR) select_ref(ref_sel+ROWS);
+            else if(k==KEY_HASH) jump_ref(-ROWS);
+            else if(k==KEY_STAR) jump_ref(ROWS);
         }
     }
     return APPS_STAY;

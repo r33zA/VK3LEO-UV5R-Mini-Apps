@@ -26,13 +26,15 @@ int main(void) {
                 key((KEY_Code_t)(ch/10)); tick(false);
                 key((KEY_Code_t)(ch%10)); tick(false); assert(cb_ch==ch);
             }
-            assert(cb_top==74); key(KEY_ACT_DOWN); assert(cb_ch==80);
+            cb_select(1); key(KEY_STAR); assert(cb_ch==8 && cb_top==8); key(KEY_HASH); assert(cb_ch==1 && cb_top==1);
+            cb_select(80); assert(cb_top==74); key(KEY_ACT_DOWN); assert(cb_ch==80);
             key(KEY_9); key(KEY_9); assert(cb_ch==80 && cb_digit==-1);
             key(KEY_HASH); assert(cb_ch==73); key(KEY_STAR); assert(cb_ch==80);
             key(KEY_ACT_MENU); assert(cb_guide); tick(false);
         }
         if(p==MAR_PAGE) {
             assert(COUNT(marine_channels)==74);
+            marine_select(0); key(KEY_STAR); assert(mar_pos==6 && mar_top==6); key(KEY_HASH); assert(mar_pos==0 && mar_top==0);
             for(int i=0;i<COUNT(marine_channels);++i) {
                 marine_select(i); tick(false);
                 key(KEY_ACT_MENU); assert(mar_info); tick(false);
@@ -51,7 +53,8 @@ int main(void) {
             continue;
         }
         if(p!=ABOUT_PAGE) {
-            key(KEY_STAR); assert(ref_sel==(pages[p].count-1<ROWS?pages[p].count-1:ROWS));tick(false);
+            key(KEY_STAR); assert(ref_sel==(pages[p].count-1<ROWS?pages[p].count-1:ROWS));
+            assert(top==(max_top()<ROWS?max_top():ROWS));tick(false);
             key(KEY_HASH); assert(top==0 && ref_sel==0);tick(false);
         }
         for(int i=0;i<100;i++) { key(KEY_ACT_DOWN); tick(false); }
