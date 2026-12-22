@@ -34,13 +34,37 @@ int main(void) {
         if(g) {
             for(int i=0;i<count;++i) {
                 press((KEY_Code_t)(i+1)); assert(sub_tab==i);
-                if(airport_menu()) {
-                    for(int j=0;j<COUNT(airport_sections);++j) {
-                        press((KEY_Code_t)(j+1)); assert(airport_tab==j);
-                        leaf(); press(KEY_ACT_EXIT); assert(airport_menu() && airport_selected==j);
+                if(region_menu()) {
+                    assert(COUNT(airport_sections)==60 && COUNT(regions)==8);
+                    int total=0;
+                    for(int r=0;r<COUNT(regions);++r) {
+                        const Region *reg=&regions[r];
+                        assert(reg->first==total); total+=reg->count;
+                        press((KEY_Code_t)(r+1));
+                        assert(airport_menu() && region_tab==r && airport_selected==0);
+                        for(int j=0;j<reg->count;++j) {
+                            if(j) press(KEY_ACT_DOWN);
+                            assert(airport_selected==j);
+                            int saved=airport_top;
+                            press(KEY_ACT_MENU); assert(airport_tab==j);
+                            assert(current_ref()==&airport_sections[reg->first+j]);
+                            leaf(); press(KEY_ACT_EXIT);
+                            assert(airport_menu() && airport_selected==j && airport_top==saved);
+                        }
+                        press(KEY_HASH);
+                        press(KEY_1); assert(airport_tab==0); press(KEY_ACT_EXIT);
+                        press(KEY_STAR);
+                        assert(airport_selected==(reg->count>INDEX_ROWS?INDEX_ROWS:reg->count-1));
+                        if(reg->count>=10) {
+                            press(KEY_0); assert(airport_tab==9); press(KEY_ACT_EXIT);
+                            press(KEY_9); assert(airport_tab==8); press(KEY_ACT_EXIT);
+                        } else {
+                            press(KEY_0); assert(airport_menu());
+                        }
+                        press(KEY_ACT_EXIT);
+                        assert(region_menu() && region_selected==r);
                     }
-                    press(KEY_ACT_UP); press(KEY_ACT_MENU); assert(airport_tab==6);
-                    press(KEY_ACT_EXIT);
+                    assert(total==60);
                 } else leaf();
                 press(KEY_ACT_EXIT); assert(page==p && sub_tab==-1 && sub_selected==i);
             }
@@ -77,6 +101,6 @@ int main(void) {
     assert(key(KEY_ACT_EXIT)==APPS_EXIT);
     assert(cb_restricted(5)&&cb_restricted(35)&&cb_restricted(22)&&cb_restricted(23)&&cb_restricted(61)&&cb_restricted(62)&&cb_restricted(63));
     leave(); enter(); assert(page==-1 && cb_ch==1);
-    puts("PASS: nested menus, all leaf screens, 80 CB positions, 74 marine rows, navigation and display bounds");
+    puts("PASS: nested menus, 60 airports, all leaf screens, 80 CB positions, 74 marine rows, navigation and display bounds");
     return 0;
 }

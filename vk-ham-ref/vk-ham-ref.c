@@ -1,11 +1,11 @@
-/* VK HAM REF 0.6: Australian radio quick reference.
+/* VK HAM REF 0.7: Australian radio quick reference.
  * Original code using the Open-UV5R-Mini public app API.
  * No radio tuning, transmitting, settings writes or persistent storage.
  * SPDX-License-Identifier: MIT
  */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.6"
+#define APP_VERSION "0.7"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define ROWS 9
@@ -158,7 +158,7 @@ static const char *const calls[] = {
     "SEE ACMA POLICY"
 };
 static const char *const about[] = {
-    "VK HAM REF 0.6", "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
+    "VK HAM REF 0.7", "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
     "ACMA / AMSA GUIDANCE", "REFERENCE ONLY", "CHECK CURRENT RULES", "GITHUB: R33ZA"
 };
 
@@ -655,18 +655,649 @@ static const Page aprs_sections[] = {
 };
 static const Page air_sections[] = {
     {"AIR FREQS", "1  COMMON FREQS", air_freq, COUNT(air_freq)},
-    {"AIRPORTS", "2  MAJOR AIRPORTS", 0, 0},
+    {"AIRPORTS", "2  AIRPORT DIRECTORY", 0, 0},
     {"AIR TERMS", "3  RADIO TERMS", air_terms, COUNT(air_terms)},
 };
+static const char *const ymay[] = {
+    "YMAY ALBURY",
+    "123.250 TOWER",
+    "133.850 ATIS",
+    "121.800 GROUND",
+    "125.200 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybna[] = {
+    "YBNA BALLINA",
+    "124.200 TOWER",
+    "118.350 APPROACH",
+    "128.650 ATIS",
+    "120.300 BN CENTRE",
+    "126.050 CENTRE GND",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ysbk[] = {
+    "YSBK BANKSTOWN",
+    "132.800 TOWER",
+    "123.600 TOWER",
+    "120.900 ATIS",
+    "119.900 GROUND",
+    "125.800 APPROACH",
+    "124.550 SYD CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ycfs[] = {
+    "YCFS COFFS HARBOUR",
+    "118.200 TOWER",
+    "130.300 ATIS",
+    "122.600 BN CENTRE",
+    "134.200 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ysdu[] = {
+    "YSDU DUBBO",
+    "134.000 CTAF",
+    "122.975 AWIS",
+    "123.900 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ypmq[] = {
+    "YPMQ PORT MACQUARIE",
+    "118.100 CTAF",
+    "128.450 AWIS",
+    "120.550 BN CENTRE",
+    "126.600 CENTRE GND",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ystw[] = {
+    "YSTW TAMWORTH",
+    "119.400 TOWER",
+    "118.250 TOWER",
+    "123.800 ATIS",
+    "121.900 GND/DEL",
+    "127.100 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yswg[] = {
+    "YSWG WAGGA WAGGA",
+    "126.950 CTAF",
+    "119.500 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ysws[] = {
+    "YSWS WEST SYDNEY",
+    "128.100 TOWER",
+    "127.000 ATIS",
+    "124.050 GROUND",
+    "118.650 DELIVERY",
+    "119.350 APPROACH",
+    "118.400 DEP",
+    "126.575 CARGO APRON",
+    "124.550 SYD CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ywlm[] = {
+    "YWLM WILLIAMTOWN",
+    "118.300 TOWER",
+    "134.450 ATIS",
+    "121.800 GROUND",
+    "130.350 DELIVERY",
+    "133.300 APP HIGH",
+    "135.700 APP LOW",
+    "125.700 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ymav[] = {
+    "YMAV AVALON",
+    "120.100 TOWER",
+    "118.200 ATIS",
+    "133.550 APPROACH",
+    "135.700 ML CENTRE",
+    "129.300 UNICOM",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybdg[] = {
+    "YBDG BENDIGO",
+    "119.300 CTAF",
+    "128.150 AWIS",
+    "126.800 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ymen[] = {
+    "YMEN ESSENDON",
+    "125.100 TOWER",
+    "119.800 ATIS",
+    "121.900 GROUND",
+    "132.000 APPROACH",
+    "118.900 DEP",
+    "129.400 DEP",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ymia[] = {
+    "YMIA MILDURA",
+    "118.800 CTAF",
+    "128.675 AWIS",
+    "122.100 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ymmb[] = {
+    "YMMB MOORABBIN",
+    "118.100 TOWER",
+    "123.000 TOWER",
+    "120.900 ATIS",
+    "134.250 GROUND",
+    "135.700 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybud[] = {
+    "YBUD BUNDABERG",
+    "126.900 CTAF",
+    "135.450 AWIS",
+    "124.100 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybcs[] = {
+    "YBCS CAIRNS",
+    "124.900 TOWER",
+    "131.100 ATIS",
+    "121.700 GROUND",
+    "128.750 DELIVERY",
+    "118.400 APP/DEP",
+    "126.100 APP/FIA",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybcg[] = {
+    "YBCG GOLD COAST",
+    "118.700 TOWER",
+    "134.500 ATIS",
+    "121.800 GROUND",
+    "128.750 DELIVERY",
+    "123.500 APPROACH",
+    "119.500 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybhm[] = {
+    "YBHM HAMILTON IS.",
+    "118.700 TOWER",
+    "128.350 ATIS",
+    "135.500 BN CENTRE",
+    "133.200 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yhba[] = {
+    "YHBA HERVEY BAY",
+    "126.550 CTAF",
+    "134.900 AWIS",
+    "124.600 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybmk[] = {
+    "YBMK MACKAY",
+    "124.500 TOWER",
+    "128.000 ATIS",
+    "121.700 GROUND",
+    "125.650 APPROACH",
+    "135.500 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybma[] = {
+    "YBMA MOUNT ISA",
+    "126.500 CTAF",
+    "135.800 AWIS",
+    "122.400 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybpn[] = {
+    "YBPN PROSERPINE",
+    "126.700 CTAF",
+    "126.250 AWIS",
+    "135.500 BN CENTRE",
+    "134.700 CENTRE GND",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybrk[] = {
+    "YBRK ROCKHAMPTON",
+    "118.100 TOWER",
+    "128.500 ATIS",
+    "121.800 GROUND",
+    "123.750 APPROACH",
+    "119.550 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybsu[] = {
+    "YBSU SUNSHINE COAST",
+    "124.400 TOWER",
+    "119.800 ATIS",
+    "121.100 GROUND",
+    "129.000 BN CENTRE",
+    "135.200 CENTRE GND",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybww[] = {
+    "YBWW TOOWOOMBA W.",
+    "127.650 CTAF",
+    "133.600 AWIS",
+    "121.200 BN CENTRE",
+    "TOOWOOMBA WELLCAMP",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybtl[] = {
+    "YBTL TOWNSVILLE",
+    "118.300 TOWER",
+    "133.500 ATIS",
+    "121.800 GROUND",
+    "128.100 DELIVERY",
+    "126.800 APP/DEP",
+    "134.100 APP/DEP",
+    "120.550 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ycbp[] = {
+    "YCBP COOBER PEDY",
+    "126.700 CTAF",
+    "120.700 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yksc[] = {
+    "YKSC KINGSCOTE",
+    "126.000 CTAF",
+    "123.050 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ymtg[] = {
+    "YMTG MOUNT GAMBIER",
+    "126.650 CTAF",
+    "133.425 AWIS",
+    "125.800 ML CENTRE",
+    "120.300 CENTRE GND",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yppf[] = {
+    "YPPF PARAFIELD",
+    "118.700 TOWER",
+    "124.600 TOWER",
+    "120.900 ATIS",
+    "119.900 GROUND",
+    "130.450 ADL CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yplc[] = {
+    "YPLC PORT LINCOLN",
+    "128.000 CTAF",
+    "125.900 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yaba[] = {
+    "YABA ALBANY",
+    "127.850 CTAF",
+    "123.900 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybrm[] = {
+    "YBRM BROOME",
+    "126.000 TOWER",
+    "128.200 ATIS",
+    "126.550 AWIS",
+    "121.700 GROUND",
+    "123.950 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybln[] = {
+    "YBLN BUSSELTON",
+    "127.000 CTAF",
+    "124.900 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yesp[] = {
+    "YESP ESPERANCE",
+    "126.700 CTAF",
+    "133.200 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ygel[] = {
+    "YGEL GERALDTON",
+    "126.800 CTAF",
+    "121.200 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ypjt[] = {
+    "YPJT JANDAKOT",
+    "118.100 TOWER",
+    "119.400 TOWER",
+    "128.650 ATIS",
+    "124.300 GROUND",
+    "135.250 PERTH CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ypkg[] = {
+    "YPKG KALGOORLIE",
+    "126.600 CTAF/UNICOM",
+    "125.750 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ypka[] = {
+    "YPKA KARRATHA",
+    "127.350 TOWER",
+    "134.550 ATIS",
+    "123.550 GROUND",
+    "122.400 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yplm[] = {
+    "YPLM LEARMONTH",
+    "118.300 TWR/CTAF",
+    "120.500 APPROACH",
+    "125.900 ML CENTRE",
+    "TWR WHEN ACTIVATED",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ynwn[] = {
+    "YNWN NEWMAN",
+    "122.000 CTAF",
+    "123.400 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yppd[] = {
+    "YPPD PORT HEDLAND",
+    "119.900 AFIS",
+    "133.650 ATIS",
+    "118.600 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ywyy[] = {
+    "YWYY BURNIE/WYNYARD",
+    "126.900 CTAF",
+    "133.350 AWIS",
+    "122.600 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ydpo[] = {
+    "YDPO DEVONPORT",
+    "126.900 CTAF",
+    "133.225 AWIS",
+    "120.700 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yfli[] = {
+    "YFLI FLINDERS IS.",
+    "127.800 CTAF",
+    "134.400 AWIS",
+    "126.500 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ykii[] = {
+    "YKII KING ISLAND",
+    "126.850 CTAF",
+    "128.750 AWIS",
+    "123.900 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ymlt[] = {
+    "YMLT LAUNCESTON",
+    "118.700 TOWER",
+    "134.750 ATIS",
+    "123.800 APP/FIA",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ybas[] = {
+    "YBAS ALICE SPRINGS",
+    "118.300 TOWER",
+    "123.000 ATIS",
+    "119.800 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yaye[] = {
+    "YAYE AYERS ROCK",
+    "126.900 CTAF/GRS",
+    "126.550 AAIS",
+    "121.850 ML CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const ypgv[] = {
+    "YPGV GOVE",
+    "127.800 CTAF",
+    "123.050 AWIS",
+    "125.000 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const yptn[] = {
+    "YPTN TINDAL",
+    "119.700 TWR/AFIS",
+    "124.000 ATIS",
+    "135.850 GROUND",
+    "128.100 DELIVERY",
+    "120.950 APPROACH",
+    "125.800 TRAFFIC",
+    "122.600 BN CENTRE",
+    "ERSA 26 NOV 2026",
+    "RX ONLY / SELECTED",
+    "NOT FOR FLIGHT USE"
+};
+
 static const Page airport_sections[] = {
+    {"YSCB", "1 YSCB CANBERRA", yscb, COUNT(yscb)},
+    {"YSSY", "1 YSSY SYDNEY", yssy, COUNT(yssy)},
+    {"YMAY", "2 YMAY ALBURY", ymay, COUNT(ymay)},
+    {"YBNA", "3 YBNA BALLINA", ybna, COUNT(ybna)},
+    {"YSBK", "4 YSBK BANKSTOWN", ysbk, COUNT(ysbk)},
+    {"YCFS", "5 YCFS COFFS HARBOUR", ycfs, COUNT(ycfs)},
+    {"YSDU", "6 YSDU DUBBO", ysdu, COUNT(ysdu)},
+    {"YPMQ", "7 YPMQ PORT MACQ.", ypmq, COUNT(ypmq)},
+    {"YSTW", "8 YSTW TAMWORTH", ystw, COUNT(ystw)},
+    {"YSWG", "9 YSWG WAGGA WAGGA", yswg, COUNT(yswg)},
+    {"YSWS", "0 YSWS WEST SYDNEY", ysws, COUNT(ysws)},
+    {"YWLM", "  YWLM WILLIAMTOWN", ywlm, COUNT(ywlm)},
     {"YMML", "1 YMML MELBOURNE", ymml, COUNT(ymml)},
-    {"YSSY", "2 YSSY SYDNEY", yssy, COUNT(yssy)},
-    {"YBBN", "3 YBBN BRISBANE", ybbn, COUNT(ybbn)},
-    {"YPPH", "4 YPPH PERTH", ypph, COUNT(ypph)},
-    {"YPAD", "5 YPAD ADELAIDE", ypad, COUNT(ypad)},
-    {"YSCB", "6 YSCB CANBERRA", yscb, COUNT(yscb)},
-    {"YMHB", "7 YMHB HOBART", ymhb, COUNT(ymhb)},
-    {"YPDN", "8 YPDN DARWIN", ypdn, COUNT(ypdn)},
+    {"YMAV", "2 YMAV AVALON", ymav, COUNT(ymav)},
+    {"YBDG", "3 YBDG BENDIGO", ybdg, COUNT(ybdg)},
+    {"YMEN", "4 YMEN ESSENDON", ymen, COUNT(ymen)},
+    {"YMIA", "5 YMIA MILDURA", ymia, COUNT(ymia)},
+    {"YMMB", "6 YMMB MOORABBIN", ymmb, COUNT(ymmb)},
+    {"YBBN", "1 YBBN BRISBANE", ybbn, COUNT(ybbn)},
+    {"YBUD", "2 YBUD BUNDABERG", ybud, COUNT(ybud)},
+    {"YBCS", "3 YBCS CAIRNS", ybcs, COUNT(ybcs)},
+    {"YBCG", "4 YBCG GOLD COAST", ybcg, COUNT(ybcg)},
+    {"YBHM", "5 YBHM HAMILTON IS.", ybhm, COUNT(ybhm)},
+    {"YHBA", "6 YHBA HERVEY BAY", yhba, COUNT(yhba)},
+    {"YBMK", "7 YBMK MACKAY", ybmk, COUNT(ybmk)},
+    {"YBMA", "8 YBMA MOUNT ISA", ybma, COUNT(ybma)},
+    {"YBPN", "9 YBPN PROSERPINE", ybpn, COUNT(ybpn)},
+    {"YBRK", "0 YBRK ROCKHAMPTON", ybrk, COUNT(ybrk)},
+    {"YBSU", "  YBSU SUNSHINE CST", ybsu, COUNT(ybsu)},
+    {"YBWW", "  YBWW WELLCAMP", ybww, COUNT(ybww)},
+    {"YBTL", "  YBTL TOWNSVILLE", ybtl, COUNT(ybtl)},
+    {"YPAD", "1 YPAD ADELAIDE", ypad, COUNT(ypad)},
+    {"YCBP", "2 YCBP COOBER PEDY", ycbp, COUNT(ycbp)},
+    {"YKSC", "3 YKSC KINGSCOTE", yksc, COUNT(yksc)},
+    {"YMTG", "4 YMTG MOUNT GAMBIER", ymtg, COUNT(ymtg)},
+    {"YPPF", "5 YPPF PARAFIELD", yppf, COUNT(yppf)},
+    {"YPLC", "6 YPLC PORT LINCOLN", yplc, COUNT(yplc)},
+    {"YPPH", "1 YPPH PERTH", ypph, COUNT(ypph)},
+    {"YABA", "2 YABA ALBANY", yaba, COUNT(yaba)},
+    {"YBRM", "3 YBRM BROOME", ybrm, COUNT(ybrm)},
+    {"YBLN", "4 YBLN BUSSELTON", ybln, COUNT(ybln)},
+    {"YESP", "5 YESP ESPERANCE", yesp, COUNT(yesp)},
+    {"YGEL", "6 YGEL GERALDTON", ygel, COUNT(ygel)},
+    {"YPJT", "7 YPJT JANDAKOT", ypjt, COUNT(ypjt)},
+    {"YPKG", "8 YPKG KALGOORLIE", ypkg, COUNT(ypkg)},
+    {"YPKA", "9 YPKA KARRATHA", ypka, COUNT(ypka)},
+    {"YPLM", "0 YPLM LEARMONTH", yplm, COUNT(yplm)},
+    {"YNWN", "  YNWN NEWMAN", ynwn, COUNT(ynwn)},
+    {"YPPD", "  YPPD PORT HEDLAND", yppd, COUNT(yppd)},
+    {"YMHB", "1 YMHB HOBART", ymhb, COUNT(ymhb)},
+    {"YWYY", "2 YWYY BURNIE", ywyy, COUNT(ywyy)},
+    {"YDPO", "3 YDPO DEVONPORT", ydpo, COUNT(ydpo)},
+    {"YFLI", "4 YFLI FLINDERS IS.", yfli, COUNT(yfli)},
+    {"YKII", "5 YKII KING ISLAND", ykii, COUNT(ykii)},
+    {"YMLT", "6 YMLT LAUNCESTON", ymlt, COUNT(ymlt)},
+    {"YPDN", "1 YPDN DARWIN", ypdn, COUNT(ypdn)},
+    {"YBAS", "2 YBAS ALICE SPRINGS", ybas, COUNT(ybas)},
+    {"YAYE", "3 YAYE AYERS ROCK", yaye, COUNT(yaye)},
+    {"YPGV", "4 YPGV GOVE", ypgv, COUNT(ypgv)},
+    {"YPTN", "5 YPTN TINDAL", yptn, COUNT(yptn)},
+};
+typedef struct { const char *title, *label, *heading; int first, count; } Region;
+static const Region regions[] = {
+    {"VK1 ACT", "VK1 ACT", "1 AIRPORTS", 0, 1},
+    {"VK2 NSW", "VK2 NEW SOUTH WALES", "11 AIRPORTS", 1, 11},
+    {"VK3 VIC", "VK3 VICTORIA", "6 AIRPORTS", 12, 6},
+    {"VK4 QLD", "VK4 QUEENSLAND", "13 AIRPORTS", 18, 13},
+    {"VK5 SA", "VK5 SOUTH AUSTRALIA", "6 AIRPORTS", 31, 6},
+    {"VK6 WA", "VK6 WEST AUSTRALIA", "12 AIRPORTS", 37, 12},
+    {"VK7 TAS", "VK7 TASMANIA", "6 AIRPORTS", 49, 6},
+    {"VK8 NT", "VK8 NORTHERN TERR.", "5 AIRPORTS", 55, 5},
 };
 static const Page sat_sections[] = {
     {"ISS", "1  ISS", iss, COUNT(iss)},
@@ -677,6 +1308,7 @@ static const Page sat_sections[] = {
     {"SAT NOTES", "6  OPERATING NOTES", sat_notes, COUNT(sat_notes)},
 };
 static int sub_tab, sub_selected, airport_tab, airport_selected;
+static int region_tab, region_selected, airport_top;
 static int selected, page, top, cb_ch, cb_top, cb_digit, ref_sel, index_top;
 static bool dirty, cb_guide, mar_info, mar_invalid;
 static int mar_pos, mar_top, mar_digits, mar_number;
@@ -684,7 +1316,7 @@ static int mar_pos, mar_top, mar_digits, mar_number;
 static void enter(void)
 {
     selected = 0; page = -1; top = 0; ref_sel = index_top = 0;
-    sub_tab=airport_tab=-1; sub_selected=airport_selected=0;
+    sub_tab=region_tab=airport_tab=-1; sub_selected=region_selected=airport_selected=airport_top=0;
     cb_ch = 1; cb_top = 1; cb_digit = -1;
     cb_guide = false; dirty = true;
     mar_pos = mar_top = mar_digits = mar_number = 0;
@@ -703,16 +1335,20 @@ static const Page *section_group(int p,int *count)
     default: *count=0; return 0;
     }
 }
+static bool region_menu(void)
+{
+    return page==AIR_PAGE && sub_tab==1 && region_tab<0;
+}
 static bool airport_menu(void)
 {
-    return page==AIR_PAGE && sub_tab==1 && airport_tab<0;
+    return page==AIR_PAGE && sub_tab==1 && region_tab>=0 && airport_tab<0;
 }
 static const Page *current_ref(void)
 {
     int n;
     const Page *g=section_group(page,&n);
     if(page==AIR_PAGE && sub_tab==1 && airport_tab>=0)
-        return &airport_sections[airport_tab];
+        return &airport_sections[regions[region_tab].first+airport_tab];
     if(g && sub_tab>=0) return &g[sub_tab];
     return &pages[page];
 }
@@ -724,7 +1360,7 @@ static int max_top(void)
 static void open_page(int p)
 {
     selected = page = p;
-    ref_sel=0; sub_tab=airport_tab=-1; sub_selected=airport_selected=0;
+    ref_sel=0; sub_tab=region_tab=airport_tab=-1; sub_selected=region_selected=airport_selected=airport_top=0;
     if (p<index_top) index_top=p;
     if (p>=index_top+INDEX_ROWS) index_top=p-INDEX_ROWS+1;
     top = 0; cb_digit = -1; cb_guide = false;
@@ -759,6 +1395,21 @@ static int page_top(int old,int delta,int count,int visible,int first)
     int last=first+(count>visible?count-visible:0);
     return clamp_position(old+delta,first,last);
 }
+static void select_airport(int p)
+{
+    int count=regions[region_tab].count;
+    airport_selected=clamp_position(p,0,count-1);
+    if(airport_selected<airport_top) airport_top=airport_selected;
+    if(airport_selected>=airport_top+INDEX_ROWS) airport_top=airport_selected-INDEX_ROWS+1;
+    dirty=true;
+}
+static void jump_airport(int delta)
+{
+    int old=airport_top;
+    select_airport(airport_selected+delta);
+    airport_top=page_top(old,delta,regions[region_tab].count,INDEX_ROWS,0);
+    airport_selected=clamp_position(airport_selected,airport_top,airport_top+INDEX_ROWS-1);
+}
 static void jump_ref(int delta)
 {
     int old=top;
@@ -769,7 +1420,7 @@ static void jump_ref(int delta)
 }
 static void index_page(void)
 {
-    page = -1; top = 0; cb_digit = -1; sub_tab=airport_tab=-1;
+    page = -1; top = 0; cb_digit = -1; sub_tab=region_tab=airport_tab=-1;
     cb_guide = false; dirty = true;
     mar_info = mar_invalid = false; mar_digits = mar_number = 0;
 }
@@ -1064,18 +1715,28 @@ static void draw(void)
         } else footer("MENU INFO  01-80");
     } else if (page == MAR_PAGE) {
         draw_marine();
-    } else if ((g && sub_tab<0) || airport_menu()) {
-        bool airports=airport_menu();
-        const Page *items=airports?airport_sections:g;
-        int count=airports?COUNT(airport_sections):n;
-        int sel=airports?airport_selected:sub_selected;
-        Clear(airports?"AIRPORTS":pages[page].title,"");
-        const char *heading=airports?"SELECT AIRPORT":page==0?"144-148 MHZ":page==1?"430-450 MHZ":page==3?"APRS QUICK REF":page==AIR_PAGE?"AUSTRALIAN VHF / AM":"SELECT SATELLITE";
+    } else if (region_menu()) {
+        Clear("AIRPORTS","");
+        row(0,"60 AIRPORTS / VK",COLOR_INFO,false);
+        for(int i=0;i<COUNT(regions);++i)
+            row(i+1,regions[i].label,COLOR_TEXT,region_selected==i);
+        footer("1-8 MENU OPEN EXIT");
+    } else if (airport_menu()) {
+        const Region *r=&regions[region_tab];
+        Clear(r->title,"");
+        row(0,r->heading,COLOR_INFO,false);
+        for(int i=0;i<INDEX_ROWS && airport_top+i<r->count;++i)
+            row(i+1,airport_sections[r->first+airport_top+i].label,COLOR_TEXT,airport_selected==airport_top+i);
+        scrollbar(airport_top,r->count-INDEX_ROWS,INDEX_ROWS,r->count);
+        footer(r->count>INDEX_ROWS?"F+UP/DN PAGE  EXIT":"MENU OPEN  EXIT");
+    } else if (g && sub_tab<0) {
+        Clear(pages[page].title,"");
+        const char *heading=page==0?"144-148 MHZ":page==1?"430-450 MHZ":page==3?"APRS QUICK REF":page==AIR_PAGE?"AUSTRALIAN VHF / AM":"SELECT SATELLITE";
         row(0,heading,COLOR_INFO,false);
-        for(int i=0;i<count;++i) row(i+1,items[i].label,COLOR_TEXT,sel==i);
-        if(!airports && page==AIR_PAGE) row(8,"RX ONLY / NOT FLIGHT",COLOR_DIM,false);
-        if(!airports && (page==0 || page==1)) row(8,"WIA FEB 2026",COLOR_DIM,false);
-        if(!airports && page==7) row(8,"CHECK LIVE STATUS",COLOR_DIM,false);
+        for(int i=0;i<n;++i) row(i+1,g[i].label,COLOR_TEXT,sub_selected==i);
+        if(page==AIR_PAGE) row(8,"RX ONLY / NOT FLIGHT",COLOR_DIM,false);
+        if(page==0 || page==1) row(8,"WIA FEB 2026",COLOR_DIM,false);
+        if(page==7) row(8,"CHECK LIVE STATUS",COLOR_DIM,false);
         footer("MENU OPEN  EXIT");
     } else {
         const Page *p = current_ref();
@@ -1094,8 +1755,11 @@ static AppsResult_t key(KEY_Code_t k)
         if(page==AIR_PAGE && sub_tab==1 && airport_tab>=0) {
             airport_tab=-1; top=ref_sel=0; dirty=true; return APPS_STAY;
         }
+        if(airport_menu()) {
+            region_tab=-1; top=ref_sel=0; dirty=true; return APPS_STAY;
+        }
         if(sub_tab>=0) {
-            sub_tab=airport_tab=-1; top=ref_sel=0; dirty=true; return APPS_STAY;
+            sub_tab=region_tab=airport_tab=-1; top=ref_sel=0; dirty=true; return APPS_STAY;
         }
         if(page==CB_PAGE && cb_guide) { cb_guide=false; top=ref_sel=0; dirty=true; return APPS_STAY; }
         if(page==MAR_PAGE && mar_info) { mar_info=false; dirty=true; return APPS_STAY; }
@@ -1103,18 +1767,40 @@ static AppsResult_t key(KEY_Code_t k)
     }
     int n;
     const Page *g=section_group(page,&n);
-    if((g && sub_tab<0) || airport_menu()) {
-        bool airports=airport_menu();
-        int count=airports?COUNT(airport_sections):n;
-        int *sel=airports?&airport_selected:&sub_selected;
-        if(k==KEY_ACT_UP) *sel=clamp_position(*sel-1,0,count-1);
-        else if(k==KEY_ACT_DOWN) *sel=clamp_position(*sel+1,0,count-1);
-        else if(k==KEY_HASH) *sel=0;
-        else if(k==KEY_STAR) *sel=count-1;
-        else if(k==KEY_ACT_MENU || (digit>=1 && digit<=count)) {
-            if(digit>=1 && digit<=count) *sel=digit-1;
-            if(airports) airport_tab=*sel;
-            else { sub_tab=*sel; airport_tab=-1; airport_selected=0; }
+    if(region_menu()) {
+        if(k==KEY_ACT_UP) region_selected=clamp_position(region_selected-1,0,COUNT(regions)-1);
+        else if(k==KEY_ACT_DOWN) region_selected=clamp_position(region_selected+1,0,COUNT(regions)-1);
+        else if(k==KEY_HASH) region_selected=0;
+        else if(k==KEY_STAR) region_selected=COUNT(regions)-1;
+        else if(k==KEY_ACT_MENU || (digit>=1 && digit<=COUNT(regions))) {
+            if(digit>=1 && digit<=COUNT(regions)) region_selected=digit-1;
+            region_tab=region_selected; airport_tab=-1;
+            airport_selected=airport_top=0; top=ref_sel=0;
+        } else return APPS_STAY;
+        dirty=true; return APPS_STAY;
+    }
+    if(airport_menu()) {
+        int count=regions[region_tab].count;
+        int quick=digit==0?9:digit-1;
+        if(k==KEY_ACT_UP) select_airport(airport_selected-1);
+        else if(k==KEY_ACT_DOWN) select_airport(airport_selected+1);
+        else if(k==KEY_HASH) jump_airport(-INDEX_ROWS);
+        else if(k==KEY_STAR) jump_airport(INDEX_ROWS);
+        else if(k==KEY_ACT_MENU || (digit>=0 && quick<count)) {
+            if(digit>=0) select_airport(quick);
+            airport_tab=airport_selected; top=ref_sel=0; dirty=true;
+        }
+        return APPS_STAY;
+    }
+    if(g && sub_tab<0) {
+        if(k==KEY_ACT_UP) sub_selected=clamp_position(sub_selected-1,0,n-1);
+        else if(k==KEY_ACT_DOWN) sub_selected=clamp_position(sub_selected+1,0,n-1);
+        else if(k==KEY_HASH) sub_selected=0;
+        else if(k==KEY_STAR) sub_selected=n-1;
+        else if(k==KEY_ACT_MENU || (digit>=1 && digit<=n)) {
+            if(digit>=1 && digit<=n) sub_selected=digit-1;
+            sub_tab=sub_selected; region_tab=airport_tab=-1;
+            region_selected=airport_selected=airport_top=0;
             top=ref_sel=0;
         } else return APPS_STAY;
         dirty=true; return APPS_STAY;
@@ -1182,4 +1868,4 @@ static AppsResult_t tick(bool full)
     return APPS_STAY;
 }
 USER_APP("VK HAM REF", enter, key, tick, leave,
-         "UP/DN  MOVE/SCROLL\nMENU  OPEN/INFO\n0-9  INDEX SECTION\n1-8  SUBMENU\n01-80  CB CHANNEL\nCH+MENU  MARINE CH\nF UP/DN  PAGE\n*  NEXT PAGE\nEXIT  BACK/LEAVE");
+         "UP/DN  MOVE/SCROLL\nMENU  OPEN/INFO\n0-9  INDEX SECTION\n1-8  SUBMENU/VK\n1-9/0  AIRPORT\n01-80  CB CHANNEL\nCH+MENU  MARINE CH\nF UP/DN  PAGE\n*  NEXT PAGE\nEXIT  BACK/LEAVE");

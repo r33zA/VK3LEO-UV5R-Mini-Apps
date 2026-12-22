@@ -1,4 +1,4 @@
-# VK HAM REF 0.6
+# VK HAM REF 0.7
 
 Offline, display-only Australian quick reference for the UV-5R Mini. Designed for system 1.0.26, with no tuning, transmission, memory programming or persistent storage in the app. The radio's ordinary PTT behavior is still controlled by firmware; this is not a TX lock.
 
@@ -6,7 +6,7 @@ Offline, display-only Australian quick reference for the UV-5R Mini. Designed fo
 
 - UP/DOWN: choose a section or scroll one line.
 - MENU: open a highlighted menu entry; no action on read-only reference rows. CB toggles its guide; marine opens details or confirms channel entry.
-- Main index: 1–9 opens sections; 0 opens About. Within a submenu, numeric keys select local entries. Leaf reference pages ignore digits. CB and marine keep their channel entry shortcuts.
+- Main index: 1–9 opens sections; 0 opens About. Within a submenu, numeric keys select local entries. Airport directory: 1–8 opens VK regions; within each region 1–9 opens the corresponding numbered airport, 0 opens the tenth where present. Scroll to unnumbered airports. F then UP/DOWN pages through long region lists. Leaf reference pages ignore digits. CB and marine keep their channel entry shortcuts.
 - CB list: UP/DOWN select a channel, F then UP/DOWN jump seven channels, enter two digits (01–80) to jump directly.
 - Marine list: UP/DOWN select, F then UP/DOWN jump six rows, type a two- or four-digit numeric channel and press MENU to select. AIS/ASM labels are reached by scrolling. MENU without digits opens details; MENU again returns to list.
 - Reference pages: UP/DOWN move the highlight; tap # (F), then UP for previous page or DOWN for next page. A plain * also moves forward a page because firmware sends the same app key code as F then DOWN. About is static.
@@ -54,7 +54,7 @@ The card artwork is an illustrative mock-up, not a photograph or hardware screen
 
 ## Airband reference
 
-For listening, not aviation operations. Australian VHF voice uses AM; 50 kHz assignments are usual, with some 25 kHz assignments. 123.450 MHz is designated for remote/oceanic air-to-air use under the conditions described by CASA, not a general local chat channel. 126.700 MHz is used at applicable published non-controlled aerodromes; other sites have specific frequencies. Gliding may use 122.500, 122.700 and 122.900 MHz. The airport directory includes selected VHF communications for all eight capital cities: YMML, YSSY, YBBN, YPPH, YPAD, YSCB, YMHB and YPDN. ERSA effective 26 November 2026 is the source for seven airports; Darwin uses the ADF TERMA cycle effective 26 November 2026 because the current ERSA PDF could not be fetched. The directory is not exhaustive or live. Some source PDFs were text-accessible but screenshot rendering failed. No NOTAM check is implied.
+For listening, not aviation operations. Australian VHF voice uses AM; 50 kHz assignments are usual, with some 25 kHz assignments. 123.450 MHz is designated for remote/oceanic air-to-air use under the conditions described by CASA, not a general local chat channel. 126.700 MHz is used at applicable published non-controlled aerodromes; other sites have specific frequencies. Gliding may use 122.500, 122.700 and 122.900 MHz. The airport directory now contains 60 Australian airports, grouped by traditional VK1–VK8 regions (capital first, then alphabetical). See [airport sources and coverage](AIRPORTS.md). Frequencies are selected VHF AM listening references, not comprehensive or live. Centre/FIA entries may serve a wider area; service hours and sector assignments vary. AWIS may require an activation method, not supported by this reference. The eight previous capital entries are retained. New entries were checked against the text of the ERSA effective 26 November 2026. PDF screenshot checks were not successful; no live NOTAM check is implied.
 
 - [CASA non-controlled aerodrome guidance](https://www.casa.gov.au/resources-and-education/education-and-training/out-n-back/episode-7-golden-rules-radio-calls-and-operations-non-controlled-aerodromes)
 - [CASA AC 91-10, section 5](https://www.casa.gov.au/index.php/operations-vicinity-non-controlled-aerodromes)
@@ -70,6 +70,12 @@ For listening, not aviation operations. Australian VHF voice uses AM; 50 kHz ass
 
 ## Release review
 WIA Technical Advisory Committee band plan, February 2026 pp. 18–21 checked against displayed band facts. The WIA document is CC BY-NC-ND; original code licence does not grant rights to third-party material. Confirm data reuse/attribution with WIA and aviation data providers before stable public release. This build retains condensed factual band summaries rather than distributing source charts. Full independent line-by-line regulatory and data audit remains open; CB/Marine tables retained, with clearer CB telemetry/telecommand and visitor call sign wording. Satellite examples checked against ARISS and AMSAT (17 Dec 2026); no live availability.
+
+### 0.7 — development preview
+- 60 airports in VK1–VK8 region order; capital first, then alphabetical.
+- Scrollable airport lists, numeric shortcuts, page scrolling, EXIT restores parent selection.
+- Selected VHF AM frequencies checked against current ERSA for 52 additions; retained eight capital entries.
+- Host tests extended to visit all airports; compiler and hardware validation pending.
 
 ### 0.6 — development preview
 - Four submenus each for 2m, 70cm and APRS; individual ISS, SO-50, AO-123, CAS-3H and AO-91 pages.
