@@ -33,7 +33,7 @@ From the repository root, run:
 python3 tests/compare_ourairports.py
 ```
 
-The helper downloads the published OurAirports frequency CSV, compares numeric MHz values for the 60 airport identifiers in the current C source and reports matches, unmatched rows, and the dataset's service types. It does not edit source, publish data or prove equivalence of service types. A local CSV can be supplied with --csv. No live coverage result yet: the execution environment could not resolve the data download host; the helper itself has not been executed in this environment.
+The helper downloads the published OurAirports frequency CSV, compares numeric MHz values for the 60 airport identifiers in the current C source and reports matches, unmatched rows, and the dataset's service types. It does not edit source, publish data or prove equivalence of service types. A local CSV can be supplied with --csv. Coverage helper successfully executed by VK3LEO on macOS on 22 December 2026; see the result below.
 
 ## Permission enquiry contacts
 
@@ -42,3 +42,21 @@ The helper downloads the published OurAirports frequency CSV, compares numeric M
 - Defence AIS-AF: [contact and terms](https://ais-af.airforce.gov.au/terms-conditions).
 
 No enquiries sent, permission received, fee paid, source substituted, version changed or stable release published. The existing v0.8 hardware-tested baseline is preserved.
+
+## OurAirports coverage result — 22 December 2026
+
+Source: https://davidmegginson.github.io/ourairports-data/airport-frequencies.csv
+
+CSV SHA-256: `8e46214e41e972c0d3df9975432083c1a3c3b5477dbbe95b94010a4a26846fd6` (as printed by user-run helper).
+
+| Measure | Result |
+| --- | ---: |
+| Numeric matches | 180 / 262 (68.7%) |
+| Missing frequency rows | 82 (31.3%) |
+| Complete numeric airport profiles | 13 / 60 |
+| Partial profiles | 45 / 60 |
+| Zero matching profiles | 2 / 60 |
+
+Zero-match profiles: YSWS (8 entries) and YMTG (4 entries). Sydney YSSY matches 4/10; Cairns YBCS 3/6; Melbourne YMML 7/7. The two Kingscote rows match numerically, but this does not resolve the current official source evidence gap. Missing rows include 18 ATIS, 13 AWIS and seven CTAF labels. Matching frequencies do not establish matching service types: e.g. YBRM 126.000 has CTAF rather than the app's TOWER label in the comparison. No source replacement or removal is justified by this result alone.
+
+Decision: OurAirports is inadequate as the sole replacement source for the current feature set. Prefer a no-fee Airservices clarification/permission enquiry and WIA clarification before investing in a large ACMA RRL extraction. RRL is a possible supplementary source; its current terms allow derivative distribution subject to conditions including required attribution and exclusion of natural-person client information. Assignments must be tied to the correct site and service; numeric matches alone are insufficient. The RRL has not been downloaded or assessed for coverage. Do not relabel existing data or assume permissions. No external enquiries sent and no app code changed.

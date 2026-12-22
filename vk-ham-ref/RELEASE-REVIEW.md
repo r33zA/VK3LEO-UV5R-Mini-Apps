@@ -129,3 +129,7 @@ No application code changed; wording changes are staged as review findings for a
 ## Licensing review — 22 December 2026
 
 Added source notices, licensing decision path, and a read-only OurAirports numeric coverage helper. ACMA and legislative attribution recorded; WIA, aviation, Defence and remaining third-party source issues stay open. Live dataset retrieval failed in the execution environment; no coverage result or source substitution is claimed. No permission enquiries sent, no payment or visibility change authorised, and v0.8 code remains unchanged.
+
+## OurAirports coverage preflight — 22 December 2026
+
+User executed the read-only comparison helper successfully on macOS. 180 of 262 numeric rows matched (68.7%); 82 missing. 13 complete numeric profiles, 45 partial and two zero-match profiles (YSWS and YMTG). OurAirports alone would materially reduce coverage, and numeric matches do not establish service equivalence or provenance. See [licensing review](LICENSING-REVIEW.md) for dataset hash and findings. Recommend seeking source permissions before undertaking a more complex ACMA RRL coverage assessment. No permissions obtained, no enquiries sent, no app code changed.
