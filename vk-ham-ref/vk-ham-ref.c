@@ -97,7 +97,7 @@ static const char *const two[] = {
     "WIA FEB 2026 PP18-19"
 };
 static const char *const seventy[] = {
-    "430-450 MHZ SECOND.",
+    "430-450 MHZ",
     "439.000 FM CALL",
     "439.100 APRS",
     "439.200 DIGITAL CALL",
@@ -356,7 +356,8 @@ static const char *const air_freq[] = {
     "122.900 GLIDING",
     "123.450 REMOTE A/A",
     "126.700 CTAF*",
-    "* WHERE PUBLISHED",
+    "* CHARTED AD WITHOUT",
+    "A DISCRETE CTAF",
     "118-137 MHZ AM BAND",
     "50/25 KHZ SPACING",
     "123.450: REMOTE OR",
@@ -383,16 +384,16 @@ static const char *const air_airport[] = {
 static const char *const air_terms[] = {
     "TWR  TOWER CONTROL",
     "GND  GROUND CONTROL",
-    "SMC  SURFACE CONTROL",
+    "SMC SURFACE MOVEMENT",
     "ACD  DELIVERY",
     "APP  APPROACH",
     "DEP  DEPARTURES",
     "CTR  AREA CONTROL",
-    "CTAF TRAFFIC ADVICE",
+    "CTAF TRAFFIC ADVIS.",
     "ATIS AIRPORT INFO",
     "AWIS WEATHER INFO",
     "AFRU RADIO RESPONSE",
-    "AM   MODULATION",
+    "AM   AMPLITUDE MOD.",
     "AIP  AVIATION INFO",
     "ERSA AERODROME INFO",
     "FREQ VARIES BY SITE"
