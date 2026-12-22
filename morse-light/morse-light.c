@@ -1,7 +1,7 @@
 /* MORSE LIGHT: optical Morse quick messages. Original MIT implementation. */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.1"
+#define APP_VERSION "0.2"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define UNIT_MS 150u
@@ -15,7 +15,7 @@ typedef struct { const char *text; bool distress; } Preset;
 static const Preset presets[] = {
     {"SOS", true}, {"NEED HELP", false}, {"I AM OK", false},
     {"WAIT HERE", false}, {"YES", false}, {"NO", false},
-    {"THANK YOU", false}, {"TEST", false}
+    {"THANK YOU", false}, {"TEST", false}, {"G'DAY MATE", false}
 };
 static const char *const alphabet[] = {
     ".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---",
@@ -145,16 +145,15 @@ static void draw(void)
         footer("1-2 MENU OPEN EXIT");
     } else if(screen==QUICK) {
         Clear("QUICK SEND","");
-        row(0,"SELECT A MESSAGE",COLOR_INFO,false);
         for(unsigned i=0;i<COUNT(presets);++i) {
             char label[20];
             unsigned n=0;
             label[n++]=(char)('1'+i); label[n++]=' ';
             for(const char *c=presets[i].text;*c;++c) label[n++]=*c;
             label[n]=0;
-            row(i+1,label,presets[i].distress?COLOR_WARN:COLOR_TEXT,i==preset_pos);
+            row(i,label,presets[i].distress?COLOR_WARN:COLOR_TEXT,i==preset_pos);
         }
-        footer("1-8 MENU OPEN EXIT");
+        footer("1-9 MENU OPEN EXIT");
     } else if(screen==CONFIRM) {
         Clear("CONFIRM SEND","");
         row(0,p->text,p->distress?COLOR_WARN:COLOR_INFO,false);
@@ -241,8 +240,8 @@ static AppsResult_t key(KEY_Code_t k)
     } else if(screen==QUICK) {
         if(k==KEY_ACT_UP && preset_pos>0) { --preset_pos; dirty=true; }
         else if(k==KEY_ACT_DOWN && preset_pos+1<COUNT(presets)) { ++preset_pos; dirty=true; }
-        else if(k==KEY_ACT_MENU || (digit>=1 && digit<=8)) {
-            if(digit>=1 && digit<=8) preset_pos=(unsigned)(digit-1);
+        else if(k==KEY_ACT_MENU || (digit>=1 && digit<=9)) {
+            if(digit>=1 && digit<=9) preset_pos=(unsigned)(digit-1);
             show(CONFIRM);
         }
     } else if(screen==CONFIRM && k==KEY_ACT_MENU) {
@@ -262,4 +261,4 @@ static AppsResult_t tick(bool full)
     return APPS_STAY;
 }
 USER_APP("MORSE LIGHT", enter, key, tick, leave,
-         "1 QUICK SEND\n2 ABOUT\nUP/DN SELECT\n1-8 PICK MESSAGE\nMENU REVIEW/SEND\nMENU/EXIT STOP\nEXIT BACK/LEAVE");
+         "1 QUICK SEND\n2 ABOUT\nUP/DN SELECT\n1-9 PICK MESSAGE\nMENU REVIEW/SEND\nMENU/EXIT STOP\nEXIT BACK/LEAVE");

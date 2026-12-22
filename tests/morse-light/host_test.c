@@ -85,6 +85,7 @@ int main(void)
     send_and_check(5,"-. ---",0);
     send_and_check(6,"- .... .- -. -.-/-.-- --- ..-",0);
     send_and_check(7,"- . ... -",UINT32_MAX-100u);
+    send_and_check(8,"--. .----. -.. .- -.--/-- .- - .",0);
     reset(0); confirm(7); press(KEY_ACT_MENU);
     press(KEY_ACT_EXIT); assert(screen==RESULT && !output && outcome==STOPPED);
     press(KEY_ACT_MENU); press(KEY_ACT_MENU); assert(output);
@@ -105,8 +106,12 @@ int main(void)
     feature.size=sizeof feature; feature.flashlight=0;
     reset(0); confirm(7); press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
     feature.flashlight=flashlight;
+    reset(0); press(KEY_1);
+    for(unsigned i=0;i<12;++i) press(KEY_ACT_DOWN);
+    assert(preset_pos==8); press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
+    press(KEY_ACT_EXIT); assert(screen==QUICK && preset_pos==8);
     reset(0); press(KEY_2); assert(screen==ABOUT); press(KEY_ACT_EXIT);
     assert(screen==HOME && !output);
-    puts("PASS: Morse alphabet, 8 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API and display bounds");
+    puts("PASS: Morse alphabet, 9 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API and display bounds");
     return 0;
 }

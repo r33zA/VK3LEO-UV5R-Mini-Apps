@@ -1,12 +1,12 @@
 {
   "name": "MORSE LIGHT",
   "title": "Optical Morse Signalling",
-  "version": "0.1",
+  "version": "0.2",
   "author": "@r33zA",
   "category": "Tools",
-  "description": "Eight quick messages, optical Morse using the flashlight, standard spacing and a dedicated SOS prosign. No RF calls.",
+  "description": "Nine quick messages, optical Morse using the flashlight, standard spacing and a dedicated SOS prosign. No RF calls.",
   "system": "1.0.26",
   "source": "morse-light.c",
   "warning": "Development preview; optical signals only. SOS for real distress. Hardware validation pending.",
-  "news": "Initial preset-only preview at 8 WPM with explicit confirmation and stop controls."
+  "news": "Adds G'DAY MATE as preset 9; retains SOS and TEST. All nine presets fit on one screen."
 }
