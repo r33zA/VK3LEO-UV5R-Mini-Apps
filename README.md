@@ -4,29 +4,47 @@ Independent Australian-focused apps for [Open-UV5R-Mini](https://github.com/Mega
 
 | App | Version | Status |
 | --- | --- | --- |
-| [VK HAM REF](../../tree/dev/vk-ham-ref) | 0.1 | Development preview; hardware test pending |
+| [VK HAM REF](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev/vk-ham-ref) | 0.10 | Frozen, hardware-tested development candidate; release permissions pending |
+| [MORSE LIGHT](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/morse-light-dev/morse-light) | 0.1 | Development preview; testing pending |
 
-No stable app release yet. The [dev branch](../../tree/dev) contains the first development build.
+No stable app release yet. Application code remains on the individual development branches.
 
-## First build
+## Install apps
 
-1. Open [Make an App](https://megathelegend.github.io/Open-UV5R-Mini/remote.html#make) in a supported Chromium browser.
-2. Choose **Open files** and select the dev branch's `vk-ham-ref/manifest.json` and `vk-ham-ref/vk-ham-ref.c` together.
-3. Click **Build**. Verify the name and version. Do not install if compilation reports errors.
-4. After a successful build, connect the Mini normally, approve **Build and install** and confirm with MENU on the handset.
-5. Open MENU > APPS > VK HAM REF. Test all seven sections, scroll limits, shortcuts, exit and normal radio operation.
+1. Save a radio backup, then open the [Web Apps Manager](https://megathelegend.github.io/Open-UV5R-Mini/remote.html#apps) in a supported Chromium browser.
+2. Expand **Apps from other people**.
+3. Paste the GitHub repository URL into the box and click **Add**. All discoverable apps on that branch will appear as cards.
 
-Alternatively, try adding the [dev branch URL](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) to the Web Apps Manager's third-party repositories. Repository discovery has not yet been tested.
+   For stable releases, use:
 
-This app does not request a fixed module ID. It uses the public UI API, makes no RF or settings calls, and does not replace the upstream HAM REF app. No firmware flash is intended. Save a radio backup first. App installation and the vendor toolchain have not been tested for this preview.
+   `https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps`
+
+   **Currently:** there are no stable releases on the default branch. For development testing, add the relevant branch URL instead:
+
+   | App | Development repository URL |
+   | --- | --- |
+   | VK HAM REF | `https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev` |
+   | MORSE LIGHT | `https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/morse-light-dev` |
+
+4. Connect the radio, review the third-party app warning and tick **I understand** if you accept it.
+5. Click **Install** on the desired app card and follow the on-screen and radio confirmation prompts. Do not proceed if the build reports errors.
+6. After the radio restarts, open **MENU > APPS** and select the installed app.
+
+## Update apps
+
+1. Connect the radio and open the **Apps** page.
+2. Expand **Apps from other people** and click **Sync** to check the repositories you have already added.
+3. If a newer version is offered, click **Update** on that app's card and follow the prompts.
+
+You only need to add each repository or branch once. **Sync checks for updates; it does not install them automatically.** No manual source download or separate Make an App step is needed for normal repository installation. The Make an App page remains an optional tool for development and manual builds.
 
 ## Development
 
-- `main`: tested releases.
-- `dev`: development previews, including 0.1 until handset testing succeeds.
-- Use an app folder containing its source and manifest, following the [upstream app repository format](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps).
-- No separate root apps.json is required.
-- Host tests on dev: `sh tests/run.sh` (requires a C compiler). This tests UI navigation with an API stub, not the actual radio ABI or vendor compiler.
+- `main`: future stable releases.
+- `dev`: VK HAM REF development and release review.
+- `morse-light-dev`: MORSE LIGHT development.
+- Apps use the [upstream app repository format](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps), with a source file and manifest in each app folder.
+- Host tests: on the VK HAM REF branch, run `sh tests/run.sh`; on the MORSE LIGHT branch, run `sh tests/morse-light/run.sh`. Host tests use an API stub, not the target firmware.
 
 ## Licence and acknowledgement
 
