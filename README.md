@@ -4,7 +4,7 @@ Independent Australian-focused apps for [Open-UV5R-Mini](https://github.com/Mega
 
 | App | Version | Status |
 | --- | --- | --- |
-| [VK HAM REF](vk-ham-ref/) | 0.3 | Development preview; 0.2 navigation and CB entry confirmed, 0.3 testing pending |
+| [VK HAM REF](vk-ham-ref/) | 0.4 | Development preview; 0.3 installed, 0.4 testing pending |
 
 No stable app release yet. The [dev branch](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) contains the current development build.
 
@@ -14,16 +14,16 @@ No stable app release yet. The [dev branch](https://github.com/r33zA/VK3LEO-UV5R
 2. Choose **Open files** and select the dev branch's `vk-ham-ref/manifest.json` and `vk-ham-ref/vk-ham-ref.c` together.
 3. Click **Build**. Verify the name and version. Do not install if compilation reports errors.
 4. After a successful build, connect the Mini normally, approve **Build and install** and confirm with MENU on the handset.
-5. Open MENU > APPS > VK HAM REF. Test all seven sections, scroll limits, shortcuts, exit and normal radio operation.
+5. Open MENU > APPS > VK HAM REF. Test all ten sections, scroll limits, shortcuts, exit and normal radio operation.
 
 Alternatively, try adding the [dev branch URL](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) to the Web Apps Manager's third-party repositories. Repository discovery and installation were confirmed on the 0.1 development build.
 
-This app does not request a fixed module ID. It uses the public UI API, makes no RF or settings calls, and does not replace the upstream HAM REF app. No firmware flash is intended. Save a radio backup first. Versions 0.1 and 0.2 were installed and opened on an NRFB Mini. Version 0.2 EXIT and CB numeric entry were confirmed. Version 0.3 still needs firmware compilation and hardware testing.
+This app does not request a fixed module ID. It uses the public UI API, makes no RF or settings calls, and does not replace the upstream HAM REF app. No firmware flash is intended. Save a radio backup first. Versions 0.1 and 0.2 were installed and opened on an NRFB Mini. Version 0.2 EXIT and CB numeric entry were confirmed. Version 0.3 installed and rendered on the NRFB Mini; feedback identified the F-key shortcut issue. Version 0.4 is awaiting compilation and hardware testing.
 
 ## Development
 
 - `main`: tested releases.
-- `dev`: development previews, including 0.3 until handset testing succeeds.
+- `dev`: development previews, including 0.4 until handset testing succeeds.
 - Use an app folder containing its source and manifest, following the [upstream app repository format](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps).
 - No separate root apps.json is required.
 - Host tests on dev: `sh tests/run.sh` (requires a C compiler). This tests UI navigation with an API stub, not the actual radio ABI or vendor compiler.

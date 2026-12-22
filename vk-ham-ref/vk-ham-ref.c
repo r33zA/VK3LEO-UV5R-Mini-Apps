@@ -1,11 +1,11 @@
-/* VK HAM REF 0.3: Australian radio quick reference.
+/* VK HAM REF 0.4: Australian radio quick reference.
  * Original code using the Open-UV5R-Mini public app API.
  * No radio tuning, transmitting, settings writes or persistent storage.
  * SPDX-License-Identifier: MIT
  */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.3"
+#define APP_VERSION "0.4"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define ROWS 9
@@ -13,39 +13,208 @@
 #define CB_PAGE 2
 #define MAR_PAGE 4
 #define MAR_ROWS 6
+#define INDEX_ROWS 8
+#define ABOUT_PAGE 9
 #define COUNT(a) ((int)(sizeof(a) / sizeof((a)[0])))
 
 /* All strings fit the documented 21-column display. Ranges are MHz.
  * This is a selected quick reference, not an exhaustive band plan.
  */
 static const char *const two[] = {
-    "144-148 MHZ PRIMARY", "144.100 SSB CALL", "144.174 FT8", "145.175 APRS",
-    "145.800-146.000 SAT", "146.500 FM CALL", "FM SIMPLEX SEGMENTS:",
-    "145.2125-145.4875", "145.6625-145.8000", "146.4125-146.6125",
-    "147.3875-147.5625", "FM RPT TYPICAL SHIFT", "-0.600 / +0.600 MHZ",
-    "SOME USE OTHER SHIFT", "CHECK LOCAL RPT DATA", "WIA FEB 2026"
+    "144-148 MHZ PRIMARY",
+    "ALL LICENCE CLASSES",
+    "ACTIVITY (MHZ)",
+    "144.100 SSB CALL",
+    "144.174 FT8 VK",
+    "144.200 NZ SSB CALL",
+    "144.230 METEOR",
+    "144.489 WSPR USB",
+    "144.750 DV HOTSPOT",
+    "145.175 APRS",
+    "145.200 WICEN APRS",
+    "145.250 CW/NEWS FM",
+    "145.300 ARDF",
+    "145.325 VOIP",
+    "145.350 VOIP",
+    "145.375 VOIP",
+    "145.650 LEGACY NEWS",
+    "145.700 ARDF ALT",
+    "146.500 FM CALL",
+    "147.400 ATV LIAISON",
+    "147.525 VOIP",
+    "147.550 VOIP",
+    "147.575 AX.25",
+    "147.600 AX.25",
+    "BAND SEGMENTS (MHZ)",
+    "144.000-144.025 SAT",
+    "144.025-144.100 CW",
+    "144.100-144.400",
+    "SSB / DATA / CW",
+    "144.400-144.600 BCN",
+    "144.600-144.700 ALL",
+    "144.700-144.8875",
+    "DATA / DV SIMPLEX",
+    "144.8875-145.0625",
+    "C: DV/DATA RPT OUT",
+    "145.0625-145.2125",
+    "DV SIMPLEX / DATA",
+    "145.2125-145.4125",
+    "FM SIMPLEX",
+    "145.4125-145.4875",
+    "FM / E1 SHARED IN",
+    "145.4875-145.6625",
+    "C DV/DATA IN; D ALSO",
+    "145.6625-145.8000",
+    "FM / E2 SHARED IN",
+    "145.800-146.000 SAT",
+    "146.000-146.4125",
+    "A: RPT IN",
+    "146.4125-146.6125",
+    "FM SIMPLEX",
+    "146.6125-147.0125",
+    "A: RPT OUT",
+    "147.0125-147.0875",
+    "B OUT / E1 SHARED",
+    "147.0875-147.2625",
+    "B OUT / D SHARED",
+    "147.2625-147.3875",
+    "B OUT / E2 SHARED",
+    "147.3875-147.5625",
+    "FM SIMPLEX",
+    "147.5625-147.6125",
+    "DATA / FM / DV",
+    "147.6125-148.0000",
+    "B: RPT IN",
+    "RPT SHIFT TX-RX",
+    "-0.600 A TYPICAL",
+    "+0.600 B/C TYPICAL",
+    "-1.600 SPECIAL D/E",
+    "D/E ONLY IF NEEDED",
+    "CHECK LOCAL RPT DATA",
+    "EME 144.110-144.200",
+    "WSPR 144.4904-.4906",
+    "WIA FEB 2026 PP18-19"
 };
 static const char *const seventy[] = {
-    "430-450 MHZ", "SECONDARY", "432.100 SSB CALL", "432.313 FT8",
-    "435-438 SATELLITES", "438.950 WICEN FM", "439.000 FM CALL",
-    "439.100 APRS", "439.200 DIGITAL CALL", "FM SIMPLEX SEGMENTS:",
-    "438.9375-439.0375", "439.2375-439.6125", "RPT SHIFTS -7 / -5",
-    "CHECK LOCAL RPT DATA", "433.050-434.790 LIPD", "NO LIPD PROTECTION",
-    "AVOID INTERFERENCE", "WIA FEB 2026"
+    "430-450 MHZ",
+    "SECONDARY SERVICE",
+    "ALL LICENCE CLASSES",
+    "AVOID INTERFERENCE",
+    "ACCEPT PRIMARY USERS",
+    "ACTIVITY (MHZ)",
+    "432.100 SSB CALL",
+    "432.313 FT8 VK",
+    "438.950 WICEN FM",
+    "439.000 FM CALL",
+    "439.100 APRS",
+    "439.125 VOIP",
+    "439.150 VOIP",
+    "439.200 DIGITAL CALL",
+    "439.400 ARDF",
+    "445.500 DVB-T ATV",
+    "BAND SEGMENTS (MHZ)",
+    "430.000-431.000",
+    "A: RPT LINKS",
+    "431.000-431.9375",
+    "A: RPT IN",
+    "431.9375-432.100",
+    "CW",
+    "432.100-432.300",
+    "SSB / CW",
+    "432.300-432.400",
+    "DATA / CW",
+    "432.400-432.600 BCN",
+    "432.600-433.050",
+    "B: RPT IN",
+    "433.050-434.000 ALL",
+    "434.000-434.500",
+    "D: RPT LINKS",
+    "434.500-434.790",
+    "DV HOTSPOT IN",
+    "434.790-435.000",
+    "B ALT: RPT IN",
+    "435.000-438.000 SAT",
+    "438.000-438.9375",
+    "A: RPT OUT",
+    "438.9375-439.0375",
+    "FM SIMPLEX",
+    "439.0375-439.2375",
+    "DV SIMPLEX",
+    "439.2375-439.6125",
+    "FM SIMPLEX",
+    "439.6125-439.790",
+    "B: RPT OUT",
+    "439.790-440.000",
+    "B: RPT OUT/ALT",
+    "440.000-441.000",
+    "B: RPT LINKS",
+    "441.000-441.500 ALL",
+    "441.500-441.790",
+    "DV HOTSPOT OUT",
+    "441.800-442.000",
+    "DV HOTSPOT SIMPLEX",
+    "442.000-449.000 ATV",
+    "449.000-450.000",
+    "C: RPT LINKS",
+    "RPT SHIFT TX-RX",
+    "-7 MHZ / -5 MHZ ALT",
+    "433.050-434.790 LIPD",
+    "NO LIPD PROTECTION",
+    "EME 432.000-432.100",
+    "CHECK LOCAL RPT DATA",
+    "WIA FEB 2026 PP20-21"
 };
 static const char *const cb[] = {
     "05/35 EMERGENCY ONLY", "CALL 000 IF POSSIBLE",
-    "NO TONES ON 05/35", "22/23 DATA, NO VOICE", "61-63 GUARD, NO TX",
+    "NO TONES ON 05/35", "22/23 TELEM ONLY", "61-63 GUARD, NO TX",
     "RPT OUT 01-08,41-48", "RPT IN 31-38,71-78", "RPT SHIFT +0.750 MHZ",
     "PROTECT REPEATERS", "10 4WD (COMMON USE)",
     "11 TRADITIONAL CALL", "18 CARAVANS (COMMON)", "29 M1/PACIFIC HWY",
     "40 ROAD / TRUCKS", "ROAD USE IS CUSTOM", "USE COMPLIANT CB SET",
-    "ACMA CLASS LICENCE", "25 JUL 2026 UPDATE"
+    "NO PACKET ON CB", "5W MAX UHF VOICE", "ACMA CLASS LICENCE", "25 JUL 2026 UPDATE"
 };
 static const char *const packet[] = {
-    "145.175 VK APRS", "439.100 VK UHF APRS", "145.200 WICEN APRS",
-    "147.575 AX.25 DATA", "147.600 AX.25 DATA", "1200 BAUD VHF APRS",
-    "BELL 202 AFSK", "1200 / 2200 HZ", "WIA FEB 2026"
+    "FREQUENCIES (MHZ)",
+    "145.175 VK APRS",
+    "439.100 VK UHF APRS",
+    "145.200 WICEN APRS",
+    "147.575 AX.25 DATA",
+    "147.600 AX.25 DATA",
+    "1200 BAUD VHF APRS",
+    "BELL 202 AFSK",
+    "1200 / 2200 HZ",
+    "SSID CONVENTIONS",
+    "-0 PRIMARY STATION",
+    "-1 TO -4 EXTRA",
+    "-5 OTHER NETWORKS",
+    "-6 SPECIAL ACTIVITY",
+    "-7 HANDHELD",
+    "-8 BOAT/RV/2ND MOB",
+    "-9 PRIMARY MOBILE",
+    "-10 IGATE/INTERNET",
+    "-11 AIR/SPACE",
+    "-12 ONE-WAY TRACKER",
+    "-13 WEATHER",
+    "-14 TRUCK/DRIVER",
+    "-15 EXTRA STATION",
+    "SSID IS NOT A RULE",
+    "PATH EXAMPLES",
+    "DIRECT: NO DIGI PATH",
+    "WIDE1-1,WIDE2-1",
+    "MOBILE EXAMPLE",
+    "WIDE2-1 FIXED EX.",
+    "USE MINIMUM HOPS",
+    "CHECK LOCAL NETWORK",
+    "SYMBOL EXAMPLES",
+    "/> CAR",
+    "/[ PERSON",
+    "/- HOUSE",
+    "/_ WEATHER",
+    "/< MOTORCYCLE",
+    "/b BICYCLE",
+    "/s BOAT",
+    "R& RX-ONLY IGATE",
+    "ICON NOT SET BY SSID"
 };
 /* ACMA maritime allocations, 17 Feb 2026. Frequencies in kHz.
  * Zero = direction not listed. Voice ship-only entries allow same-frequency
@@ -154,14 +323,108 @@ static const Marine marine_channels[] = {
 };
 
 static const char *const calls[] = {
-    "USUAL VK CALL AREAS", "VK0 ANTARCTICA", "VK1 ACT", "VK2 NSW", "VK3 VICTORIA",
-    "VK4 QUEENSLAND", "VK5 SOUTH AUSTRALIA", "VK6 WEST AUSTRALIA", "VK7 TASMANIA",
-    "VK8 NORTHERN TERR.", "VK9 EXT. TERRITORIES", "PREFIX MAY DIFFER",
-    "FROM ACTUAL LOCATION"
+    "TRADITIONAL VK AREAS",
+    "VK0 ANTARCTICA",
+    "VK1 ACT",
+    "VK2 NSW",
+    "VK3 VICTORIA",
+    "VK4 QUEENSLAND",
+    "VK5 SOUTH AUSTRALIA",
+    "VK6 WEST AUSTRALIA",
+    "VK7 TASMANIA",
+    "VK8 NORTHERN TERR.",
+    "VK9 EXT. TERRITORIES",
+    "PREFIX MAY DIFFER",
+    "FROM ACTUAL LOCATION",
+    "VK0/VK9: 12 MONTHS",
+    "SPECIAL/CONTEST: 1YR",
+    "OTHER CALLS: ONGOING",
+    "CHECK EVERY 5 YEARS",
+    "VISITOR VK/HOME CALL",
+    "SEE ACMA POLICY"
 };
 static const char *const about[] = {
-    "VK HAM REF 0.3", "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
+    "VK HAM REF 0.4", "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
     "ACMA / AMSA GUIDANCE", "REFERENCE ONLY", "CHECK CURRENT RULES", "GITHUB: R33ZA"
+};
+
+static const char *const air[] = {
+    "CIVIL VHF / AM",
+    "118.000-136.975 MHZ",
+    "25 KHZ COMMON IN VK",
+    "121.500 EMERGENCY",
+    "123.450 AIR-TO-AIR",
+    "126.700 MULTICOM",
+    "USE CURRENT AIP/ERSA",
+    "CTAF: TRAFFIC ADVICE",
+    "ATIS: AIRPORT INFO",
+    "AWIS: WEATHER INFO",
+    "TWR: TOWER",
+    "GND: GROUND",
+    "APP: APPROACH",
+    "DEP: DEPARTURE",
+    "CTR: AREA CONTROL",
+    "AFRU: RADIO RESPONSE",
+    "108-117.975 NAV BAND",
+    "RX ONLY ON THIS SET",
+    "NOT A FLIGHT GUIDE"
+};
+
+static const char *const sat[] = {
+    "DOWNLINKS (MHZ)",
+    "145.800 ISS VOICE",
+    "437.800 ISS FM RPT",
+    "145.825 ISS PACKET",
+    "437.825 ISS PACKET",
+    "437.550 ISS SSTV",
+    "436.795 SO-50 FM",
+    "435.400 AO-123 FM",
+    "437.200 CAS-3H FM",
+    "145.960 AO-91 FM",
+    "ISS UPLINKS (VK)",
+    "144.490 VOICE R2/R3",
+    "145.990 FM RPT 67HZ",
+    "PACKET SAME FREQ",
+    "SO-50 UP 145.850",
+    "AO-123 UP 145.850",
+    "BOTH 67HZ CTCSS",
+    "SO-50 ARM 74.4HZ",
+    "AO-91: NO ECLIPSE TX",
+    "CHECK LIVE STATUS",
+    "DOPPLER SHIFT",
+    "APPLIES",
+    "NO TX ON DOWNLINKS",
+    "PACKET SIMPLEX EXC.",
+    "ARISS / AMSAT"
+};
+
+static const char *const phonetic[] = {
+    "A  ALFA",
+    "B  BRAVO",
+    "C  CHARLIE",
+    "D  DELTA",
+    "E  ECHO",
+    "F  FOXTROT",
+    "G  GOLF",
+    "H  HOTEL",
+    "I  INDIA",
+    "J  JULIETT",
+    "K  KILO",
+    "L  LIMA",
+    "M  MIKE",
+    "N  NOVEMBER",
+    "O  OSCAR",
+    "P  PAPA",
+    "Q  QUEBEC",
+    "R  ROMEO",
+    "S  SIERRA",
+    "T  TANGO",
+    "U  UNIFORM",
+    "V  VICTOR",
+    "W  WHISKY",
+    "X  X-RAY",
+    "Y  YANKEE",
+    "Z  ZULU"
 };
 
 typedef struct { const char *title; const char *label; const char *const *lines; int count; } Page;
@@ -172,15 +435,18 @@ static const Page pages[] = {
     {"APRS / PACKET", "4  APRS / PACKET", packet, COUNT(packet)},
     {"MARINE VHF", "5  MARINE VHF", 0, 0},
     {"CALL PREFIXES", "6  CALL PREFIXES", calls, COUNT(calls)},
-    {"ABOUT", "7  ABOUT", about, COUNT(about)}
+    {"AIRBAND", "7  AIRBAND", air, COUNT(air)},
+    {"SATELLITES", "8  SATELLITES", sat, COUNT(sat)},
+    {"PHONETIC", "9  PHONETIC", phonetic, COUNT(phonetic)},
+    {"ABOUT", "0  ABOUT", about, COUNT(about)}
 };
-static int selected, page, top, cb_ch, cb_top, cb_digit;
+static int selected, page, top, cb_ch, cb_top, cb_digit, ref_sel, index_top;
 static bool dirty, cb_guide, mar_info, mar_invalid;
 static int mar_pos, mar_top, mar_digits, mar_number;
 
 static void enter(void)
 {
-    selected = 0; page = -1; top = 0;
+    selected = 0; page = -1; top = 0; ref_sel = index_top = 0;
     cb_ch = 1; cb_top = 1; cb_digit = -1;
     cb_guide = false; dirty = true;
     mar_pos = mar_top = mar_digits = mar_number = 0;
@@ -196,9 +462,30 @@ static int max_top(void)
 static void open_page(int p)
 {
     selected = page = p;
+    ref_sel=0;
+    if (p<index_top) index_top=p;
+    if (p>=index_top+INDEX_ROWS) index_top=p-INDEX_ROWS+1;
     top = 0; cb_digit = -1; cb_guide = false;
     mar_info = mar_invalid = false; mar_digits = mar_number = 0;
     dirty = true;
+}
+static void select_index(int p)
+{
+    if(p<0) p=COUNT(pages)-1;
+    if(p>=COUNT(pages)) p=0;
+    selected=p;
+    if(p<index_top) index_top=p;
+    if(p>=index_top+INDEX_ROWS) index_top=p-INDEX_ROWS+1;
+    dirty=true;
+}
+static void select_ref(int p)
+{
+    if(p<0) p=0;
+    if(p>=pages[page].count) p=pages[page].count-1;
+    ref_sel=p;
+    if(p<top) top=p;
+    if(p>=top+ROWS) top=p-ROWS+1;
+    dirty=true;
 }
 static void index_page(void)
 {
@@ -296,7 +583,7 @@ static void scrollbar(int pos, int max, int visible, int count)
 static void footer(const char *s)
 {
     ST7735S_FillRect(0, 113, 128, 1, COLOR_FAINT);
-    UI_PrintString(s, 2, 118, COLOR_DIM, COLOR_BG, 1);
+    UI_PrintString(s, 2, 118, COLOR_TEXT, COLOR_BG, 1);
 }
 static bool begins(const char *s, const char *prefix)
 {
@@ -307,15 +594,15 @@ static uint16_t ref_color(const char *s)
 {
     if (begins(s, "NO ") || begins(s, "USE ") || begins(s, "CHECK ") ||
         begins(s, "05/35") || begins(s, "22/23") || begins(s, "61-63") ||
-        begins(s, "DO NOT") || begins(s, "DISTRESS") || begins(s, "CALL 000") || begins(s, "PROTECT"))
+        begins(s, "DO NOT") || begins(s, "DISTRESS") || begins(s, "CALL 000") || begins(s, "PROTECT") || begins(s, "AVOID") || begins(s, "ACCEPT"))
         return COLOR_WARN;
     return COLOR_TEXT;
 }
 /* Leading frequency token cyan, description white. */
-static void ref_row(int r, const char *s)
+static void ref_row(int r, const char *s, bool active)
 {
     uint16_t color=ref_color(s);
-    if (color==COLOR_WARN) { row(r,s,color,false); return; }
+    if (color==COLOR_WARN || active) { row(r,s,color,active); return; }
     char part[21];
     int n=0;
     bool number=(*s>='0'&&*s<='9')||*s=='-', freq=false;
@@ -408,7 +695,7 @@ static void draw_marine(void)
         marine_value(4,"SHIP RX",marine_rx(m));
         if(!m->tx||!marine_rx(m)) row(5,"-- NOT LISTED",COLOR_DIM,false);
         else if(!m->coast) row(5,"SHIP TO SHIP RX",COLOR_DIM,false);
-        else if(m->tx!=m->coast) row(5,"DUPLEX / COAST RX",COLOR_DIM,false);
+        else if(m->tx!=m->coast) row(5,m->kind==M_VDES?"PAIRED DIGITAL":"DUPLEX / COAST RX",COLOR_DIM,false);
         else row(5,"SAME TX/RX FREQ",COLOR_DIM,false);
         row(6,"CHECK LOCAL RULES",COLOR_WARN,false);
         row(7,"USE MARINE EQUIPMENT",COLOR_WARN,false);
@@ -441,10 +728,10 @@ static void draw(void)
     if (page < 0) {
         Clear("VK HAM REF", "");
         row(0, "AUSTRALIAN RADIO", COLOR_INFO, false);
-        for (int i = 0; i < COUNT(pages); ++i)
-            row(i + 1, pages[i].label, COLOR_TEXT, i == selected);
-        row(8, "1-7 QUICK SELECT", COLOR_DIM, false);
-        footer("MENU OPEN  EXIT");
+        for (int i=0; i<INDEX_ROWS && index_top+i<COUNT(pages); ++i)
+            row(i+1,pages[index_top+i].label,COLOR_TEXT,index_top+i==selected);
+        scrollbar(index_top,COUNT(pages)-INDEX_ROWS,INDEX_ROWS,COUNT(pages));
+        footer("0-9 SELECT MENU EXIT");
     } else if (page == CB_PAGE && !cb_guide) {
         char b[21];
         Clear("UHF CB", "");
@@ -470,9 +757,9 @@ static void draw(void)
         const Page *p = &pages[page];
         Clear(page == CB_PAGE ? "CB GUIDE" : p->title, "");
         for (int i = 0; i < ROWS && top + i < p->count; ++i)
-            ref_row(i, p->lines[top + i]);
+            ref_row(i, p->lines[top + i], page!=ABOUT_PAGE && top+i==ref_sel);
         scrollbar(top, max_top(), ROWS, p->count);
-        footer(page == CB_PAGE ? "MENU LIST  EXIT" : "*# PAGE  EXIT BACK");
+        footer(page==CB_PAGE?"MENU LIST  EXIT":max_top()>0?"F+UP/DN PAGE  EXIT":"EXIT BACK");
     }
 }
 static AppsResult_t key(KEY_Code_t k)
@@ -499,8 +786,8 @@ static AppsResult_t key(KEY_Code_t k)
             } else { mar_info=true; mar_invalid=false; dirty=true; }
         } else if(k==KEY_ACT_UP) marine_select(mar_pos-1);
         else if(k==KEY_ACT_DOWN) marine_select(mar_pos+1);
-        else if(k==KEY_STAR) marine_select(mar_pos-MAR_ROWS);
-        else if(k==KEY_HASH) marine_select(mar_pos+MAR_ROWS);
+        else if(k==KEY_HASH) marine_select(mar_pos-MAR_ROWS);
+        else if(k==KEY_STAR) marine_select(mar_pos+MAR_ROWS);
         return APPS_STAY;
     }
     if (page == CB_PAGE && !cb_guide) {
@@ -513,25 +800,29 @@ static AppsResult_t key(KEY_Code_t k)
             }
         } else if (k == KEY_ACT_UP) cb_select(cb_ch - 1);
         else if (k == KEY_ACT_DOWN) cb_select(cb_ch + 1);
-        else if (k == KEY_STAR) cb_select(cb_ch - CB_ROWS);
-        else if (k == KEY_HASH) cb_select(cb_ch + CB_ROWS);
-        else if (k == KEY_ACT_MENU) { cb_guide = true; cb_digit = -1; top = 0; dirty = true; }
+        else if (k == KEY_HASH) cb_select(cb_ch - CB_ROWS);
+        else if (k == KEY_STAR) cb_select(cb_ch + CB_ROWS);
+        else if (k == KEY_ACT_MENU) { cb_guide = true; cb_digit = -1; top = ref_sel = 0; dirty = true; }
         return APPS_STAY;
     }
     if (page == CB_PAGE && cb_guide && k == KEY_ACT_MENU) {
         cb_guide = false; top = 0; dirty = true; return APPS_STAY;
     }
-    if (digit >= 1 && digit <= COUNT(pages)) { open_page(digit - 1); return APPS_STAY; }
+    if (digit>=0 && digit<=9) { open_page(digit==0?ABOUT_PAGE:digit-1); return APPS_STAY; }
     if (k == KEY_ACT_MENU) {
         if (page < 0) open_page(selected); else index_page();
     } else if (page < 0) {
-        if (k == KEY_ACT_UP) { selected = (selected + COUNT(pages) - 1) % COUNT(pages); dirty = true; }
-        else if (k == KEY_ACT_DOWN) { selected = (selected + 1) % COUNT(pages); dirty = true; }
+        if (k == KEY_ACT_UP) select_index(selected-1);
+        else if (k == KEY_ACT_DOWN) select_index(selected+1);
+        else if (k == KEY_HASH) select_index(selected>=INDEX_ROWS?selected-INDEX_ROWS:0);
+        else if (k == KEY_STAR) select_index(selected+INDEX_ROWS<COUNT(pages)?selected+INDEX_ROWS:COUNT(pages)-1);
     } else {
-        if (k == KEY_ACT_UP && top > 0) { --top; dirty = true; }
-        else if (k == KEY_ACT_DOWN && top < max_top()) { ++top; dirty = true; }
-        else if (k == KEY_STAR) { top=top>ROWS?top-ROWS:0; dirty=true; }
-        else if (k == KEY_HASH) { top+=ROWS; if(top>max_top())top=max_top(); dirty=true; }
+        if(page!=ABOUT_PAGE) {
+            if(k==KEY_ACT_UP) select_ref(ref_sel-1);
+            else if(k==KEY_ACT_DOWN) select_ref(ref_sel+1);
+            else if(k==KEY_HASH) select_ref(ref_sel-ROWS);
+            else if(k==KEY_STAR) select_ref(ref_sel+ROWS);
+        }
     }
     return APPS_STAY;
 }
@@ -541,4 +832,4 @@ static AppsResult_t tick(bool full)
     return APPS_STAY;
 }
 USER_APP("VK HAM REF", enter, key, tick, leave,
-         "UP/DN  MOVE/SCROLL\nMENU  OPEN/INFO\n1-7  SECTION\n01-80  CB CHANNEL\nCH+MENU  MARINE CH\n* #  PAGE\nEXIT  BACK/LEAVE");
+         "UP/DN  MOVE/SCROLL\nMENU  OPEN/INFO\n0-9  SECTION\n01-80  CB CHANNEL\nCH+MENU  MARINE CH\nF UP/DN  PAGE\n*  NEXT PAGE\nEXIT  BACK/LEAVE");

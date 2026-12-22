@@ -16,7 +16,7 @@ int main(void) {
     key(KEY_ACT_UP); assert(selected==COUNT(pages)-1); tick(false);
     key(KEY_ACT_DOWN); assert(selected==0);
     for(int p=0;p<COUNT(pages);++p) {
-        key((KEY_Code_t)(p+1)); assert(page==p); tick(false);
+        key((KEY_Code_t)(p==ABOUT_PAGE?0:p+1)); assert(page==p); tick(false);
         if(p==CB_PAGE) {
             for(int ch=1;ch<=80;ch++) {
                 char b[21], expected[16]; cb_line(b,ch);
@@ -28,7 +28,7 @@ int main(void) {
             }
             assert(cb_top==74); key(KEY_ACT_DOWN); assert(cb_ch==80);
             key(KEY_9); key(KEY_9); assert(cb_ch==80 && cb_digit==-1);
-            key(KEY_STAR); assert(cb_ch==73); key(KEY_HASH); assert(cb_ch==80);
+            key(KEY_HASH); assert(cb_ch==73); key(KEY_STAR); assert(cb_ch==80);
             key(KEY_ACT_MENU); assert(cb_guide); tick(false);
         }
         if(p==MAR_PAGE) {
@@ -50,18 +50,20 @@ int main(void) {
             assert(key(KEY_ACT_EXIT)==APPS_STAY && page==-1 && selected==p);tick(false);
             continue;
         }
-        key(KEY_HASH); assert(top==(max_top()<ROWS?max_top():ROWS));tick(false);
-        key(KEY_STAR); assert(top==0);tick(false);
+        if(p!=ABOUT_PAGE) {
+            key(KEY_STAR); assert(ref_sel==(pages[p].count-1<ROWS?pages[p].count-1:ROWS));tick(false);
+            key(KEY_HASH); assert(top==0 && ref_sel==0);tick(false);
+        }
         for(int i=0;i<100;i++) { key(KEY_ACT_DOWN); tick(false); }
-        assert(top==max_top());
+        assert(top==max_top()); if(p!=ABOUT_PAGE) assert(ref_sel==pages[p].count-1);
         for(int i=0;i<100;i++) { key(KEY_ACT_UP); tick(false); }
-        assert(top==0);
+        assert(top==0 && ref_sel==0);
         if(p==CB_PAGE) { key(KEY_ACT_MENU); assert(!cb_guide && cb_ch==80); tick(false); }
         assert(key(KEY_ACT_EXIT)==APPS_STAY && page==-1 && selected==p); tick(false);
     }
     assert(key(KEY_ACT_EXIT)==APPS_EXIT);
     assert(cb_restricted(5)&&cb_restricted(35)&&cb_restricted(22)&&cb_restricted(23)&&cb_restricted(61)&&cb_restricted(62)&&cb_restricted(63));
     assert(!cb_restricted(11)&&cb_out(3)&&cb_in(33));
-    leave(); enter(); assert(cb_ch==1 && page==-1); puts("PASS: 80 CB positions, 74 marine rows, display bounds, navigation and idle redraw");
+    leave(); enter(); assert(cb_ch==1 && page==-1); puts("PASS: 10 sections, 80 CB positions, 74 marine rows, highlight, page directions and bounds");
     return 0;
 }

@@ -1,13 +1,13 @@
 {
   "name": "VK HAM REF",
   "title": "Australian Ham Reference",
-  "version": "0.3",
+  "version": "0.4",
   "author": "@r33zA",
   "category": "Tools",
-  "description": "Australian radio reference: all 80 UHF CB positions, 74 marine VHF allocations, amateur bands, APRS and VK call areas.",
+  "description": "Australian radio reference: 2m/70cm band segments, 80 CB positions, 74 marine allocations, APRS, callsigns, airband, satellites and phonetic alphabet.",
   "system": "1.0.26",
   "source": "vk-ham-ref.c",
   "picture": "vk-ham-ref.png",
-  "warning": "Development preview. Reference only; check current operating rules. Version 0.3 hardware testing pending.",
-  "news": "Marine directory with ship TX/RX, digital and future allocations, separate frequency colours, cleaner guides and page scrolling."
+  "warning": "Development preview. Reference only; check current operating rules. Version 0.4 hardware testing pending.",
+  "news": "Selection highlights, native F page shortcuts, expanded band plans and APRS, new airband, satellite and phonetic sections."
 }
