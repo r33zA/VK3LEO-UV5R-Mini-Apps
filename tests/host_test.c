@@ -51,16 +51,42 @@ int main(void) {
                             leaf(); press(KEY_ACT_EXIT);
                             assert(airport_menu() && airport_selected==j && airport_top==saved);
                         }
-                        press(KEY_HASH);
-                        press(KEY_1); assert(airport_tab==0); press(KEY_ACT_EXIT);
+                        /* Check every airport's number and two-digit shortcut. */
+                        for(int j=0;j<reg->count;++j) {
+                            int number=j+1;
+                            const char *label=airport_sections[reg->first+j].label;
+                            assert(label[0]=='0'+number/10 && label[1]=='0'+number%10 && label[2]==' ');
+                            assert(strlen(label)<=20);
+                            press((KEY_Code_t)(number/10));
+                            assert(airport_menu() && airport_digit==number/10);
+                            press((KEY_Code_t)(number%10));
+                            assert(airport_tab==j && airport_selected==j && airport_digit==-1 && !airport_invalid);
+                            assert(current_ref()==&airport_sections[reg->first+j]);
+                            int saved=airport_top;
+                            press(KEY_ACT_EXIT);
+                            assert(airport_menu() && airport_selected==j && airport_top==saved);
+                        }
+                        /* Invalid numbers leave the selected airport unchanged. */
+                        int saved=airport_selected;
+                        press(KEY_0); press(KEY_0);
+                        assert(airport_menu() && airport_invalid && airport_selected==saved);
+                        press(KEY_9); press(KEY_9);
+                        assert(airport_menu() && airport_invalid && airport_selected==saved);
+                        int beyond=reg->count+1;
+                        press((KEY_Code_t)(beyond/10)); press((KEY_Code_t)(beyond%10));
+                        assert(airport_menu() && airport_invalid && airport_selected==saved);
+                        /* Cancel a partial entry without leaving the directory. */
+                        press(KEY_0); press(KEY_ACT_EXIT);
+                        assert(airport_menu() && airport_digit==-1 && !airport_invalid);
+                        press(KEY_1); press(KEY_ACT_UP);
+                        assert(airport_digit==-1 && !airport_invalid);
+                        press(KEY_HASH); assert(airport_selected<INDEX_ROWS);
+                        press(KEY_0); press(KEY_1); assert(airport_tab==0); press(KEY_ACT_EXIT);
                         press(KEY_STAR);
                         assert(airport_selected==(reg->count>INDEX_ROWS?INDEX_ROWS:reg->count-1));
-                        if(reg->count>=10) {
-                            press(KEY_0); assert(airport_tab==9); press(KEY_ACT_EXIT);
-                            press(KEY_9); assert(airport_tab==8); press(KEY_ACT_EXIT);
-                        } else {
-                            press(KEY_0); assert(airport_menu());
-                        }
+                        press(KEY_1); press(KEY_ACT_MENU);
+                        assert(airport_tab==airport_selected && airport_digit==-1);
+                        press(KEY_ACT_EXIT);
                         press(KEY_ACT_EXIT);
                         assert(region_menu() && region_selected==r);
                     }
@@ -101,6 +127,6 @@ int main(void) {
     assert(key(KEY_ACT_EXIT)==APPS_EXIT);
     assert(cb_restricted(5)&&cb_restricted(35)&&cb_restricted(22)&&cb_restricted(23)&&cb_restricted(61)&&cb_restricted(62)&&cb_restricted(63));
     leave(); enter(); assert(page==-1 && cb_ch==1);
-    puts("PASS: nested menus, 60 airports, all leaf screens, 80 CB positions, 74 marine rows, navigation and display bounds");
+    puts("PASS: nested menus, 60 airports and two-digit shortcuts, all leaf screens, 80 CB positions, 74 marine rows, navigation and display bounds");
     return 0;
 }

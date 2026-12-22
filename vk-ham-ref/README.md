@@ -1,4 +1,4 @@
-# VK HAM REF 0.7
+# VK HAM REF 0.8
 
 Offline, display-only Australian quick reference for the UV-5R Mini. Designed for system 1.0.26, with no tuning, transmission, memory programming or persistent storage in the app. The radio's ordinary PTT behavior is still controlled by firmware; this is not a TX lock.
 
@@ -6,7 +6,7 @@ Offline, display-only Australian quick reference for the UV-5R Mini. Designed fo
 
 - UP/DOWN: choose a section or scroll one line.
 - MENU: open a highlighted menu entry; no action on read-only reference rows. CB toggles its guide; marine opens details or confirms channel entry.
-- Main index: 1–9 opens sections; 0 opens About. Within a submenu, numeric keys select local entries. Airport directory: 1–8 opens VK regions; within each region 1–9 opens the corresponding numbered airport, 0 opens the tenth where present. Scroll to unnumbered airports. F then UP/DOWN pages through long region lists. Leaf reference pages ignore digits. CB and marine keep their channel entry shortcuts.
+- Main index: 1–9 opens sections; 0 opens About. Within a submenu, numeric keys select local entries. Airport directory: 1–8 opens VK regions; within each region enter the displayed two-digit airport number (01 through the region's airport count) to open that airport directly. The footer displays the valid range or pending first digit. Invalid numbers leave the selection unchanged. EXIT cancels an unfinished number before going back; arrows cancel entry and move the selection, MENU opens the highlighted airport. F then UP/DOWN pages through long region lists. Leaf reference pages ignore digits. CB and marine keep their channel entry shortcuts.
 - CB list: UP/DOWN select a channel, F then UP/DOWN jump seven channels, enter two digits (01–80) to jump directly.
 - Marine list: UP/DOWN select, F then UP/DOWN jump six rows, type a two- or four-digit numeric channel and press MENU to select. AIS/ASM labels are reached by scrolling. MENU without digits opens details; MENU again returns to list.
 - Reference pages: UP/DOWN move the highlight; tap # (F), then UP for previous page or DOWN for next page. A plain * also moves forward a page because firmware sends the same app key code as F then DOWN. About is static.
@@ -71,11 +71,18 @@ For listening, not aviation operations. Australian VHF voice uses AM; 50 kHz ass
 ## Release review
 WIA Technical Advisory Committee band plan, February 2026 pp. 18–21 checked against displayed band facts. The WIA document is CC BY-NC-ND; original code licence does not grant rights to third-party material. Confirm data reuse/attribution with WIA and aviation data providers before stable public release. This build retains condensed factual band summaries rather than distributing source charts. Full independent line-by-line regulatory and data audit remains open; CB/Marine tables retained, with clearer CB telemetry/telecommand and visitor call sign wording. Satellite examples checked against ARISS and AMSAT (17 Dec 2026); no live availability.
 
+### 0.8 — development preview
+- All 60 airport entries numbered consistently from 01 within each VK region.
+- Two-digit entry opens any airport, including 10–13; the footer shows the valid range and pending entry.
+- Invalid numbers do not change selection; EXIT cancels incomplete entry, and navigation remains available.
+- Shortened three directory labels to fit the display; airport names on frequency pages and all frequency data remain unchanged.
+- Extended host regression tests to cover every airport shortcut, invalid numbers and cancellation. Compiler and hardware validation pending.
+
 ### 0.7 — development preview
 - 60 airports in VK1–VK8 region order; capital first, then alphabetical.
 - Scrollable airport lists, numeric shortcuts, page scrolling, EXIT restores parent selection.
 - Selected VHF AM frequencies checked against current ERSA for 52 additions; retained eight capital entries.
-- Host tests extended to visit all airports; compiler and hardware validation pending.
+- Host tests extended to visit all airports; installation and directory operation reported working on hardware. Inconsistent numbering identified.
 
 ### 0.6 — development preview
 - Four submenus each for 2m, 70cm and APRS; individual ISS, SO-50, AO-123, CAS-3H and AO-91 pages.

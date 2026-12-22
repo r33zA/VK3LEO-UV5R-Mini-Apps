@@ -1,11 +1,11 @@
-/* VK HAM REF 0.7: Australian radio quick reference.
+/* VK HAM REF 0.8: Australian radio quick reference.
  * Original code using the Open-UV5R-Mini public app API.
  * No radio tuning, transmitting, settings writes or persistent storage.
  * SPDX-License-Identifier: MIT
  */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.7"
+#define APP_VERSION "0.8"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define ROWS 9
@@ -158,7 +158,7 @@ static const char *const calls[] = {
     "SEE ACMA POLICY"
 };
 static const char *const about[] = {
-    "VK HAM REF 0.7", "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
+    "VK HAM REF 0.8", "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
     "ACMA / AMSA GUIDANCE", "REFERENCE ONLY", "CHECK CURRENT RULES", "GITHUB: R33ZA"
 };
 
@@ -1227,70 +1227,70 @@ static const char *const yptn[] = {
 };
 
 static const Page airport_sections[] = {
-    {"YSCB", "1 YSCB CANBERRA", yscb, COUNT(yscb)},
-    {"YSSY", "1 YSSY SYDNEY", yssy, COUNT(yssy)},
-    {"YMAY", "2 YMAY ALBURY", ymay, COUNT(ymay)},
-    {"YBNA", "3 YBNA BALLINA", ybna, COUNT(ybna)},
-    {"YSBK", "4 YSBK BANKSTOWN", ysbk, COUNT(ysbk)},
-    {"YCFS", "5 YCFS COFFS HARBOUR", ycfs, COUNT(ycfs)},
-    {"YSDU", "6 YSDU DUBBO", ysdu, COUNT(ysdu)},
-    {"YPMQ", "7 YPMQ PORT MACQ.", ypmq, COUNT(ypmq)},
-    {"YSTW", "8 YSTW TAMWORTH", ystw, COUNT(ystw)},
-    {"YSWG", "9 YSWG WAGGA WAGGA", yswg, COUNT(yswg)},
-    {"YSWS", "0 YSWS WEST SYDNEY", ysws, COUNT(ysws)},
-    {"YWLM", "  YWLM WILLIAMTOWN", ywlm, COUNT(ywlm)},
-    {"YMML", "1 YMML MELBOURNE", ymml, COUNT(ymml)},
-    {"YMAV", "2 YMAV AVALON", ymav, COUNT(ymav)},
-    {"YBDG", "3 YBDG BENDIGO", ybdg, COUNT(ybdg)},
-    {"YMEN", "4 YMEN ESSENDON", ymen, COUNT(ymen)},
-    {"YMIA", "5 YMIA MILDURA", ymia, COUNT(ymia)},
-    {"YMMB", "6 YMMB MOORABBIN", ymmb, COUNT(ymmb)},
-    {"YBBN", "1 YBBN BRISBANE", ybbn, COUNT(ybbn)},
-    {"YBUD", "2 YBUD BUNDABERG", ybud, COUNT(ybud)},
-    {"YBCS", "3 YBCS CAIRNS", ybcs, COUNT(ybcs)},
-    {"YBCG", "4 YBCG GOLD COAST", ybcg, COUNT(ybcg)},
-    {"YBHM", "5 YBHM HAMILTON IS.", ybhm, COUNT(ybhm)},
-    {"YHBA", "6 YHBA HERVEY BAY", yhba, COUNT(yhba)},
-    {"YBMK", "7 YBMK MACKAY", ybmk, COUNT(ybmk)},
-    {"YBMA", "8 YBMA MOUNT ISA", ybma, COUNT(ybma)},
-    {"YBPN", "9 YBPN PROSERPINE", ybpn, COUNT(ybpn)},
-    {"YBRK", "0 YBRK ROCKHAMPTON", ybrk, COUNT(ybrk)},
-    {"YBSU", "  YBSU SUNSHINE CST", ybsu, COUNT(ybsu)},
-    {"YBWW", "  YBWW WELLCAMP", ybww, COUNT(ybww)},
-    {"YBTL", "  YBTL TOWNSVILLE", ybtl, COUNT(ybtl)},
-    {"YPAD", "1 YPAD ADELAIDE", ypad, COUNT(ypad)},
-    {"YCBP", "2 YCBP COOBER PEDY", ycbp, COUNT(ycbp)},
-    {"YKSC", "3 YKSC KINGSCOTE", yksc, COUNT(yksc)},
-    {"YMTG", "4 YMTG MOUNT GAMBIER", ymtg, COUNT(ymtg)},
-    {"YPPF", "5 YPPF PARAFIELD", yppf, COUNT(yppf)},
-    {"YPLC", "6 YPLC PORT LINCOLN", yplc, COUNT(yplc)},
-    {"YPPH", "1 YPPH PERTH", ypph, COUNT(ypph)},
-    {"YABA", "2 YABA ALBANY", yaba, COUNT(yaba)},
-    {"YBRM", "3 YBRM BROOME", ybrm, COUNT(ybrm)},
-    {"YBLN", "4 YBLN BUSSELTON", ybln, COUNT(ybln)},
-    {"YESP", "5 YESP ESPERANCE", yesp, COUNT(yesp)},
-    {"YGEL", "6 YGEL GERALDTON", ygel, COUNT(ygel)},
-    {"YPJT", "7 YPJT JANDAKOT", ypjt, COUNT(ypjt)},
-    {"YPKG", "8 YPKG KALGOORLIE", ypkg, COUNT(ypkg)},
-    {"YPKA", "9 YPKA KARRATHA", ypka, COUNT(ypka)},
-    {"YPLM", "0 YPLM LEARMONTH", yplm, COUNT(yplm)},
-    {"YNWN", "  YNWN NEWMAN", ynwn, COUNT(ynwn)},
-    {"YPPD", "  YPPD PORT HEDLAND", yppd, COUNT(yppd)},
-    {"YMHB", "1 YMHB HOBART", ymhb, COUNT(ymhb)},
-    {"YWYY", "2 YWYY BURNIE", ywyy, COUNT(ywyy)},
-    {"YDPO", "3 YDPO DEVONPORT", ydpo, COUNT(ydpo)},
-    {"YFLI", "4 YFLI FLINDERS IS.", yfli, COUNT(yfli)},
-    {"YKII", "5 YKII KING ISLAND", ykii, COUNT(ykii)},
-    {"YMLT", "6 YMLT LAUNCESTON", ymlt, COUNT(ymlt)},
-    {"YPDN", "1 YPDN DARWIN", ypdn, COUNT(ypdn)},
-    {"YBAS", "2 YBAS ALICE SPRINGS", ybas, COUNT(ybas)},
-    {"YAYE", "3 YAYE AYERS ROCK", yaye, COUNT(yaye)},
-    {"YPGV", "4 YPGV GOVE", ypgv, COUNT(ypgv)},
-    {"YPTN", "5 YPTN TINDAL", yptn, COUNT(yptn)},
+    {"YSCB", "01 YSCB CANBERRA", yscb, COUNT(yscb)},
+    {"YSSY", "01 YSSY SYDNEY", yssy, COUNT(yssy)},
+    {"YMAY", "02 YMAY ALBURY", ymay, COUNT(ymay)},
+    {"YBNA", "03 YBNA BALLINA", ybna, COUNT(ybna)},
+    {"YSBK", "04 YSBK BANKSTOWN", ysbk, COUNT(ysbk)},
+    {"YCFS", "05 YCFS COFFS HBR", ycfs, COUNT(ycfs)},
+    {"YSDU", "06 YSDU DUBBO", ysdu, COUNT(ysdu)},
+    {"YPMQ", "07 YPMQ PORT MACQ.", ypmq, COUNT(ypmq)},
+    {"YSTW", "08 YSTW TAMWORTH", ystw, COUNT(ystw)},
+    {"YSWG", "09 YSWG WAGGA WAGGA", yswg, COUNT(yswg)},
+    {"YSWS", "10 YSWS WEST SYDNEY", ysws, COUNT(ysws)},
+    {"YWLM", "11 YWLM WILLIAMTOWN", ywlm, COUNT(ywlm)},
+    {"YMML", "01 YMML MELBOURNE", ymml, COUNT(ymml)},
+    {"YMAV", "02 YMAV AVALON", ymav, COUNT(ymav)},
+    {"YBDG", "03 YBDG BENDIGO", ybdg, COUNT(ybdg)},
+    {"YMEN", "04 YMEN ESSENDON", ymen, COUNT(ymen)},
+    {"YMIA", "05 YMIA MILDURA", ymia, COUNT(ymia)},
+    {"YMMB", "06 YMMB MOORABBIN", ymmb, COUNT(ymmb)},
+    {"YBBN", "01 YBBN BRISBANE", ybbn, COUNT(ybbn)},
+    {"YBUD", "02 YBUD BUNDABERG", ybud, COUNT(ybud)},
+    {"YBCS", "03 YBCS CAIRNS", ybcs, COUNT(ybcs)},
+    {"YBCG", "04 YBCG GOLD COAST", ybcg, COUNT(ybcg)},
+    {"YBHM", "05 YBHM HAMILTON IS.", ybhm, COUNT(ybhm)},
+    {"YHBA", "06 YHBA HERVEY BAY", yhba, COUNT(yhba)},
+    {"YBMK", "07 YBMK MACKAY", ybmk, COUNT(ybmk)},
+    {"YBMA", "08 YBMA MOUNT ISA", ybma, COUNT(ybma)},
+    {"YBPN", "09 YBPN PROSERPINE", ybpn, COUNT(ybpn)},
+    {"YBRK", "10 YBRK ROCKHAMPTON", ybrk, COUNT(ybrk)},
+    {"YBSU", "11 YBSU SUNSHINE CST", ybsu, COUNT(ybsu)},
+    {"YBWW", "12 YBWW WELLCAMP", ybww, COUNT(ybww)},
+    {"YBTL", "13 YBTL TOWNSVILLE", ybtl, COUNT(ybtl)},
+    {"YPAD", "01 YPAD ADELAIDE", ypad, COUNT(ypad)},
+    {"YCBP", "02 YCBP COOBER PEDY", ycbp, COUNT(ycbp)},
+    {"YKSC", "03 YKSC KINGSCOTE", yksc, COUNT(yksc)},
+    {"YMTG", "04 YMTG MT GAMBIER", ymtg, COUNT(ymtg)},
+    {"YPPF", "05 YPPF PARAFIELD", yppf, COUNT(yppf)},
+    {"YPLC", "06 YPLC PORT LINCOLN", yplc, COUNT(yplc)},
+    {"YPPH", "01 YPPH PERTH", ypph, COUNT(ypph)},
+    {"YABA", "02 YABA ALBANY", yaba, COUNT(yaba)},
+    {"YBRM", "03 YBRM BROOME", ybrm, COUNT(ybrm)},
+    {"YBLN", "04 YBLN BUSSELTON", ybln, COUNT(ybln)},
+    {"YESP", "05 YESP ESPERANCE", yesp, COUNT(yesp)},
+    {"YGEL", "06 YGEL GERALDTON", ygel, COUNT(ygel)},
+    {"YPJT", "07 YPJT JANDAKOT", ypjt, COUNT(ypjt)},
+    {"YPKG", "08 YPKG KALGOORLIE", ypkg, COUNT(ypkg)},
+    {"YPKA", "09 YPKA KARRATHA", ypka, COUNT(ypka)},
+    {"YPLM", "10 YPLM LEARMONTH", yplm, COUNT(yplm)},
+    {"YNWN", "11 YNWN NEWMAN", ynwn, COUNT(ynwn)},
+    {"YPPD", "12 YPPD PORT HEDLAND", yppd, COUNT(yppd)},
+    {"YMHB", "01 YMHB HOBART", ymhb, COUNT(ymhb)},
+    {"YWYY", "02 YWYY BURNIE", ywyy, COUNT(ywyy)},
+    {"YDPO", "03 YDPO DEVONPORT", ydpo, COUNT(ydpo)},
+    {"YFLI", "04 YFLI FLINDERS IS.", yfli, COUNT(yfli)},
+    {"YKII", "05 YKII KING ISLAND", ykii, COUNT(ykii)},
+    {"YMLT", "06 YMLT LAUNCESTON", ymlt, COUNT(ymlt)},
+    {"YPDN", "01 YPDN DARWIN", ypdn, COUNT(ypdn)},
+    {"YBAS", "02 YBAS ALICE SPRGS", ybas, COUNT(ybas)},
+    {"YAYE", "03 YAYE AYERS ROCK", yaye, COUNT(yaye)},
+    {"YPGV", "04 YPGV GOVE", ypgv, COUNT(ypgv)},
+    {"YPTN", "05 YPTN TINDAL", yptn, COUNT(yptn)},
 };
 typedef struct { const char *title, *label, *heading; int first, count; } Region;
 static const Region regions[] = {
-    {"VK1 ACT", "VK1 ACT", "1 AIRPORTS", 0, 1},
+    {"VK1 ACT", "VK1 ACT", "1 AIRPORT", 0, 1},
     {"VK2 NSW", "VK2 NEW SOUTH WALES", "11 AIRPORTS", 1, 11},
     {"VK3 VIC", "VK3 VICTORIA", "6 AIRPORTS", 12, 6},
     {"VK4 QLD", "VK4 QUEENSLAND", "13 AIRPORTS", 18, 13},
@@ -1308,7 +1308,8 @@ static const Page sat_sections[] = {
     {"SAT NOTES", "6  OPERATING NOTES", sat_notes, COUNT(sat_notes)},
 };
 static int sub_tab, sub_selected, airport_tab, airport_selected;
-static int region_tab, region_selected, airport_top;
+static int region_tab, region_selected, airport_top, airport_digit;
+static bool airport_invalid;
 static int selected, page, top, cb_ch, cb_top, cb_digit, ref_sel, index_top;
 static bool dirty, cb_guide, mar_info, mar_invalid;
 static int mar_pos, mar_top, mar_digits, mar_number;
@@ -1317,6 +1318,7 @@ static void enter(void)
 {
     selected = 0; page = -1; top = 0; ref_sel = index_top = 0;
     sub_tab=region_tab=airport_tab=-1; sub_selected=region_selected=airport_selected=airport_top=0;
+    airport_digit=-1; airport_invalid=false;
     cb_ch = 1; cb_top = 1; cb_digit = -1;
     cb_guide = false; dirty = true;
     mar_pos = mar_top = mar_digits = mar_number = 0;
@@ -1361,6 +1363,7 @@ static void open_page(int p)
 {
     selected = page = p;
     ref_sel=0; sub_tab=region_tab=airport_tab=-1; sub_selected=region_selected=airport_selected=airport_top=0;
+    airport_digit=-1; airport_invalid=false;
     if (p<index_top) index_top=p;
     if (p>=index_top+INDEX_ROWS) index_top=p-INDEX_ROWS+1;
     top = 0; cb_digit = -1; cb_guide = false;
@@ -1398,6 +1401,7 @@ static int page_top(int old,int delta,int count,int visible,int first)
 static void select_airport(int p)
 {
     int count=regions[region_tab].count;
+    airport_digit=-1; airport_invalid=false;
     airport_selected=clamp_position(p,0,count-1);
     if(airport_selected<airport_top) airport_top=airport_selected;
     if(airport_selected>=airport_top+INDEX_ROWS) airport_top=airport_selected-INDEX_ROWS+1;
@@ -1728,7 +1732,17 @@ static void draw(void)
         for(int i=0;i<INDEX_ROWS && airport_top+i<r->count;++i)
             row(i+1,airport_sections[r->first+airport_top+i].label,COLOR_TEXT,airport_selected==airport_top+i);
         scrollbar(airport_top,r->count-INDEX_ROWS,INDEX_ROWS,r->count);
-        footer(r->count>INDEX_ROWS?"F+UP/DN PAGE  EXIT":"MENU OPEN  EXIT");
+        if(airport_digit>=0) {
+            char b[]="AIRPORT 0_  EXIT";
+            b[8]=(char)('0'+airport_digit);
+            footer(b);
+        } else if(airport_invalid) footer("INVALID AIRPORT");
+        else {
+            char b[]="MENU OPEN  01-00";
+            b[14]=(char)('0'+r->count/10);
+            b[15]=(char)('0'+r->count%10);
+            footer(b);
+        }
     } else if (g && sub_tab<0) {
         Clear(pages[page].title,"");
         const char *heading=page==0?"144-148 MHZ":page==1?"430-450 MHZ":page==3?"APRS QUICK REF":page==AIR_PAGE?"AUSTRALIAN VHF / AM":"SELECT SATELLITE";
@@ -1756,6 +1770,10 @@ static AppsResult_t key(KEY_Code_t k)
             airport_tab=-1; top=ref_sel=0; dirty=true; return APPS_STAY;
         }
         if(airport_menu()) {
+            if(airport_digit>=0) {
+                airport_digit=-1; airport_invalid=false; dirty=true; return APPS_STAY;
+            }
+            airport_invalid=false;
             region_tab=-1; top=ref_sel=0; dirty=true; return APPS_STAY;
         }
         if(sub_tab>=0) {
@@ -1776,18 +1794,29 @@ static AppsResult_t key(KEY_Code_t k)
             if(digit>=1 && digit<=COUNT(regions)) region_selected=digit-1;
             region_tab=region_selected; airport_tab=-1;
             airport_selected=airport_top=0; top=ref_sel=0;
+            airport_digit=-1; airport_invalid=false;
         } else return APPS_STAY;
         dirty=true; return APPS_STAY;
     }
     if(airport_menu()) {
         int count=regions[region_tab].count;
-        int quick=digit==0?9:digit-1;
-        if(k==KEY_ACT_UP) select_airport(airport_selected-1);
+        if(digit>=0 && digit<=9) {
+            if(airport_digit<0) {
+                airport_digit=digit; airport_invalid=false; dirty=true;
+            } else {
+                int number=airport_digit*10+digit;
+                airport_digit=-1; dirty=true;
+                if(number>=1 && number<=count) {
+                    select_airport(number-1);
+                    airport_tab=airport_selected; top=ref_sel=0;
+                } else airport_invalid=true;
+            }
+        } else if(k==KEY_ACT_UP) select_airport(airport_selected-1);
         else if(k==KEY_ACT_DOWN) select_airport(airport_selected+1);
         else if(k==KEY_HASH) jump_airport(-INDEX_ROWS);
         else if(k==KEY_STAR) jump_airport(INDEX_ROWS);
-        else if(k==KEY_ACT_MENU || (digit>=0 && quick<count)) {
-            if(digit>=0) select_airport(quick);
+        else if(k==KEY_ACT_MENU) {
+            airport_digit=-1; airport_invalid=false;
             airport_tab=airport_selected; top=ref_sel=0; dirty=true;
         }
         return APPS_STAY;
@@ -1868,4 +1897,4 @@ static AppsResult_t tick(bool full)
     return APPS_STAY;
 }
 USER_APP("VK HAM REF", enter, key, tick, leave,
-         "UP/DN  MOVE/SCROLL\nMENU  OPEN/INFO\n0-9  INDEX SECTION\n1-8  SUBMENU/VK\n1-9/0  AIRPORT\n01-80  CB CHANNEL\nCH+MENU  MARINE CH\nF UP/DN  PAGE\n*  NEXT PAGE\nEXIT  BACK/LEAVE");
+         "UP/DN  MOVE/SCROLL\nMENU  OPEN/INFO\n0-9  INDEX SECTION\n1-8  SUBMENU/VK\n2 DIGITS  AIRPORT\n01-80  CB CHANNEL\nCH+MENU  MARINE CH\nF UP/DN  PAGE\n*  NEXT PAGE\nEXIT  BACK/LEAVE");
