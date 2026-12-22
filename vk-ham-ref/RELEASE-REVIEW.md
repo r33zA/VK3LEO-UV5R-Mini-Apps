@@ -41,7 +41,7 @@ No permissions have been obtained. This tracker is an engineering review, not le
 - [ ] Full independently documented reference data audit (airport coverage complete; Kingscote current-cycle primary evidence and remaining wording/statutory caveats open).
 - [x] Static code and memory efficiency review ([report](CODE-REVIEW.md)); target image, RAM and stack measurement remain open.
 - [ ] Resolve source reuse/attribution and current public dev exposure.
-- [x] Run host tests and record actual compiler results (v0.8, macOS; rerun for v0.9).
+- [x] Run host tests and record actual compiler results (v0.8 and v0.9, macOS).
 - [ ] Check firmware build, app size and compatible hardware.
 - [ ] Final README, licence/attribution and genuine hardware photos approved.
 - [ ] v0.9 release candidate tested on hardware.
@@ -137,3 +137,13 @@ User executed the read-only comparison helper successfully on macOS. 180 of 262 
 ## v0.9 development release candidate — 22 December 2026
 
 Implemented consolidated wording and defensive input refinements. All 262 airport numeric frequencies, 74 marine allocation rows and CB raster retained; no alternative source substituted. New host tests include compile-time count checks, invalid CB entry, partial-entry cancellation, marine direction checks and 20,000 deterministic mixed key events. Static source comparisons and reference text lengths checked; new suite and target build not yet executed. No permission enquiries sent or licence granted. Do not merge to main or promote as stable until release gates are resolved.
+
+## v0.9 host regression result — 22 December 2026
+
+Maintainer-provided Terminal output after fast-forwarding to `b6fe40edc016bb4362536c1fe566583d92ef937a` and running `sh tests/run.sh`:
+
+```
+PASS: nested menus, 60 airports and two-digit shortcuts, all leaf screens, 80 CB positions, 74 marine rows, navigation, display bounds and 20000 mixed keys
+```
+
+Strict C11 host compilation and the expanded suite passed. This is a user-run host test against the API stub, not a new firmware build or sanitizer run. Next gate: official builder compilation, hardware regression checklist and target image size recording. Source permissions and other documented release gates remain open. No application files modified by this documentation update.
