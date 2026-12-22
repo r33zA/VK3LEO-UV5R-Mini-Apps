@@ -15,11 +15,11 @@ Opened 22 December 2026 against v0.8, commit `37c5fae15a05ca3d574e9ceceed9eabd36
 | --- | --- | --- |
 | 2m and 70cm | Compared v0.8 activity frequencies, segment boundaries and common shifts against WIA February 2026 pages 18–21, including rendered pages. No numerical discrepancies identified in this pass. | Review wording, priority, bandwidth and shared-use caveats. Confirm reuse permission. |
 | UHF CB | Independently compared all 77 authorised channel/frequency pairs with Schedule 1 items 5 and 6 of the 25 July 2026 compilation; zero mismatches. Positions 61–63 correctly excluded from authorisation. Core repeater, emergency, telemetry and voice power labels reviewed. | Improve emergency monitoring warning, distinguish nominal guard centres and explicitly label repeater shift from the user perspective in v0.9. |
-| APRS | SSID conventions compared against the APRS recommendations; selected gateway symbol convention checked. | Check all symbols and path guidance, and attribution/reuse. |
-| Satellites | Listed ISS and FM satellite frequencies compared with ARISS and AMSAT, updated 17 December 2026. | Recheck near release; distinguish reference frequencies from live availability. |
-| Marine | Source and table structure identified. | Independently compare all 74 rows, future ASM dates and direction-specific labels. |
-| Callsigns and phonetic alphabet | Callsign policy source identified. | Verify every entry and official spelling. |
-| Airband | 60-airport directory and source cycle recorded in AIRPORTS.md. | Independently recheck every frequency and service label, permissions and update policy. |
+| APRS | All 16 SSIDs (including grouped -1 to -4), eight displayed symbol codes and Australian mobile/fixed path examples reviewed; no code or numerical discrepancies in those items. | Clarify powerboat symbol, regional path caveat and RF vs internet SSID scope; frequency review relies on previous WIA comparison. Confirm reuse/attribution. |
+| Satellites | Rechecked all five displayed satellite profiles against ARISS and AMSAT list dated 17 December 2026; frequency pairs, tones and SO-50 timer match. | Keep dated status warning; recheck near release and review permissions. |
+| Marine | All 74 rows independently compared with ACMA HTML allocation table; zero discrepancies in channel IDs, ship/coast frequencies (including blank directions), and allocation categories. ASM1/ASM2 years match. | Improve selected descriptions and digital/direction labels; statutory cross-check, attribution and final hardware tests remain. |
+| Callsigns and phonetic alphabet | Traditional VK0–VK9 regions, five-year reconfirmation and 12-month assignments verified; all 26 phonetic words checked against ACMA and ICAO spelling guidance. | Clarify VK9 islands and visitor context; document spelling convention. |
+| Airband | Independent recheck of eight of 60 airport profiles (56 selected frequency rows); zero frequency or primary service-label discrepancies in this subset. | Remaining 52 airport profiles, source permissions, screenshot gaps and terminology review. |
 
 ## Data rights — release gate
 
@@ -63,3 +63,55 @@ Sources: [Class licence compilation, 25 July 2026](https://www.legislation.gov.a
 Compared a separate transcription of 77 official frequency/channel pairs against the source raster formula, with zero mismatches. The three nominal guard centres 61–63 are not allocated CB channels; the app correctly marks no TX. All 16 repeater pairs have a 750 kHz separation; inputs are higher than outputs. 5/35 are reserved for emergency purposes; initiating audio tones are prohibited. 22/23 are telemetry/telecommand only with separate technical limits. Channel 11 is a customary calling channel after the July variation, not a mandatory designation. The app's 5 W voice summary agrees with the schedule. Road and convoy uses are conventions, not exclusive allocations.
 
 Proposed v0.9 refinements: add a clear emergency-services-not-monitoring warning, use explicit nominal/unallocated wording for guard positions and clarify duplex shift labels. Consider mentioning the separate data limits (5 W transmitter, 8.3 W EIRP, duty cycle 1/360) and narrowband voice requirements as space permits. No code changes yet. This is a reference review, not equipment compliance certification.
+
+
+## Independent reference audit — 22 December 2026 (pass 2)
+
+### Marine VHF
+
+Source: [ACMA VHF maritime mobile band allocations](https://www.acma.gov.au/vhf-maritime-mobile-band-channel-allocations), including direction-specific blanks and footnotes; [ACMA operating guidance](https://www.acma.gov.au/marine-radio-protocols-and-procedures).
+
+Independent transcription of the published channel IDs, ship and coast carrier frequencies and categories was compared programmatically with the v0.8 C table. All 74 rows match. The result includes the split four-digit channels, AIS and the two future ASM entries (2027 and 2028). It does not establish radio compliance or permission to transmit. Ship-only voice rows can be monitored at the ship carrier; blank digital directions should remain explicitly unlisted rather than implying a voice simplex channel.
+
+Proposed wording fixes for v0.9:
+- Channel 70: identify DSC as including distress and safety, and retain no-voice warning.
+- Channel 67: describe its supplementary role rather than implying it is only a backup.
+- Channels 75/76: use navigation-related communications, max 1 W, rather than a voice-only description.
+- In one-direction and paired digital rows, clarify that the displayed carriers are allocation references, not available voice channels. Retain ASM dates and avoid implying the future modes are already authorised in 2026.
+
+### APRS / packet
+
+Sources: [APRS SSID recommendations](https://www.aprs.org/aprs11/SSIDs.txt), [APRS symbol reference](https://www.aprs.org/symbols/symbolsX.txt), [South Australian APRS network guidance](https://www.scarc.org.au/articles/south-australian-aprs-network-settings.html).
+
+All 16 RF SSID values, represented by 13 rows including the grouped 1–4 range, correspond to the recommendations. All eight displayed symbol identifiers match the reference (including the R overlay on the alternate gateway symbol for an RX-only iGate). The two-hop mobile and one-hop fixed path examples agree with Australian guidance; regional recommendations may differ. The /s label could be more specific (powered boat). Clarify that RF SSIDs 0–15 are conventions, not mandatory station classifications or symbol selectors. No path or symbol values need changing. Prior WIA frequency review remains the frequency evidence.
+
+### Satellites
+
+Sources: [ARISS frequency reference](https://www.ariss.org/contact-the-iss.html), [AMSAT FM satellite list](https://www.amsat.org/live-fm-satellites/) updated 17 December 2026.
+
+ISS crew, cross-band repeater, VHF/UHF packet and SSTV references agree, including the Australian ITU Region 3 voice uplink. SO-50, AO-123, CAS-3H and AO-91 pairs match; listed access tones, SO-50 timer and eclipse caveat match. This is a dated frequency review, not a claim that each satellite is currently usable. No numeric corrections identified.
+
+### Callsigns and phonetics
+
+Sources: [ACMA call sign assignment](https://www.acma.gov.au/amateur-radio-call-signs), [ACMA visitors](https://www.acma.gov.au/overseas-amateurs-visiting-australia), [traditional VK region table](https://vkradioamateurs.org/whats-in-a-callsign/), [ACMA operating procedures](https://www.acma.gov.au/amateur-radio-operating-procedures), [ICAO spelling alphabet history](https://www.icao.int/sites/default/files/postalhistory/annex_10_aeronautical_telecommunications.htm).
+
+VK region and assignment-period summaries agree. The traditional region is not proof of the operator's physical location. VK9 also covers eligible Australian islands, not only external territories; add wording and retain the ACMA visitor reference. Compared all 26 codewords with ACMA's table: the only textual difference was JULIETT versus ACMA's JULIET. ICAO explicitly uses JULIETT; retain that spelling, along with ALFA. WHISKY follows the Australian ACMA table; some international references use WHISKEY. No phonetic codeword change is required for this Australian amateur-radio reference.
+
+### Airport audit — first eight profiles
+
+All displayed frequencies and their main service labels in these profiles matched the ERSA effective 26 November 2026. This checks the selected entries only, not every available service, operating hour, sector, or NOTAM.
+
+| Airport | Rows | Source page | Visual check |
+| --- | ---: | --- | --- |
+| YMML | 7 | [FAC 4](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YMML_26NOV2026.pdf) | Text only; screenshot failed |
+| YSSY | 10 | [FAC 4](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YSSY_26NOV2026.pdf) | Text only; screenshot failed |
+| YBBN | 12 | [FAC 3](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YBBN_26NOV2026.pdf) | Rendered and checked |
+| YPPH | 8 | [FAC 3](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YPPH_26NOV2026.pdf) | Text only; screenshot failed |
+| YPAD | 7 | [FAC 2](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YPAD_26NOV2026.pdf) | Text only; screenshot failed |
+| YSCB | 5 | [FAC 5](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YSCB_26NOV2026.pdf) | Rendered and checked |
+| YMHB | 4 | [FAC 2](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YMHB_26NOV2026.pdf) | Text only; screenshot failed |
+| YBWW | 3 | [FAC 2](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YBWW_26NOV2026.pdf) | Rendered and checked |
+
+Total: 56 selected rows across eight profiles, zero discrepancies. YPPD document fetch failed and was not counted. Remaining 52 profiles still require this independent pass; no NOTAM review has been performed. Airport entries are listening references, not a navigation or flight guide.
+
+No application code changed; wording changes are staged as review findings for a later release-candidate commit. Source rights remain unresolved.
