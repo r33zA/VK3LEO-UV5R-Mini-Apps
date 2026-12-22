@@ -16,7 +16,7 @@ Nominal timing at 8 WPM: 150 ms dot, 450 ms dash; 150/450/1050 ms element/letter
 
 ## Install and test
 
-Add the [development folder](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/morse-light-dev/morse-light) to [Web Apps Manager](https://megathelegend.github.io/Open-UV5R-Mini/remote.html#apps). Use a known-good backup and the same radio/firmware used for VK HAM REF. Build first; do not install on compiler error. If the Light API is absent, sending is unavailable. No firmware upgrade is implied.
+Follow the [repository installation instructions](../README.md#install-apps). In **Apps from other people**, add `https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/morse-light-dev` once, then choose **Install** on the MORSE LIGHT card. To check for updates, reconnect the radio and click **Sync**, then **Update** if offered. Use a known-good backup and the same radio/firmware used for VK HAM REF. Do not install on compiler error. If the Light API is absent, sending is unavailable. No firmware upgrade is implied.
 
 Host tests from the repository root: `sh tests/morse-light/run.sh`. The test double checks all eight presets against independently written waveform strings, letters/digits, rollover, cancellation, missing/short API tables and display bounds. This is not hardware or firmware ABI verification.
 
