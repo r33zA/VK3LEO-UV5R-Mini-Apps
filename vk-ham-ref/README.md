@@ -1,16 +1,16 @@
-# VK HAM REF 0.4
+# VK HAM REF 0.5
 
 Offline, display-only Australian quick reference for the UV-5R Mini. Designed for system 1.0.26, with no tuning, transmission, memory programming or persistent storage in the app. The radio's ordinary PTT behavior is still controlled by firmware; this is not a TX lock.
 
 ## Controls
 
 - UP/DOWN: choose a section or scroll one line.
-- MENU: open selected section; in UHF CB toggle list and guide; in marine open selected channel info or confirm numeric entry.
-- 1–9: open sections directly; 0 opens About. Numeric shortcuts are disabled in the CB and marine directories.
+- MENU: open selected section or airband submenu; in UHF CB toggle list and guide; in marine open selected channel info or confirm numeric entry. No action on ordinary reference rows.
+- 1–9: open sections directly; 0 opens About. Numeric shortcuts are disabled in the CB and marine directories and airband reference pages. Airband's submenu uses 1–3 locally.
 - CB list: UP/DOWN select a channel, F then UP/DOWN jump seven channels, enter two digits (01–80) to jump directly.
 - Marine list: UP/DOWN select, F then UP/DOWN jump six rows, type a two- or four-digit numeric channel and press MENU to select. AIS/ASM labels are reached by scrolling. MENU without digits opens details; MENU again returns to list.
 - Reference pages: UP/DOWN move the highlight; tap # (F), then UP for previous page or DOWN for next page. A plain * also moves forward a page because firmware sends the same app key code as F then DOWN. About is static.
-- EXIT: return from any section to the index; EXIT again leaves the app.
+- EXIT: back one level. Airband reference pages return to the airband menu; other sections return to the main index; EXIT from the main index leaves the app.
 
 ## Reference scope
 
@@ -51,6 +51,21 @@ Further reference sources:
 The card artwork is an illustrative mock-up, not a photograph or hardware screenshot.
 
 ## Changelog
+
+## Airband reference
+
+For listening, not aviation operations. Australian VHF voice uses AM; 50 kHz assignments are usual, with some 25 kHz assignments. 123.450 MHz is designated for remote/oceanic air-to-air use under the conditions described by CASA, not a general local chat channel. 126.700 MHz is used at applicable published non-controlled aerodromes; other sites have specific frequencies. Gliding may use 122.500, 122.700 and 122.900 MHz. The airport example is Melbourne YMML only, based on the ERSA effective 26 November 2026. It is illustrative, not a national airport directory or live operational data.
+
+- [CASA non-controlled aerodrome guidance](https://www.casa.gov.au/resources-and-education/education-and-training/out-n-back/episode-7-golden-rules-radio-calls-and-operations-non-controlled-aerodromes)
+- [CASA AC 91-10, section 5](https://www.casa.gov.au/index.php/operations-vicinity-non-controlled-aerodromes)
+- [Airservices AIP and current ERSA](https://www.airservicesaustralia.com/aip/aip.asp)
+- [YMML ERSA, 26 November 2026, p. 4](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YMML_26NOV2026.pdf)
+
+### 0.5 — development preview
+- MENU no longer returns to the main index from ordinary read-only reference pages.
+- Put practical 2m/70cm activity frequencies first; group band segments, repeater offsets and regulatory notes. Muted headings and preserve important warnings.
+- Split airband into common frequencies, an example airport and radio terms; correct frequency-spacing description and remote air-to-air context.
+- Updated host tests; actual compilation and hardware testing pending.
 
 ### 0.4 — development preview
 - Highlighted reference rows and scrollable ten-section index; 0 opens About.

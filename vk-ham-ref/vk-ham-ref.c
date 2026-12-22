@@ -1,11 +1,11 @@
-/* VK HAM REF 0.4: Australian radio quick reference.
+/* VK HAM REF 0.5: Australian radio quick reference.
  * Original code using the Open-UV5R-Mini public app API.
  * No radio tuning, transmitting, settings writes or persistent storage.
  * SPDX-License-Identifier: MIT
  */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.4"
+#define APP_VERSION "0.5"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define ROWS 9
@@ -15,6 +15,7 @@
 #define MAR_ROWS 6
 #define INDEX_ROWS 8
 #define ABOUT_PAGE 9
+#define AIR_PAGE 6
 #define COUNT(a) ((int)(sizeof(a) / sizeof((a)[0])))
 
 /* All strings fit the documented 21-column display. Ranges are MHz.
@@ -22,16 +23,15 @@
  */
 static const char *const two[] = {
     "144-148 MHZ PRIMARY",
-    "ALL LICENCE CLASSES",
-    "ACTIVITY (MHZ)",
+    "146.500 FM CALL",
+    "145.175 APRS",
     "144.100 SSB CALL",
     "144.174 FT8 VK",
+    "145.200 WICEN APRS",
     "144.200 NZ SSB CALL",
     "144.230 METEOR",
     "144.489 WSPR USB",
     "144.750 DV HOTSPOT",
-    "145.175 APRS",
-    "145.200 WICEN APRS",
     "145.250 CW/NEWS FM",
     "145.300 ARDF",
     "145.325 VOIP",
@@ -39,7 +39,6 @@ static const char *const two[] = {
     "145.375 VOIP",
     "145.650 LEGACY NEWS",
     "145.700 ARDF ALT",
-    "146.500 FM CALL",
     "147.400 ATV LIAISON",
     "147.525 VOIP",
     "147.550 VOIP",
@@ -85,7 +84,7 @@ static const char *const two[] = {
     "DATA / FM / DV",
     "147.6125-148.0000",
     "B: RPT IN",
-    "RPT SHIFT TX-RX",
+    "REPEATER OFFSETS",
     "-0.600 A TYPICAL",
     "+0.600 B/C TYPICAL",
     "-1.600 SPECIAL D/E",
@@ -93,23 +92,20 @@ static const char *const two[] = {
     "CHECK LOCAL RPT DATA",
     "EME 144.110-144.200",
     "WSPR 144.4904-.4906",
+    "OPERATING NOTES",
+    "ALL LICENCE CLASSES",
     "WIA FEB 2026 PP18-19"
 };
 static const char *const seventy[] = {
-    "430-450 MHZ",
-    "SECONDARY SERVICE",
-    "ALL LICENCE CLASSES",
-    "AVOID INTERFERENCE",
-    "ACCEPT PRIMARY USERS",
-    "ACTIVITY (MHZ)",
-    "432.100 SSB CALL",
-    "432.313 FT8 VK",
-    "438.950 WICEN FM",
+    "430-450 MHZ SECOND.",
     "439.000 FM CALL",
     "439.100 APRS",
+    "439.200 DIGITAL CALL",
+    "438.950 WICEN FM",
+    "432.100 SSB CALL",
+    "432.313 FT8 VK",
     "439.125 VOIP",
     "439.150 VOIP",
-    "439.200 DIGITAL CALL",
     "439.400 ARDF",
     "445.500 DVB-T ATV",
     "BAND SEGMENTS (MHZ)",
@@ -156,12 +152,17 @@ static const char *const seventy[] = {
     "442.000-449.000 ATV",
     "449.000-450.000",
     "C: RPT LINKS",
-    "RPT SHIFT TX-RX",
+    "REPEATER OFFSETS",
     "-7 MHZ / -5 MHZ ALT",
-    "433.050-434.790 LIPD",
-    "NO LIPD PROTECTION",
     "EME 432.000-432.100",
     "CHECK LOCAL RPT DATA",
+    "OPERATING NOTES",
+    "ALL LICENCE CLASSES",
+    "SECONDARY SERVICE",
+    "AVOID INTERFERENCE",
+    "ACCEPT PRIMARY USERS",
+    "433.050-434.790 LIPD",
+    "NO LIPD PROTECTION",
     "WIA FEB 2026 PP20-21"
 };
 static const char *const cb[] = {
@@ -344,30 +345,57 @@ static const char *const calls[] = {
     "SEE ACMA POLICY"
 };
 static const char *const about[] = {
-    "VK HAM REF 0.4", "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
+    "VK HAM REF 0.5", "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
     "ACMA / AMSA GUIDANCE", "REFERENCE ONLY", "CHECK CURRENT RULES", "GITHUB: R33ZA"
 };
 
-static const char *const air[] = {
-    "CIVIL VHF / AM",
-    "118.000-136.975 MHZ",
-    "25 KHZ COMMON IN VK",
+static const char *const air_freq[] = {
     "121.500 EMERGENCY",
-    "123.450 AIR-TO-AIR",
-    "126.700 MULTICOM",
-    "USE CURRENT AIP/ERSA",
-    "CTAF: TRAFFIC ADVICE",
-    "ATIS: AIRPORT INFO",
-    "AWIS: WEATHER INFO",
-    "TWR: TOWER",
-    "GND: GROUND",
-    "APP: APPROACH",
-    "DEP: DEPARTURE",
-    "CTR: AREA CONTROL",
-    "AFRU: RADIO RESPONSE",
-    "108-117.975 NAV BAND",
-    "RX ONLY ON THIS SET",
-    "NOT A FLIGHT GUIDE"
+    "122.500 GLIDING",
+    "122.700 GLIDING",
+    "122.900 GLIDING",
+    "123.450 REMOTE A/A",
+    "126.700 CTAF*",
+    "* WHERE PUBLISHED",
+    "118-137 MHZ AM BAND",
+    "50/25 KHZ SPACING",
+    "123.450: REMOTE OR",
+    "OCEANIC AIR-TO-AIR",
+    "CTAF VARIES BY SITE",
+    "NO TX ON THIS RADIO",
+    "NOT FOR FLIGHT USE"
+};
+
+static const char *const air_airport[] = {
+    "YMML - MELBOURNE",
+    "120.500 TOWER",
+    "118.000 ATIS",
+    "121.700 GROUND",
+    "127.200 DELIVERY",
+    "132.000 APPROACH",
+    "118.900 DEPARTURES",
+    "129.400 DEPARTURES",
+    "ERSA 26 NOV 2026",
+    "EXAMPLE, RX ONLY",
+    "CHECK CURRENT ERSA"
+};
+
+static const char *const air_terms[] = {
+    "TWR  TOWER CONTROL",
+    "GND  GROUND CONTROL",
+    "SMC  SURFACE CONTROL",
+    "ACD  DELIVERY",
+    "APP  APPROACH",
+    "DEP  DEPARTURES",
+    "CTR  AREA CONTROL",
+    "CTAF TRAFFIC ADVICE",
+    "ATIS AIRPORT INFO",
+    "AWIS WEATHER INFO",
+    "AFRU RADIO RESPONSE",
+    "AM   MODULATION",
+    "AIP  AVIATION INFO",
+    "ERSA AERODROME INFO",
+    "FREQ VARIES BY SITE"
 };
 
 static const char *const sat[] = {
@@ -435,11 +463,17 @@ static const Page pages[] = {
     {"APRS / PACKET", "4  APRS / PACKET", packet, COUNT(packet)},
     {"MARINE VHF", "5  MARINE VHF", 0, 0},
     {"CALL PREFIXES", "6  CALL PREFIXES", calls, COUNT(calls)},
-    {"AIRBAND", "7  AIRBAND", air, COUNT(air)},
+    {"AIRBAND", "7  AIRBAND", 0, 0},
     {"SATELLITES", "8  SATELLITES", sat, COUNT(sat)},
     {"PHONETIC", "9  PHONETIC", phonetic, COUNT(phonetic)},
     {"ABOUT", "0  ABOUT", about, COUNT(about)}
 };
+static const Page air_sections[] = {
+    {"AIR FREQUENCIES", "1  COMMON FREQS", air_freq, COUNT(air_freq)},
+    {"AIRPORT EXAMPLE", "2  AIRPORT EXAMPLE", air_airport, COUNT(air_airport)},
+    {"AIRBAND TERMS", "3  RADIO TERMS", air_terms, COUNT(air_terms)}
+};
+static int air_tab, air_selected;
 static int selected, page, top, cb_ch, cb_top, cb_digit, ref_sel, index_top;
 static bool dirty, cb_guide, mar_info, mar_invalid;
 static int mar_pos, mar_top, mar_digits, mar_number;
@@ -447,6 +481,7 @@ static int mar_pos, mar_top, mar_digits, mar_number;
 static void enter(void)
 {
     selected = 0; page = -1; top = 0; ref_sel = index_top = 0;
+    air_tab=-1; air_selected=0;
     cb_ch = 1; cb_top = 1; cb_digit = -1;
     cb_guide = false; dirty = true;
     mar_pos = mar_top = mar_digits = mar_number = 0;
@@ -454,15 +489,20 @@ static void enter(void)
 }
 static void leave(void) { }
 
+static const Page *current_ref(void)
+{
+    if(page==AIR_PAGE && air_tab>=0) return &air_sections[air_tab];
+    return &pages[page];
+}
 static int max_top(void)
 {
-    int n = pages[page].count - ROWS;
+    int n = current_ref()->count - ROWS;
     return n > 0 ? n : 0;
 }
 static void open_page(int p)
 {
     selected = page = p;
-    ref_sel=0;
+    ref_sel=0; air_tab=-1; air_selected=0;
     if (p<index_top) index_top=p;
     if (p>=index_top+INDEX_ROWS) index_top=p-INDEX_ROWS+1;
     top = 0; cb_digit = -1; cb_guide = false;
@@ -481,7 +521,7 @@ static void select_index(int p)
 static void select_ref(int p)
 {
     if(p<0) p=0;
-    if(p>=pages[page].count) p=pages[page].count-1;
+    if(p>=current_ref()->count) p=current_ref()->count-1;
     ref_sel=p;
     if(p<top) top=p;
     if(p>=top+ROWS) top=p-ROWS+1;
@@ -501,13 +541,13 @@ static void jump_ref(int delta)
 {
     int old=top;
     select_ref(ref_sel+delta);
-    top=page_top(old,delta,pages[page].count,ROWS,0);
+    top=page_top(old,delta,current_ref()->count,ROWS,0);
     if(ref_sel<top) ref_sel=top;
     if(ref_sel>=top+ROWS) ref_sel=top+ROWS-1;
 }
 static void index_page(void)
 {
-    page = -1; top = 0; cb_digit = -1;
+    page = -1; top = 0; cb_digit = -1; air_tab=-1;
     cb_guide = false; dirty = true;
     mar_info = mar_invalid = false; mar_digits = mar_number = 0;
 }
@@ -615,8 +655,23 @@ static bool begins(const char *s, const char *prefix)
     while (*prefix) if (*s++ != *prefix++) return false;
     return true;
 }
+static bool equals(const char *a,const char *b)
+{
+    while(*a && *b && *a==*b) { ++a; ++b; }
+    return *a==*b;
+}
+static bool is_heading(const char *s)
+{
+    return equals(s,"BAND SEGMENTS (MHZ)") || equals(s,"REPEATER OFFSETS") ||
+           equals(s,"OPERATING NOTES") || equals(s,"SSID CONVENTIONS") ||
+           equals(s,"PATH EXAMPLES") || equals(s,"SYMBOL EXAMPLES") ||
+           equals(s,"FREQUENCIES (MHZ)") || equals(s,"DOWNLINKS (MHZ)") ||
+           equals(s,"ISS UPLINKS (VK)");
+}
 static uint16_t ref_color(const char *s)
 {
+    if(is_heading(s)) return COLOR_DIM;
+    if(page==AIR_PAGE && begins(s,"121.500")) return COLOR_WARN;
     if (begins(s, "NO ") || begins(s, "USE ") || begins(s, "CHECK ") ||
         begins(s, "05/35") || begins(s, "22/23") || begins(s, "61-63") ||
         begins(s, "DO NOT") || begins(s, "DISTRESS") || begins(s, "CALL 000") || begins(s, "PROTECT") || begins(s, "AVOID") || begins(s, "ACCEPT"))
@@ -627,7 +682,7 @@ static uint16_t ref_color(const char *s)
 static void ref_row(int r, const char *s, bool active)
 {
     uint16_t color=ref_color(s);
-    if (color==COLOR_WARN || active) { row(r,s,color,active); return; }
+    if (color!=COLOR_TEXT || active) { row(r,s,active && color==COLOR_DIM?COLOR_TEXT:color,active); return; }
     char part[21];
     int n=0;
     bool number=(*s>='0'&&*s<='9')||*s=='-', freq=false;
@@ -785,8 +840,16 @@ static void draw(void)
         } else footer("MENU INFO  01-80");
     } else if (page == MAR_PAGE) {
         draw_marine();
+    } else if (page==AIR_PAGE && air_tab<0) {
+        Clear("AIRBAND","");
+        row(0,"AUSTRALIAN VHF / AM",COLOR_INFO,false);
+        for(int i=0;i<COUNT(air_sections);++i)
+            row(i+2,air_sections[i].label,COLOR_TEXT,air_selected==i);
+        row(7,"LISTENING REFERENCE",COLOR_DIM,false);
+        row(8,"NOT FOR FLIGHT USE",COLOR_DIM,false);
+        footer("MENU OPEN  EXIT");
     } else {
-        const Page *p = &pages[page];
+        const Page *p = current_ref();
         Clear(page == CB_PAGE ? "CB GUIDE" : p->title, "");
         for (int i = 0; i < ROWS && top + i < p->count; ++i)
             ref_row(i, p->lines[top + i], page!=ABOUT_PAGE && top+i==ref_sel);
@@ -799,7 +862,21 @@ static AppsResult_t key(KEY_Code_t k)
     int digit = KEY_Digit(k);
     if (k == KEY_ACT_EXIT) {
         if (page < 0) return APPS_EXIT;
+        if(page==AIR_PAGE && air_tab>=0) {
+            air_tab=-1; top=ref_sel=0; dirty=true; return APPS_STAY;
+        }
         index_page(); return APPS_STAY;
+    }
+    if(page==AIR_PAGE && air_tab<0) {
+        if(k==KEY_ACT_UP || k==KEY_HASH) {
+            air_selected=clamp_position(air_selected-1,0,COUNT(air_sections)-1); dirty=true;
+        } else if(k==KEY_ACT_DOWN || k==KEY_STAR) {
+            air_selected=clamp_position(air_selected+1,0,COUNT(air_sections)-1); dirty=true;
+        } else if(k==KEY_ACT_MENU || (digit>=1 && digit<=COUNT(air_sections))) {
+            if(digit>=1 && digit<=COUNT(air_sections)) air_selected=digit-1;
+            air_tab=air_selected; top=ref_sel=0; dirty=true;
+        }
+        return APPS_STAY;
     }
     if(page==MAR_PAGE) {
         if(mar_info) {
@@ -840,9 +917,9 @@ static AppsResult_t key(KEY_Code_t k)
     if (page == CB_PAGE && cb_guide && k == KEY_ACT_MENU) {
         cb_guide = false; top = 0; dirty = true; return APPS_STAY;
     }
-    if (digit>=0 && digit<=9) { open_page(digit==0?ABOUT_PAGE:digit-1); return APPS_STAY; }
+    if (digit>=0 && digit<=9 && page!=AIR_PAGE) { open_page(digit==0?ABOUT_PAGE:digit-1); return APPS_STAY; }
     if (k == KEY_ACT_MENU) {
-        if (page < 0) open_page(selected); else index_page();
+        if (page < 0) open_page(selected); /* Leaf references have no MENU action. */
     } else if (page < 0) {
         if (k == KEY_ACT_UP) select_index(selected-1);
         else if (k == KEY_ACT_DOWN) select_index(selected+1);

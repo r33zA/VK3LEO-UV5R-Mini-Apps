@@ -52,6 +52,28 @@ int main(void) {
             assert(key(KEY_ACT_EXIT)==APPS_STAY && page==-1 && selected==p);tick(false);
             continue;
         }
+        if(p==AIR_PAGE) {
+            assert(air_tab==-1 && air_selected==0);
+            for(int a=0;a<COUNT(air_sections);++a) {
+                key((KEY_Code_t)(a+1)); assert(air_tab==a); tick(false);
+                unsigned before=draws;
+                key(KEY_ACT_MENU); tick(false); assert(air_tab==a && draws==before);
+                for(int i=0;i<100;++i) { key(KEY_ACT_DOWN); tick(false); }
+                assert(ref_sel==current_ref()->count-1 && top==max_top());
+                key(KEY_ACT_EXIT); assert(page==AIR_PAGE && air_tab==-1 && air_selected==a); tick(false);
+            }
+            key(KEY_ACT_UP); assert(air_selected==1);
+            key(KEY_ACT_MENU); assert(air_tab==1); tick(false);
+            key(KEY_ACT_EXIT); assert(air_tab==-1);
+            assert(key(KEY_ACT_EXIT)==APPS_STAY && page==-1 && selected==p); tick(false);
+            continue;
+        }
+        if(p!=CB_PAGE) {
+            unsigned before=draws;
+            int old=ref_sel;
+            key(KEY_ACT_MENU); tick(false);
+            assert(page==p && ref_sel==old && draws==before);
+        }
         if(p!=ABOUT_PAGE) {
             key(KEY_STAR); assert(ref_sel==(pages[p].count-1<ROWS?pages[p].count-1:ROWS));
             assert(top==(max_top()<ROWS?max_top():ROWS));tick(false);
@@ -67,6 +89,6 @@ int main(void) {
     assert(key(KEY_ACT_EXIT)==APPS_EXIT);
     assert(cb_restricted(5)&&cb_restricted(35)&&cb_restricted(22)&&cb_restricted(23)&&cb_restricted(61)&&cb_restricted(62)&&cb_restricted(63));
     assert(!cb_restricted(11)&&cb_out(3)&&cb_in(33));
-    leave(); enter(); assert(cb_ch==1 && page==-1); puts("PASS: 10 sections, 80 CB positions, 74 marine rows, highlight, page directions and bounds");
+    leave(); enter(); assert(cb_ch==1 && page==-1); puts("PASS: 10 sections, airband submenus, leaf MENU no-op, directory and display bounds");
     return 0;
 }
