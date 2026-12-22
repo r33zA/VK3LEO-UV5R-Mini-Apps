@@ -1,16 +1,16 @@
-# VK HAM REF 0.5
+# VK HAM REF 0.6
 
 Offline, display-only Australian quick reference for the UV-5R Mini. Designed for system 1.0.26, with no tuning, transmission, memory programming or persistent storage in the app. The radio's ordinary PTT behavior is still controlled by firmware; this is not a TX lock.
 
 ## Controls
 
 - UP/DOWN: choose a section or scroll one line.
-- MENU: open selected section or airband submenu; in UHF CB toggle list and guide; in marine open selected channel info or confirm numeric entry. No action on ordinary reference rows.
-- 1–9: open sections directly; 0 opens About. Numeric shortcuts are disabled in the CB and marine directories and airband reference pages. Airband's submenu uses 1–3 locally.
+- MENU: open a highlighted menu entry; no action on read-only reference rows. CB toggles its guide; marine opens details or confirms channel entry.
+- Main index: 1–9 opens sections; 0 opens About. Within a submenu, numeric keys select local entries. Leaf reference pages ignore digits. CB and marine keep their channel entry shortcuts.
 - CB list: UP/DOWN select a channel, F then UP/DOWN jump seven channels, enter two digits (01–80) to jump directly.
 - Marine list: UP/DOWN select, F then UP/DOWN jump six rows, type a two- or four-digit numeric channel and press MENU to select. AIS/ASM labels are reached by scrolling. MENU without digits opens details; MENU again returns to list.
 - Reference pages: UP/DOWN move the highlight; tap # (F), then UP for previous page or DOWN for next page. A plain * also moves forward a page because firmware sends the same app key code as F then DOWN. About is static.
-- EXIT: back one level. Airband reference pages return to the airband menu; other sections return to the main index; EXIT from the main index leaves the app.
+- EXIT: back one level, preserving the parent selection. From the main index, exit the app. CB guide and marine details return to their directory.
 
 ## Reference scope
 
@@ -54,18 +54,34 @@ The card artwork is an illustrative mock-up, not a photograph or hardware screen
 
 ## Airband reference
 
-For listening, not aviation operations. Australian VHF voice uses AM; 50 kHz assignments are usual, with some 25 kHz assignments. 123.450 MHz is designated for remote/oceanic air-to-air use under the conditions described by CASA, not a general local chat channel. 126.700 MHz is used at applicable published non-controlled aerodromes; other sites have specific frequencies. Gliding may use 122.500, 122.700 and 122.900 MHz. The airport example is Melbourne YMML only, based on the ERSA effective 26 November 2026. It is illustrative, not a national airport directory or live operational data.
+For listening, not aviation operations. Australian VHF voice uses AM; 50 kHz assignments are usual, with some 25 kHz assignments. 123.450 MHz is designated for remote/oceanic air-to-air use under the conditions described by CASA, not a general local chat channel. 126.700 MHz is used at applicable published non-controlled aerodromes; other sites have specific frequencies. Gliding may use 122.500, 122.700 and 122.900 MHz. The airport directory includes selected VHF communications for all eight capital cities: YMML, YSSY, YBBN, YPPH, YPAD, YSCB, YMHB and YPDN. ERSA effective 26 November 2026 is the source for seven airports; Darwin uses the ADF TERMA cycle effective 26 November 2026 because the current ERSA PDF could not be fetched. The directory is not exhaustive or live. Some source PDFs were text-accessible but screenshot rendering failed. No NOTAM check is implied.
 
 - [CASA non-controlled aerodrome guidance](https://www.casa.gov.au/resources-and-education/education-and-training/out-n-back/episode-7-golden-rules-radio-calls-and-operations-non-controlled-aerodromes)
 - [CASA AC 91-10, section 5](https://www.casa.gov.au/index.php/operations-vicinity-non-controlled-aerodromes)
 - [Airservices AIP and current ERSA](https://www.airservicesaustralia.com/aip/aip.asp)
-- [YMML ERSA, 26 November 2026, p. 4](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YMML_26NOV2026.pdf)
+- [YMML ERSA, 26 November 2026](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YMML_26NOV2026.pdf)
+- [YSSY ERSA, 26 November 2026](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YSSY_26NOV2026.pdf)
+- [YBBN ERSA, 26 November 2026](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YBBN_26NOV2026.pdf)
+- [YPPH ERSA, 26 November 2026](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YPPH_26NOV2026.pdf)
+- [YPAD ERSA, 26 November 2026](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YPAD_26NOV2026.pdf)
+- [YSCB ERSA, 26 November 2026](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YSCB_26NOV2026.pdf)
+- [YMHB ERSA, 26 November 2026](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YMHB_26NOV2026.pdf)
+- [ADF TERMA, cycle 2612, Darwin chart](https://ais-af.airforce.gov.au/sites/default/files/current-cycle-products/2612%20TERMA%20%28effective%2026%20NOV%2026%29.pdf)
+
+## Release review
+WIA Technical Advisory Committee band plan, February 2026 pp. 18–21 checked against displayed band facts. The WIA document is CC BY-NC-ND; original code licence does not grant rights to third-party material. Confirm data reuse/attribution with WIA and aviation data providers before stable public release. This build retains condensed factual band summaries rather than distributing source charts. Full independent line-by-line regulatory and data audit remains open; CB/Marine tables retained, with clearer CB telemetry/telecommand and visitor call sign wording. Satellite examples checked against ARISS and AMSAT (17 Dec 2026); no live availability.
+
+### 0.6 — development preview
+- Four submenus each for 2m, 70cm and APRS; individual ISS, SO-50, AO-123, CAS-3H and AO-91 pages.
+- Eight capital-city airport references; short headers and local numeric shortcuts.
+- EXIT backs out one level, including CB guide and marine details. MENU on leaf pages stays inert.
+- Expanded display and navigation tests. Firmware/hardware validation pending.
 
 ### 0.5 — development preview
 - MENU no longer returns to the main index from ordinary read-only reference pages.
 - Put practical 2m/70cm activity frequencies first; group band segments, repeater offsets and regulatory notes. Muted headings and preserve important warnings.
 - Split airband into common frequencies, an example airport and radio terms; correct frequency-spacing description and remote air-to-air context.
-- Updated host tests; actual compilation and hardware testing pending.
+- Hardware rendering and MENU/F+UP/DOWN behavior confirmed 22 December 2026.
 
 ### 0.4 — development preview
 - Highlighted reference rows and scrollable ten-section index; 0 opens About.
