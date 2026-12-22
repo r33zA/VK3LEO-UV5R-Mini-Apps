@@ -41,7 +41,7 @@ No permissions have been obtained. This tracker is an engineering review, not le
 - [ ] Full independently documented reference data audit (airport coverage complete; Kingscote current-cycle primary evidence and remaining wording/statutory caveats open).
 - [x] Static code and memory efficiency review ([report](CODE-REVIEW.md)); target image, RAM and stack measurement remain open.
 - [ ] Resolve source reuse/attribution and current public dev exposure.
-- [x] Run host tests and record actual compiler results (v0.8 and v0.9, macOS).
+- [x] Run host tests and record actual compiler results (v0.8, v0.9 and v0.10, macOS).
 - [x] Build and install v0.9 on the maintainer's radio (user-reported).
 - [ ] Record exact target app image size, applicable slot limit and exact firmware/hardware details; the 0.9 app menu photo displays +32K (rounded indicator). Broader compatibility remains untested.
 - [ ] Final README, licence/attribution and genuine hardware photos approved.
@@ -189,3 +189,13 @@ Implemented direct viewport scrolling across read-only pages, removed their sele
 ## v0.10 Clang build correction
 
 Maintainer's macOS host compile at `2767175ceb77af9102769778df91dd6fdf675f87` stopped at the About array with `-Werror,-Wstring-concatenation`. The adjacent string literals were intentional; parentheses around the concatenation make that explicit without changing the displayed version or any runtime behavior. A standalone reproduction of the corrected expression compiled and ran successfully using Clang 17 with C11, -Wall, -Wextra, -Werror, -pedantic and -Wstring-concatenation. The complete application suite could not be rerun in the assistant environment (GitHub DNS unavailable) and remains pending on the maintainer's Mac. Kept version 0.10 because the maintainer has not yet installed this candidate. No reference data, tests or warning flags changed.
+
+## v0.10 host regression result
+
+Maintainer reported a successful `sh tests/run.sh` after fast-forwarding to `0ee822cfddddd5443fc400bf3110de222355816f`:
+
+```
+PASS: nested menus, 60 airports and two-digit shortcuts, all leaf screens, 80 CB positions, 74 marine rows, navigation, direct reference scrolling, highlight rules, display bounds and 20000 mixed keys
+```
+
+Strict C11 compilation and the full host suite passed, including the new direct-scrolling and highlight checks. The earlier Clang diagnostic is resolved. Target build and focused v0.10 hardware regression remain pending; v0.9 hardware results remain historical. No application code, version or reference data changed by this documentation update. Data permissions and other release gates remain open.
