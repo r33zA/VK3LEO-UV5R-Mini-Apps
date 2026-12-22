@@ -4,9 +4,9 @@ Independent Australian-focused apps for [Open-UV5R-Mini](https://github.com/Mega
 
 | App | Version | Status |
 | --- | --- | --- |
-| [VK HAM REF](vk-ham-ref/) | 0.1 | Development preview; hardware test pending |
+| [VK HAM REF](vk-ham-ref/) | 0.2 | Development preview; 0.1 ran on hardware, 0.2 testing pending |
 
-No stable app release yet. The [dev branch](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) contains the first development build.
+No stable app release yet. The [dev branch](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) contains the current development build.
 
 ## First build
 
@@ -16,14 +16,14 @@ No stable app release yet. The [dev branch](https://github.com/r33zA/VK3LEO-UV5R
 4. After a successful build, connect the Mini normally, approve **Build and install** and confirm with MENU on the handset.
 5. Open MENU > APPS > VK HAM REF. Test all seven sections, scroll limits, shortcuts, exit and normal radio operation.
 
-Alternatively, try adding the [dev branch URL](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) to the Web Apps Manager's third-party repositories. Repository discovery has not yet been tested.
+Alternatively, try adding the [dev branch URL](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) to the Web Apps Manager's third-party repositories. Repository discovery and installation were confirmed on the 0.1 development build.
 
-This app does not request a fixed module ID. It uses the public UI API, makes no RF or settings calls, and does not replace the upstream HAM REF app. No firmware flash is intended. Save a radio backup first. App installation and the vendor toolchain have not been tested for this preview.
+This app does not request a fixed module ID. It uses the public UI API, makes no RF or settings calls, and does not replace the upstream HAM REF app. No firmware flash is intended. Save a radio backup first. Version 0.1 was installed and opened on an NRFB Mini; version 0.2 is not yet built or tested on hardware.
 
 ## Development
 
 - `main`: tested releases.
-- `dev`: development previews, including 0.1 until handset testing succeeds.
+- `dev`: development previews, including 0.2 until handset testing succeeds.
 - Use an app folder containing its source and manifest, following the [upstream app repository format](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps).
 - No separate root apps.json is required.
 - Host tests on dev: `sh tests/run.sh` (requires a C compiler). This tests UI navigation with an API stub, not the actual radio ABI or vendor compiler.
