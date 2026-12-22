@@ -1,0 +1,112 @@
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "../../morse-light/morse-light.c"
+
+uint32_t gAppsUptimeMs;
+static bool output, feature_enabled=true;
+static struct { bool on; uint32_t time; } edges[512];
+static unsigned edge_count;
+static void flashlight(bool on)
+{
+    if(on!=output) {
+        assert(edge_count<COUNT(edges));
+        edges[edge_count].on=on;
+        edges[edge_count++].time=gAppsUptimeMs;
+        output=on;
+    }
+}
+static LightFeature_t feature={.size=sizeof(LightFeature_t),.rev=1,.flashlight=flashlight};
+const void *SYS_Feature(uint16_t id,uint16_t rev)
+{
+    assert(id==SYS_FEATURE_LIGHT && rev==1);
+    return feature_enabled?&feature:0;
+}
+void Clear(const char *a,const char *b) { assert(strlen(a)<=12 && strlen(b)<=20); }
+void UI_PrintString(const char *s,uint8_t x,uint8_t y,uint16_t fg,uint16_t bg,uint8_t size)
+{
+    (void)fg;(void)bg;
+    assert(strlen(s)<=20 && x+strlen(s)*6<=126 && y+8<=128 && size==1);
+}
+void ST7735S_FillRect(uint8_t x,uint8_t y,uint8_t w,uint8_t h,uint16_t c)
+{ (void)c; assert(x+w<=128 && y+h<=128); }
+static void press(KEY_Code_t k) { assert(key(k)==APPS_STAY); tick(false); }
+static void reset(uint32_t now)
+{
+    leave(); gAppsUptimeMs=now; edge_count=0;
+    enter(); tick(true); assert(!output && screen==HOME);
+}
+static void confirm(unsigned i)
+{
+    press(KEY_1); assert(screen==QUICK);
+    press((KEY_Code_t)(i+1)); assert(screen==CONFIRM && !output && edge_count==0);
+}
+static void send_and_check(unsigned i,const char *expected,uint32_t now)
+{
+    reset(now); confirm(i); press(KEY_ACT_MENU); assert(output && screen==SEND);
+    for(unsigned t=0;screen==SEND && t<15000;++t) {
+        gAppsUptimeMs+=10; tick(false);
+    }
+    assert(screen==RESULT && outcome==FINISHED && !output);
+    unsigned e=0, gap=0;
+    for(const char *p=expected;*p;++p) {
+        if(*p==' ') { gap=3; continue; }
+        if(*p=='/') { gap=7; continue; }
+        assert(*p=='.'||*p=='-');
+        assert(e+1<edge_count && edges[e].on && !edges[e+1].on);
+        assert(edges[e+1].time-edges[e].time==(*p=='-'?450u:150u));
+        if(e) assert(edges[e].time-edges[e-1].time==gap*150u);
+        e+=2; gap=1;
+    }
+    assert(e==edge_count);
+    press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
+    press(KEY_ACT_EXIT); assert(screen==QUICK);
+    press(KEY_ACT_EXIT); assert(screen==HOME);
+    assert(key(KEY_ACT_EXIT)==APPS_EXIT);
+}
+int main(void)
+{
+    static const char *const a[]={
+        ".-","-...","-.-.","-..",".","..-.","--.","....","..",".---","-.-",".-..","--",
+        "-.","---",".--.","--.-",".-.","...","-","..-","...-",".--","-..-","-.--","--.."};
+    static const char *const d[]={"-----",".----","..---","...--","....-",".....","-....","--...","---..","----."};
+    for(unsigned i=0;i<26;++i) {
+        assert(!strcmp(morse((char)('A'+i)),a[i]));
+        assert(!strcmp(morse((char)('a'+i)),a[i]));
+    }
+    for(unsigned i=0;i<10;++i) assert(!strcmp(morse((char)('0'+i)),d[i]));
+    assert(!morse(' ') && !morse('@'));
+    assert(!strcmp(morse('.'),".-.-.-") && !strcmp(morse('?'),"..--.."));
+    send_and_check(0,"...---...",0);
+    send_and_check(1,"-. . . -../.... . .-.. .--.",0);
+    send_and_check(2,"../.- --/--- -.-",0);
+    send_and_check(3,".-- .- .. -/.... . .-. .",0);
+    send_and_check(4,"-.-- . ...",0);
+    send_and_check(5,"-. ---",0);
+    send_and_check(6,"- .... .- -. -.-/-.-- --- ..-",0);
+    send_and_check(7,"- . ... -",UINT32_MAX-100u);
+    reset(0); confirm(7); press(KEY_ACT_MENU);
+    press(KEY_ACT_EXIT); assert(screen==RESULT && !output && outcome==STOPPED);
+    press(KEY_ACT_MENU); press(KEY_ACT_MENU); assert(output);
+    press(KEY_ACT_MENU); assert(screen==RESULT && !output && outcome==STOPPED);
+    press(KEY_ACT_MENU); press(KEY_ACT_MENU); assert(output);
+    tick(true); assert(screen==RESULT && !output && outcome==INTERRUPTED);
+    press(KEY_ACT_MENU); press(KEY_ACT_MENU); assert(output);
+    leave(); assert(!output);
+    reset(0); confirm(7); press(KEY_ACT_MENU);
+    gAppsUptimeMs=700; tick(false); assert(!output);
+    gAppsUptimeMs=710; tick(false); assert(!output);
+    gAppsUptimeMs=1150; tick(false); assert(output);
+    leave(); assert(!output);
+    feature_enabled=false;
+    reset(0); confirm(7); press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
+    feature_enabled=true; feature.size=4;
+    reset(0); confirm(7); press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
+    feature.size=sizeof feature; feature.flashlight=0;
+    reset(0); confirm(7); press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
+    feature.flashlight=flashlight;
+    reset(0); press(KEY_2); assert(screen==ABOUT); press(KEY_ACT_EXIT);
+    assert(screen==HOME && !output);
+    puts("PASS: Morse alphabet, 8 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API and display bounds");
+    return 0;
+}
