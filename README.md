@@ -1,6 +1,6 @@
 # VK3LEO UV5R Mini Apps
 
-Independent Australian-focused apps for [Open-UV5R-Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini).
+Independent, open-source radio utilities and applications for [Open-UV5R-Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini).
 
 | App | Version | Status |
 | --- | --- | --- |
