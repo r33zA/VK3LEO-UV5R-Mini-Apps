@@ -31,6 +31,27 @@ int main(void) {
             key(KEY_STAR); assert(cb_ch==73); key(KEY_HASH); assert(cb_ch==80);
             key(KEY_ACT_MENU); assert(cb_guide); tick(false);
         }
+        if(p==MAR_PAGE) {
+            assert(COUNT(marine_channels)==74);
+            for(int i=0;i<COUNT(marine_channels);++i) {
+                marine_select(i); tick(false);
+                key(KEY_ACT_MENU); assert(mar_info); tick(false);
+                key(KEY_ACT_MENU); assert(!mar_info); tick(false);
+            }
+            assert(mar_top==COUNT(marine_channels)-MAR_ROWS);
+            key(KEY_ACT_DOWN); assert(mar_pos==COUNT(marine_channels)-1);
+            key(KEY_2);key(KEY_1);key(KEY_ACT_MENU);tick(false);
+            assert(mar_pos==marine_find(21));
+            assert(marine_channels[mar_pos].tx==157050u && marine_rx(&marine_channels[mar_pos])==161650u);
+            key(KEY_1);key(KEY_0);key(KEY_2);key(KEY_6);key(KEY_ACT_MENU);tick(false);
+            assert(mar_pos==marine_find(1026) && marine_rx(&marine_channels[mar_pos])==0);
+            key(KEY_9);key(KEY_9);key(KEY_ACT_MENU);assert(mar_invalid);tick(false);
+            key(KEY_STAR); assert(!mar_invalid);tick(false);
+            assert(key(KEY_ACT_EXIT)==APPS_STAY && page==-1 && selected==p);tick(false);
+            continue;
+        }
+        key(KEY_HASH); assert(top==(max_top()<ROWS?max_top():ROWS));tick(false);
+        key(KEY_STAR); assert(top==0);tick(false);
         for(int i=0;i<100;i++) { key(KEY_ACT_DOWN); tick(false); }
         assert(top==max_top());
         for(int i=0;i<100;i++) { key(KEY_ACT_UP); tick(false); }
@@ -41,6 +62,6 @@ int main(void) {
     assert(key(KEY_ACT_EXIT)==APPS_EXIT);
     assert(cb_restricted(5)&&cb_restricted(35)&&cb_restricted(22)&&cb_restricted(23)&&cb_restricted(61)&&cb_restricted(62)&&cb_restricted(63));
     assert(!cb_restricted(11)&&cb_out(3)&&cb_in(33));
-    leave(); enter(); assert(cb_ch==1 && page==-1); puts("PASS: 80 CB frequencies, display bounds, navigation and idle redraw");
+    leave(); enter(); assert(cb_ch==1 && page==-1); puts("PASS: 80 CB positions, 74 marine rows, display bounds, navigation and idle redraw");
     return 0;
 }

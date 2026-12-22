@@ -4,7 +4,7 @@ Independent Australian-focused apps for [Open-UV5R-Mini](https://github.com/Mega
 
 | App | Version | Status |
 | --- | --- | --- |
-| [VK HAM REF](vk-ham-ref/) | 0.2 | Development preview; 0.1 ran on hardware, 0.2 testing pending |
+| [VK HAM REF](vk-ham-ref/) | 0.3 | Development preview; 0.2 navigation and CB entry confirmed, 0.3 testing pending |
 
 No stable app release yet. The [dev branch](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) contains the current development build.
 
@@ -18,12 +18,12 @@ No stable app release yet. The [dev branch](https://github.com/r33zA/VK3LEO-UV5R
 
 Alternatively, try adding the [dev branch URL](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) to the Web Apps Manager's third-party repositories. Repository discovery and installation were confirmed on the 0.1 development build.
 
-This app does not request a fixed module ID. It uses the public UI API, makes no RF or settings calls, and does not replace the upstream HAM REF app. No firmware flash is intended. Save a radio backup first. Version 0.1 was installed and opened on an NRFB Mini; version 0.2 is not yet built or tested on hardware.
+This app does not request a fixed module ID. It uses the public UI API, makes no RF or settings calls, and does not replace the upstream HAM REF app. No firmware flash is intended. Save a radio backup first. Versions 0.1 and 0.2 were installed and opened on an NRFB Mini. Version 0.2 EXIT and CB numeric entry were confirmed. Version 0.3 still needs firmware compilation and hardware testing.
 
 ## Development
 
 - `main`: tested releases.
-- `dev`: development previews, including 0.2 until handset testing succeeds.
+- `dev`: development previews, including 0.3 until handset testing succeeds.
 - Use an app folder containing its source and manifest, following the [upstream app repository format](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps).
 - No separate root apps.json is required.
 - Host tests on dev: `sh tests/run.sh` (requires a C compiler). This tests UI navigation with an API stub, not the actual radio ABI or vendor compiler.

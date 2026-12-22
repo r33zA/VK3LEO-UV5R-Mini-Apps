@@ -1,13 +1,13 @@
 {
   "name": "VK HAM REF",
   "title": "Australian Ham Reference",
-  "version": "0.2",
+  "version": "0.3",
   "author": "@r33zA",
   "category": "Tools",
-  "description": "Offline Australian radio reference with all 80 UHF CB channel positions, 2m/70cm, APRS, marine and VK call areas.",
+  "description": "Australian radio reference: all 80 UHF CB positions, 74 marine VHF allocations, amateur bands, APRS and VK call areas.",
   "system": "1.0.26",
   "source": "vk-ham-ref.c",
   "picture": "vk-ham-ref.png",
-  "warning": "Development preview. Reference only; check current operating rules. Version 0.2 hardware validation pending.",
-  "news": "Native-style selection, EXIT back, scrollbars and complete UHF CB directory with direct channel entry."
+  "warning": "Development preview. Reference only; check current operating rules. Version 0.3 hardware testing pending.",
+  "news": "Marine directory with ship TX/RX, digital and future allocations, separate frequency colours, cleaner guides and page scrolling."
 }

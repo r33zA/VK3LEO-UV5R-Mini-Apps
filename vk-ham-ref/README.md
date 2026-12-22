@@ -1,18 +1,20 @@
-# VK HAM REF 0.2
+# VK HAM REF 0.3
 
 Offline, display-only Australian quick reference for the UV-5R Mini. Designed for system 1.0.26, with no tuning, transmission, memory programming or persistent storage in the app. The radio's ordinary PTT behavior is still controlled by firmware; this is not a TX lock.
 
 ## Controls
 
 - UP/DOWN: choose a section or scroll one line.
-- MENU: open selected section; in UHF CB toggle the channel list and guide.
-- 1–7: open a section directly, except in the CB list.
+- MENU: open selected section; in UHF CB toggle list and guide; in marine open selected channel info or confirm numeric entry.
+- 1–7: open a section directly, except in the CB and marine directories.
 - CB list: UP/DOWN select a channel, * / # jump seven channels, enter two digits (01–80) to jump directly.
+- Marine list: UP/DOWN select, * / # jump six rows, type a two- or four-digit numeric channel and press MENU to select. AIS/ASM labels are reached by scrolling. MENU without digits opens details; MENU again returns to list.
+- Reference pages: * / # scroll a page.
 - EXIT: return from any section to the index; EXIT again leaves the app.
 
 ## Reference scope
 
-Selected 2m/70cm band segments and calling frequencies, commonly used repeater shifts, all 80 CB channel positions and usage labels, APRS/AX.25, selected marine channels and usual VK callsign regions. This is not a complete band plan, repeater directory, marine table or authority to transmit. Offsets are from the operator's perspective (TX minus RX), and individual repeaters can differ. The actual frequency segments are not all exclusive; consult the WIA notes. A callsign prefix is not proof of current location.
+Selected 2m/70cm band segments and calling frequencies, commonly used repeater shifts, all 80 CB channel positions and usage labels, APRS/AX.25, 74 marine allocation rows (72 current entries and two future ASM entries) and usual VK callsign regions. This is not a complete amateur band plan, repeater directory or authority to transmit. The marine directory covers all rows in the ACMA allocation table, not local operating permissions. Offsets are from the operator's perspective (TX minus RX), and individual repeaters can differ. The actual frequency segments are not all exclusive; consult the WIA notes. A callsign prefix is not proof of current location.
 
 CB channel data checked 22 December 2026 against the class licence as compiled 25 July 2026. Channel 11 is a traditional calling convention, not a mandatory calling channel. Channels 61–63 show nominal raster centres only and are not authorised for CB transmission. Road and convoy labels are customary, not exclusive allocations.
 
@@ -20,7 +22,11 @@ CB channel data checked 22 December 2026 against the class licence as compiled 2
 - [ACMA July 2026 variation outcome](https://www.acma.gov.au/consultations/2026-04/variation-cb-class-licence)
 - [Radio Rescue channel table](https://radiorescue.org.au/cb-radio/cb-channels/)
 
-Other reference sources (unchanged content from 0.1; further review pending):
+## Marine data
+
+[ACMA VHF maritime channel allocations](https://www.acma.gov.au/vhf-maritime-mobile-band-channel-allocations), last updated 17 February 2026, checked 22 December 2026. List frequency is ship TX where specified, otherwise coast TX. The selected row always shows ship TX and ship RX separately. Ship RX means coast TX when listed, or ship-to-ship receive on the ship TX frequency for voice-only ship entries (06, 08, 72, 77). A dash means not specified in that direction. Digital allocations are reference only, not a decoder. Channel 75/76 also allow navigation-related communications up to 1 W subject to applicable rules. ASM1 and ASM2 are future allocations for 2027 and 2028 respectively. See the [ship station class licence](https://www.acma.gov.au/licences/maritime-ship-station-class-licence) for conditions, including repeater use. No frequencies are tuned by the app.
+
+Other reference sources (amateur content still awaiting full audit):
 
 - [WIA Australian Amateur Radio Band Plan, February 2026, pp. 18–21](https://www.wia.org.au/members/bandplans/data/)
 - [ACMA CB class licence guidance](https://www.acma.gov.au/licences/citizen-band-radio-stations-class-licence)
@@ -34,10 +40,15 @@ The card artwork is an illustrative mock-up, not a photograph or hardware screen
 
 ## Changelog
 
+### 0.3 — development preview
+- Marine directory: all 74 allocation rows, separate ship TX/RX, selected-channel details, numeric jump, future ASM labels.
+- Frequency-only cyan, consistent warnings, shorter CB guide, page scrolling, footer spacing and simplified About.
+- Host tests expanded; browser and hardware validation pending.
+
 ### 0.2 — development preview
 - Blue selection bar, shorter footer, vertical scrollbar, colour-coded text and EXIT-to-index navigation.
 - Full UHF CB directory with exact four-decimal MHz, use labels, selected-channel details, guide and direct keypad entry.
-- Updated host tests; browser build and hardware validation pending.
+- Browser compilation, update, displayed directory, EXIT and direct CB entry (04 and 40) confirmed by VK3LEO on 22 December 2026.
 
 ### 0.1 — development preview
 - Seven sections, compact 21-character rows, scroll indicator and direct keypad navigation.
