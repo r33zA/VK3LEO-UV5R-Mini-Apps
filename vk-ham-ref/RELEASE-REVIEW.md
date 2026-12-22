@@ -23,6 +23,8 @@ Opened 22 December 2026 against v0.8, commit `37c5fae15a05ca3d574e9ceceed9eabd36
 
 ## Data rights — release gate
 
+See [SOURCE-NOTICES.md](SOURCE-NOTICES.md) and [LICENSING-REVIEW.md](LICENSING-REVIEW.md) for attribution, decision path and an open-data coverage comparison helper. No third-party permission has been obtained.
+
 Original software is MIT licensed. That does not automatically license third-party content.
 
 - [WIA February 2026 plan](https://www.wia.org.au/members/bandplans/data/documents/WIA%20Australian%20Band%20Plan%202026.pdf): the document is CC BY-NC-ND 4.0 unless otherwise noted. It asks for permission for adaptation and specified attribution to the WIA Technical Advisory Committee. Clarify whether the condensed band tables and wording may be redistributed in an open-source app. Individual factual frequencies are distinct from protected selection, arrangement or text.
@@ -123,3 +125,7 @@ No application code changed; wording changes are staged as review findings for a
 - [Airport audit](AIRPORT-AUDIT.md): remaining 52 airport profiles, 206 rows reviewed. All 60 profiles and 262 displayed rows now compared; no numeric corrections identified. Kingscote remains corroborated rather than independently confirmed from the November official frequency cells. Port Hedland verified using its official DAP chart; Darwin using Defence TERMA 2612. Some PDF screenshots failed, as documented.
 - [Code and memory review](CODE-REVIEW.md): static inspection complete; no critical defects identified. All 830 reference strings fit the 20-character design limit. Small defensive fixes and expanded tests recommended; no compression rewrite justified without measured target size. Existing user-run host test and hardware evidence retained. Actual target binary, stack and RAM measurement still required.
 - No code/version changes. Source rights and final wording review remain release gates before publication.
+
+## Licensing review — 22 December 2026
+
+Added source notices, licensing decision path, and a read-only OurAirports numeric coverage helper. ACMA and legislative attribution recorded; WIA, aviation, Defence and remaining third-party source issues stay open. Live dataset retrieval failed in the execution environment; no coverage result or source substitution is claimed. No permission enquiries sent, no payment or visibility change authorised, and v0.8 code remains unchanged.

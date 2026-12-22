@@ -32,4 +32,4 @@ See [release review](vk-ham-ref/RELEASE-REVIEW.md) for the v1.0 acceptance crite
 
 ## Licence and acknowledgement
 
-Original project code: MIT (see LICENSE). Developed with AI assistance. Uses the documented Open-UV5R-Mini API; thanks to MegaTheLEGEND and contributors. No upstream app source is bundled or relicensed. The project is independent of upstream.
+Original project code: MIT (see LICENSE). Third-party reference data is subject to separate rights and source conditions; see [source notices](vk-ham-ref/SOURCE-NOTICES.md) and the [licensing review](vk-ham-ref/LICENSING-REVIEW.md). Developed with AI assistance. Uses the documented Open-UV5R-Mini API; thanks to MegaTheLEGEND and contributors. No upstream app source is bundled or relicensed. The project is independent of upstream.

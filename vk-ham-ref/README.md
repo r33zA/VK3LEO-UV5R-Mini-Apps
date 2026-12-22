@@ -69,6 +69,8 @@ For listening, not aviation operations. Australian VHF voice uses AM; 50 kHz ass
 - [ADF TERMA, cycle 2612, Darwin chart](https://ais-af.airforce.gov.au/sites/default/files/current-cycle-products/2612%20TERMA%20%28effective%2026%20NOV%2026%29.pdf)
 
 ## Release review
+See [source notices](SOURCE-NOTICES.md) and [licensing review](LICENSING-REVIEW.md) for attribution and outstanding third-party data permissions.
+
 See [release review tracker](RELEASE-REVIEW.md) for current findings and acceptance criteria.
 
 WIA Technical Advisory Committee band plan, February 2026 pp. 18–21 checked against displayed band facts. The WIA document is CC BY-NC-ND; original code licence does not grant rights to third-party material. Confirm data reuse/attribution with WIA and aviation data providers before stable public release. This build retains condensed factual band summaries rather than distributing source charts. Full independent line-by-line regulatory and data audit remains open; CB/Marine tables retained, with clearer CB telemetry/telecommand and visitor call sign wording. Satellite examples checked against ARISS and AMSAT (17 Dec 2026); no live availability.
