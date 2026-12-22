@@ -2,6 +2,10 @@
 
 Offline, display-only Australian quick reference for the UV-5R Mini. Designed for system 1.0.26, with no tuning, transmission, memory programming or persistent storage in the app. The radio's ordinary PTT behavior is still controlled by firmware; this is not a TX lock.
 
+## Installation and updates
+
+Follow the [repository installation and update instructions](../README.md#install-apps). For this development candidate, use the `dev` branch URL. Once installed, connect the radio and click **Sync** under **Apps from other people**, then select **Update** if offered.
+
 ## Controls
 
 - UP/DOWN: choose a section or scroll one line.
