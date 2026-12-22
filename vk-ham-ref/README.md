@@ -86,7 +86,7 @@ WIA Technical Advisory Committee band plan, February 2026 pp. 18–21 checked ag
 - Refine CB, marine, APRS, callsign, and airband wording based on the recorded audit; all numeric frequency values retained.
 - Consistent cancellation of unfinished CB and marine numeric entry, CB invalid-number feedback and CB guide state reset.
 - Add count assertions to the host suite, invalid-input/direction checks and a deterministic 20,000-key mixed navigation test.
-- No new sections or source substitutions. Source permissions, current-cycle Kingscote evidence and target size measurement remain outstanding. All 22 hardware checklist items, including successful build and installation, were reported passed by the maintainer on 22 December 2026. The v0.9 host suite passed on the maintainer's Mac, including all 20,000 mixed key events.
+- No new sections or source substitutions. At the v0.9 validation stage, source permissions, current-cycle Kingscote evidence and target size measurement remained outstanding; the subsequent v0.10 transfer and Kingscote source check are now recorded in the release tracker. All 22 hardware checklist items, including successful build and installation, were reported passed by the maintainer on 22 December 2026. The v0.9 host suite passed on the maintainer's Mac, including all 20,000 mixed key events.
 
 ### 0.8 — development preview
 - All 60 airport entries numbered consistently from 01 within each VK region.

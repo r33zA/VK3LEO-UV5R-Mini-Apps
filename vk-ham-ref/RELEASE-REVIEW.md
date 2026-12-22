@@ -19,7 +19,7 @@ Opened 22 December 2026 against v0.8, commit `37c5fae15a05ca3d574e9ceceed9eabd36
 | Satellites | Rechecked all five displayed satellite profiles against ARISS and AMSAT list dated 17 December 2026; frequency pairs, tones and SO-50 timer match. | Keep dated status warning; recheck near release and review permissions. |
 | Marine | All 74 rows independently compared with ACMA HTML allocation table; zero discrepancies in channel IDs, ship/coast frequencies (including blank directions), and allocation categories. ASM1/ASM2 years match. | Improve selected descriptions and digital/direction labels; statutory cross-check, attribution and final hardware tests remain. |
 | Callsigns and phonetic alphabet | Traditional VK0–VK9 regions, five-year reconfirmation and 12-month assignments verified; all 26 phonetic words checked against ACMA and ICAO spelling guidance. | Clarify VK9 islands and visitor context; document spelling convention. |
-| Airband | All 60 profiles / 262 selected rows compared with source evidence, no numeric discrepancies identified. 59 profiles / 260 rows match official current-cycle references; Kingscote's two rows corroborated by prior ERSA and current secondary sources. | Current-cycle primary evidence for Kingscote, screenshot gaps, terminology and source permissions. See [airport audit](AIRPORT-AUDIT.md). |
+| Airband | All 60 profiles / 262 selected rows match recorded official current-cycle references; Kingscote's final two rows visually confirmed using the maintainer-supplied DAP chart. | Screenshot limitations elsewhere, terminology caveats and source permissions. See [airport audit](AIRPORT-AUDIT.md). |
 
 ## Data rights — release gate
 
@@ -38,7 +38,8 @@ No permissions have been obtained. This tracker is an engineering review, not le
 ## Acceptance criteria
 
 - [x] Feature-complete v0.8 and user-reported hardware checks.
-- [ ] Full independently documented reference data audit (airport coverage complete; Kingscote current-cycle primary evidence and remaining wording/statutory caveats open).
+- [x] Complete selected airport frequency primary-source audit (60 profiles / 262 rows; Kingscote closed).
+- [ ] Resolve remaining reference wording/statutory caveats documented in the audit.
 - [x] Static code and memory efficiency review ([report](CODE-REVIEW.md)); target image, RAM and stack measurement remain open.
 - [ ] Resolve source reuse/attribution and current public dev exposure.
 - [x] Run host tests and record actual compiler results (v0.8, v0.9 and v0.10, macOS).
@@ -228,3 +229,7 @@ The maintainer reported **12/12 passed** following the successful v0.10 installa
 | Normal radio operation after exiting | PASS |
 
 The focused regression complements the 22/22 v0.9 hardware report and passing v0.10 host suite. It confirms the reported UI behavior on the maintainer's radio, not independent testing or compatibility across all variants. Freeze v0.10 as the validated development baseline; avoid further functional changes unless a defect or data-rights issue requires them. Remaining gates include source permissions, Kingscote current-cycle primary-source evidence, genuine hardware photos and final documentation, firmware/layout confirmation and owner approval to publish. Exact runtime RAM/stack consumption remains unmeasured. No app code, manifest, version, data or main branch changed.
+
+## Kingscote primary-source closeout — 22 December 2026
+
+The maintainer supplied `KSCGN02-180_26NOV2026.pdf` (SHA-256 `4edf83ce6634c266f178ab9e332beb3ae25b99db2fdbabe22e4d0b79967efad0`). The communication boxes at the top of page 1 were rendered locally and visually checked. The official [DAP 189 index](https://www.airservicesaustralia.com/aip/pending/dap/dap_26NOV2026.htm) lists the [RNP RWY 01 chart](https://www.airservicesaustralia.com/aip/pending/dap/KSCGN02-180_26NOV2026.pdf) as amendment 180, dated 5 September 2024, retained in the 26 November 2026 cycle. The online PDF text omits frequency cells and online screenshot retrieval failed; the local attachment supplies the visual evidence. The two app rows (126.000 CTAF and 123.050 ML CENTRE) match the chart's CTAF+AFRU and FIA Melbourne Centre respectively. The chart also lists weather and lighting frequencies not included in the intentionally selected listening reference. No expansion or code change required. This closes the outstanding Kingscote primary-source check; it is not a NOTAM, service-hours or redistribution-permission review. The PDF itself is not committed.

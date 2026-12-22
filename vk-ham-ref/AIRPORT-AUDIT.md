@@ -7,8 +7,8 @@ Date: 22 December 2026. Baseline: v0.8 source at `da37570f92bf6f099492572665f29c
 - Pass 2: eight profiles, 56 rows.
 - Pass 3: remaining 52 profiles, 206 rows.
 - All 60 profiles compared with published references; no numeric changes identified.
-- 59 profiles / 260 rows match accessible official current-cycle ERSA, DAP or Defence evidence. Kingscote's two rows match the September 2026 ERSA and current secondary evidence; its November official chart is listed, but its frequency cells could not be retrieved or rendered. Current-cycle primary-source verification of these two rows stays open.
-- Screenshots were attempted for PDF sources; nine profiles had at least one successful representative communication-page rendering across both passes. Other checks rely on text extraction, including the alternative documents below. A screenshot of one page does not independently prove all rows in that profile.
+- All 60 profiles / 262 displayed rows match the recorded official current-cycle ERSA, DAP or Defence references. The previously outstanding Kingscote check was completed using a maintainer-supplied copy of its RNP RWY 01 chart, linked in the 26 November 2026 DAP index.
+- Screenshots were attempted for PDF sources; ten profiles had at least one successful representative communication-page rendering across the audit passes, including the locally rendered Kingscote attachment. Other checks rely on text extraction, including the alternative documents below. A screenshot of one page does not independently prove all rows in that profile.
 
 | Region | Profiles | Rows |
 | --- | ---: | ---: |
@@ -61,7 +61,7 @@ The entries below record the source used to compare existing numeric frequencies
 | YBTL | 7 | [ERSA FAC YBTL](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YBTL_26NOV2026.pdf) | Match | Text only |
 | YPAD | 7 | [ERSA FAC YPAD](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YPAD_26NOV2026.pdf) | Match | Text only |
 | YCBP | 2 | [ERSA FAC YCBP](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YCBP_26NOV2026.pdf) | Match | Text only |
-| YKSC | 2 | [September ERSA p.2](https://crc.id.au/xplane/charts/ERSA-2026-SEP-03/Kingscote-Kangaroo%20Island%20%28YKSC%29%20FAC.pdf#page=2); [November DAP index](https://www.airservicesaustralia.com/aip/pending/dap/dap_26NOV2026.htm); [current secondary data](https://airportguide.com/airport/info/KGC) | Corroborated; November primary values pending | Text only |
+| YKSC | 2 | [Airservices DAP RNP RWY 01, KSCGN02-180](https://www.airservicesaustralia.com/aip/pending/dap/KSCGN02-180_26NOV2026.pdf); [26 November 2026 DAP index](https://www.airservicesaustralia.com/aip/pending/dap/dap_26NOV2026.htm) | Both frequencies and service labels match | Maintainer-supplied PDF rendered and visually checked |
 | YMTG | 4 | [ERSA FAC YMTG](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YMTG_26NOV2026.pdf) | Match | Text only |
 | YPPF | 5 | [ERSA FAC YPPF](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YPPF_26NOV2026.pdf) | Match | At least one page rendered |
 | YPLC | 2 | [ERSA FAC YPLC](https://www.airservicesaustralia.com/aip/current/ersa/FAC_YPLC_26NOV2026.pdf) | Match | At least one page rendered |
@@ -99,4 +99,8 @@ The entries below record the source used to compare existing numeric frequencies
 
 ## Outstanding evidence
 
-Recheck Kingscote against the November 2026 FAC or its current aerodrome chart frequency cells, and retain notes on text-only PDF verification. No new frequency data has been added or edited.
+Kingscote primary-source frequency check is closed; retain notes on text-only PDF verification elsewhere. No new frequency data has been added or edited.
+
+## Kingscote primary-source closeout — 22 December 2026
+
+The maintainer supplied `KSCGN02-180_26NOV2026.pdf` (SHA-256 `4edf83ce6634c266f178ab9e332beb3ae25b99db2fdbabe22e4d0b79967efad0`). The communication boxes at the top of page 1 were rendered locally and visually checked. The official [DAP 189 index](https://www.airservicesaustralia.com/aip/pending/dap/dap_26NOV2026.htm) lists the [RNP RWY 01 chart](https://www.airservicesaustralia.com/aip/pending/dap/KSCGN02-180_26NOV2026.pdf) as amendment 180, dated 5 September 2024, retained in the 26 November 2026 cycle. The online PDF text omits frequency cells and online screenshot retrieval failed; the local attachment supplies the visual evidence. The two app rows (126.000 CTAF and 123.050 ML CENTRE) match the chart's CTAF+AFRU and FIA Melbourne Centre respectively. The chart also lists weather and lighting frequencies not included in the intentionally selected listening reference. No expansion or code change required. This closes the outstanding Kingscote primary-source check; it is not a NOTAM, service-hours or redistribution-permission review. The PDF itself is not committed.
