@@ -61,3 +61,9 @@ rm -f "$bin"
 - Repeat hardware checklist after v0.9 changes; include rapid scrolling, repeated open/close, all direct-entry edge cases and receiver behavior. If needed, profile display update latency on hardware.
 
 Local clone attempt for independent compilation failed because GitHub DNS resolution was unavailable in the execution environment. The earlier user's successful run is retained as baseline evidence, not represented as a fresh run. No firmware code or version changed by this review.
+
+## v0.10 measured transfer size — 22 December 2026
+
+On 22 December 2026, the maintainer supplied a v0.10 Web Apps Manager completion screenshot reading "Done. The radio restarts." and "Sending VK HAM REF: 33032 bytes". This establishes a successful reported transfer of 33,032 bytes (32.26 KiB), consistent with the earlier rounded +32K indicator. Compared with the documented 48 KiB big-slot capacity (49,152 bytes), that transfer length represents 67.20%, leaving a nominal difference of 16,120 bytes (15.74 KiB). This is a transfer-size measurement, not a linker section breakdown or an independent measurement of raw executable size, RAM, peak stack, flash allocation overhead or all available radio storage. The exact firmware/layout identification and wider hardware compatibility remain to be confirmed. The screenshot is not evidence of the remaining focused UI checks.
+
+No aggressive compression or table packing recommended on this evidence alone. See the [release tracker](RELEASE-REVIEW.md) for current validation status.

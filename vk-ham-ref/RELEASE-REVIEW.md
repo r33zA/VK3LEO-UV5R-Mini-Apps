@@ -43,7 +43,9 @@ No permissions have been obtained. This tracker is an engineering review, not le
 - [ ] Resolve source reuse/attribution and current public dev exposure.
 - [x] Run host tests and record actual compiler results (v0.8, v0.9 and v0.10, macOS).
 - [x] Build and install v0.9 on the maintainer's radio (user-reported).
-- [ ] Record exact target app image size, applicable slot limit and exact firmware/hardware details; the 0.9 app menu photo displays +32K (rounded indicator). Broader compatibility remains untested.
+- [x] Record v0.10 builder-reported transfer size: 33,032 bytes; compare with documented 48 KiB big-slot capacity.
+- [ ] Confirm exact firmware/layout and hardware details; raw image breakdown and RAM/stack use not measured; broader compatibility untested.
+- [ ] Complete focused v0.10 hardware UI checklist.
 - [ ] Final README, licence/attribution and genuine hardware photos approved.
 - [x] v0.9 release candidate tested on hardware (22/22 user-reported passes).
 - [ ] Owner approval to merge dev into main and publish v1.0.
@@ -199,3 +201,9 @@ PASS: nested menus, 60 airports and two-digit shortcuts, all leaf screens, 80 CB
 ```
 
 Strict C11 compilation and the full host suite passed, including the new direct-scrolling and highlight checks. The earlier Clang diagnostic is resolved. Target build and focused v0.10 hardware regression remain pending; v0.9 hardware results remain historical. No application code, version or reference data changed by this documentation update. Data permissions and other release gates remain open.
+
+## v0.10 build and transfer-size evidence — 22 December 2026
+
+On 22 December 2026, the maintainer supplied a v0.10 Web Apps Manager completion screenshot reading "Done. The radio restarts." and "Sending VK HAM REF: 33032 bytes". This establishes a successful reported transfer of 33,032 bytes (32.26 KiB), consistent with the earlier rounded +32K indicator. Compared with the documented 48 KiB big-slot capacity (49,152 bytes), that transfer length represents 67.20%, leaving a nominal difference of 16,120 bytes (15.74 KiB). This is a transfer-size measurement, not a linker section breakdown or an independent measurement of raw executable size, RAM, peak stack, flash allocation overhead or all available radio storage. The exact firmware/layout identification and wider hardware compatibility remain to be confirmed. The screenshot is not evidence of the remaining focused UI checks.
+
+No application code, manifest or version changed. Screenshot not uploaded to the repository; source permissions and stable release gates remain open.
