@@ -6,7 +6,7 @@ Opened 22 December 2026 against v0.8, commit `37c5fae15a05ca3d574e9ceceed9eabd36
 
 - Hardware: VK3LEO reported the seven-item v0.8 checklist successful on the NRFB Mini. This is a user-reported result, not an independent lab certification.
 - Feature freeze: no new sections planned for v0.9; only verified data corrections, bugs, documentation and release checks.
-- Code: initial review of navigation and display routines and existing host regression harness completed. No independent execution result yet. Run `sh tests/run.sh` in a checkout with a C compiler and verify actual firmware build and app size. Host tests use a stub API and cannot establish firmware ABI compatibility.
+- Code: initial review of navigation and display routines and existing host regression harness completed. Host C regression suite compiled and passed on Leo’s Mac on 22 December 2026 using `sh tests/run.sh`. Actual vendor build size still needs recording. Host tests use a stub API and cannot establish firmware ABI compatibility.
 - Repository: already publicly accessible, including dev. Do not promote as stable or advertise broadly until source permissions and data accuracy have been addressed. Review current visibility with the owner separately.
 
 ## First data review
@@ -14,7 +14,7 @@ Opened 22 December 2026 against v0.8, commit `37c5fae15a05ca3d574e9ceceed9eabd36
 | Area | Result | Remaining |
 | --- | --- | --- |
 | 2m and 70cm | Compared v0.8 activity frequencies, segment boundaries and common shifts against WIA February 2026 pages 18–21, including rendered pages. No numerical discrepancies identified in this pass. | Review wording, priority, bandwidth and shared-use caveats. Confirm reuse permission. |
-| UHF CB | Reviewed channel raster formula and restrictions against ACMA guidance. | Independent exhaustive comparison with current legislative schedule, including nominal guard positions and power conditions. |
+| UHF CB | Independently compared all 77 authorised channel/frequency pairs with Schedule 1 items 5 and 6 of the 25 July 2026 compilation; zero mismatches. Positions 61–63 correctly excluded from authorisation. Core repeater, emergency, telemetry and voice power labels reviewed. | Improve emergency monitoring warning, distinguish nominal guard centres and explicitly label repeater shift from the user perspective in v0.9. |
 | APRS | SSID conventions compared against the APRS recommendations; selected gateway symbol convention checked. | Check all symbols and path guidance, and attribution/reuse. |
 | Satellites | Listed ISS and FM satellite frequencies compared with ARISS and AMSAT, updated 17 December 2026. | Recheck near release; distinguish reference frequencies from live availability. |
 | Marine | Source and table structure identified. | Independently compare all 74 rows, future ASM dates and direction-specific labels. |
@@ -38,10 +38,28 @@ No permissions have been obtained. This tracker is an engineering review, not le
 - [x] Feature-complete v0.8 and user-reported hardware checks.
 - [ ] Full independently documented reference data audit.
 - [ ] Resolve source reuse/attribution and current public dev exposure.
-- [ ] Run host tests and record actual compiler results.
+- [x] Run host tests and record actual compiler results (v0.8, macOS; rerun for v0.9).
 - [ ] Check firmware build, app size and compatible hardware.
 - [ ] Final README, licence/attribution and genuine hardware photos approved.
 - [ ] v0.9 release candidate tested on hardware.
 - [ ] Owner approval to merge dev into main and publish v1.0.
 
 No app code or version change in this review.
+
+## v0.8 host regression result — 22 December 2026
+
+User-provided Terminal output following a fresh dev clone and `sh tests/run.sh`:
+
+```
+PASS: nested menus, 60 airports and two-digit shortcuts, all leaf screens, 80 CB positions, 74 marine rows, navigation and display bounds
+```
+
+The compiler completed with the script's C11, Wall, Wextra, Werror and pedantic options. Compiler version and vendor binary size were not reported. These tests validate code behaviour against the stub API, not the legal correctness of the embedded reference data.
+
+## UHF CB audit — 22 December 2026
+
+Sources: [Class licence compilation, 25 July 2026](https://www.legislation.gov.au/F2025L01088/2026-07-25/2026-07-25/text/original/epub/OEBPS/document_1/document_1.html), Schedule 1 items 5 and 6, sections 6–8; [ACMA guidance](https://www.acma.gov.au/licences/citizen-band-radio-stations-class-licence); [July variation](https://www.acma.gov.au/consultations/2026-04/variation-cb-class-licence).
+
+Compared a separate transcription of 77 official frequency/channel pairs against the source raster formula, with zero mismatches. The three nominal guard centres 61–63 are not allocated CB channels; the app correctly marks no TX. All 16 repeater pairs have a 750 kHz separation; inputs are higher than outputs. 5/35 are reserved for emergency purposes; initiating audio tones are prohibited. 22/23 are telemetry/telecommand only with separate technical limits. Channel 11 is a customary calling channel after the July variation, not a mandatory designation. The app's 5 W voice summary agrees with the schedule. Road and convoy uses are conventions, not exclusive allocations.
+
+Proposed v0.9 refinements: add a clear emergency-services-not-monitoring warning, use explicit nominal/unallocated wording for guard positions and clarify duplex shift labels. Consider mentioning the separate data limits (5 W transmitter, 8.3 W EIRP, duty cycle 1/360) and narrowband voice requirements as space permits. No code changes yet. This is a reference review, not equipment compliance certification.

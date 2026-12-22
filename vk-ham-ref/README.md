@@ -78,7 +78,7 @@ WIA Technical Advisory Committee band plan, February 2026 pp. 18–21 checked ag
 - Two-digit entry opens any airport, including 10–13; the footer shows the valid range and pending entry.
 - Invalid numbers do not change selection; EXIT cancels incomplete entry, and navigation remains available.
 - Shortened three directory labels to fit the display; airport names on frequency pages and all frequency data remain unchanged.
-- Extended host regression tests to cover every airport shortcut, invalid numbers and cancellation. Installation and hardware checklist reported successful on 22 December 2026; independent host test execution remains pending.
+- Extended host regression tests to cover every airport shortcut, invalid numbers and cancellation. Installation and hardware checklist reported successful on 22 December 2026; the host C regression suite compiled and passed on Leo’s Mac on 22 December 2026.
 
 ### 0.7 — development preview
 - 60 airports in VK1–VK8 region order; capital first, then alphabetical.
