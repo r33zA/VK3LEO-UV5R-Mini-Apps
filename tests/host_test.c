@@ -3,6 +3,10 @@
 #include <string.h>
 #include "../vk-ham-ref/vk-ham-ref.c"
 static unsigned draws;
+_Static_assert(COUNT(pages)==10,"main page count");
+_Static_assert(COUNT(regions)==8,"VK region count");
+_Static_assert(COUNT(airport_sections)==60,"airport count");
+_Static_assert(COUNT(marine_channels)==74,"marine count");
 void Clear(const char *a,const char *b) { assert(strlen(a)<=12 && strlen(b)<=20); ++draws; }
 void UI_PrintString(const char *s,uint8_t x,uint8_t y,uint16_t fg,uint16_t bg,uint8_t size) {
     (void)fg; (void)bg;
@@ -103,11 +107,18 @@ int main(void) {
                 assert(cb_freq(ch)==f && !strncmp(b,expected,11) && strlen(b)<=20);
                 press((KEY_Code_t)(ch/10)); press((KEY_Code_t)(ch%10)); assert(cb_ch==ch);
             }
+            cb_select(40); tick(false);
+            press(KEY_0); press(KEY_0); assert(cb_invalid && cb_ch==40);
+            press(KEY_9); press(KEY_9); assert(cb_invalid && cb_ch==40);
+            press(KEY_0); press(KEY_ACT_EXIT); assert(page==CB_PAGE && cb_digit==-1 && !cb_invalid);
+            press(KEY_8); press(KEY_ACT_UP); assert(cb_digit==-1 && cb_ch==39);
             cb_select(1); press(KEY_STAR); assert(cb_ch==8 && cb_top==8);
             press(KEY_HASH); assert(cb_ch==1 && cb_top==1);
             press(KEY_ACT_MENU); assert(cb_guide);
             for(int i=0;i<100;++i) press(KEY_ACT_DOWN);
             assert(top==max_top());
+            press(KEY_ACT_MENU); assert(!cb_guide && ref_sel==0 && top==0);
+            press(KEY_ACT_MENU); assert(cb_guide);
             press(KEY_ACT_EXIT); assert(page==CB_PAGE && !cb_guide);
         } else if(p==MAR_PAGE) {
             assert(COUNT(marine_channels)==74);
@@ -121,12 +132,34 @@ int main(void) {
             assert(mar_pos==marine_find(1026));
             press(KEY_9); press(KEY_9); press(KEY_ACT_MENU); assert(mar_invalid);
             press(KEY_STAR); assert(!mar_invalid);
+            int saved=mar_pos;
+            press(KEY_2); press(KEY_ACT_EXIT); assert(page==MAR_PAGE && mar_digits==0 && mar_pos==saved);
+            assert(marine_rx(&marine_channels[marine_find(6)])==156300u);
+            assert(marine_rx(&marine_channels[marine_find(1026)])==0);
+            assert(marine_rx(&marine_channels[marine_find(2026)])==161900u);
+            assert(marine_digital(M_DSC) && marine_digital(M_VDES) && !marine_digital(M_AISSAT));
         } else leaf();
         press(KEY_ACT_EXIT); assert(page==-1 && selected==p);
     }
     assert(key(KEY_ACT_EXIT)==APPS_EXIT);
     assert(cb_restricted(5)&&cb_restricted(35)&&cb_restricted(22)&&cb_restricted(23)&&cb_restricted(61)&&cb_restricted(62)&&cb_restricted(63));
     leave(); enter(); assert(page==-1 && cb_ch==1);
-    puts("PASS: nested menus, 60 airports and two-digit shortcuts, all leaf screens, 80 CB positions, 74 marine rows, navigation and display bounds");
+    /* Deterministic mixed navigation, including repeated exits/re-entry. */
+    uint32_t seed=0x12345678u;
+    for(int i=0;i<20000;++i) {
+        seed=seed*1664525u+1013904223u;
+        KEY_Code_t k=(KEY_Code_t)((seed>>16)%((unsigned)KEY_HASH+1));
+        AppsResult_t result=key(k);
+        if(result==APPS_EXIT) { assert(page==-1); leave(); enter(); }
+        else assert(result==APPS_STAY);
+        tick(false);
+        assert(page>=-1 && page<COUNT(pages));
+        assert(selected>=0 && selected<COUNT(pages));
+        assert(cb_ch>=1 && cb_ch<=80);
+        assert(cb_top>=1 && cb_top<=80-CB_ROWS+1);
+        assert(mar_pos>=0 && mar_pos<COUNT(marine_channels));
+        if(airport_menu()) assert(airport_selected>=0 && airport_selected<regions[region_tab].count);
+    }
+    puts("PASS: nested menus, 60 airports and two-digit shortcuts, all leaf screens, 80 CB positions, 74 marine rows, navigation, display bounds and 20000 mixed keys");
     return 0;
 }

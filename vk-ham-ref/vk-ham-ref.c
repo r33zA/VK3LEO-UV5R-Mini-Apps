@@ -1,11 +1,11 @@
-/* VK HAM REF 0.8: Australian radio quick reference.
+/* VK HAM REF 0.9: Australian radio quick reference.
  * Original code using the Open-UV5R-Mini public app API.
  * No radio tuning, transmitting, settings writes or persistent storage.
  * SPDX-License-Identifier: MIT
  */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.8"
+#define APP_VERSION "0.9"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define ROWS 9
@@ -18,13 +18,14 @@
 #define AIR_PAGE 6
 #define COUNT(a) ((int)(sizeof(a) / sizeof((a)[0])))
 
-/* All strings fit the documented 21-column display. Ranges are MHz.
+/* All strings fit the 20-character usable display width. Ranges are MHz.
  * This is a selected quick reference, not an exhaustive band plan.
  */
 static const char *const cb[] = {
     "05/35 EMERGENCY ONLY", "CALL 000 IF POSSIBLE",
-    "NO TONES ON 05/35", "22/23 TELEM/CONTROL", "61-63 GUARD, NO TX",
-    "RPT OUT 01-08,41-48", "RPT IN 31-38,71-78", "RPT SHIFT +0.750 MHZ",
+    "NO GUARANTEED WATCH",
+    "NO TONES ON 05/35", "22/23 TELEM/CONTROL", "61-63 UNALLOCATED", "NOMINAL FREQ / NO TX",
+    "RPT OUT 01-08,41-48", "RPT IN 31-38,71-78", "USER TX-RX +0.750",
     "PROTECT REPEATERS", "10 4WD (COMMON USE)",
     "11 TRADITIONAL CALL", "18 CARAVANS (COMMON)", "29 M1/PACIFIC HWY",
     "40 ROAD / TRUCKS", "ROAD USE IS CUSTOM", "USE COMPLIANT CB SET",
@@ -41,15 +42,15 @@ static const MarineUse marine_use[] = {
     [M_PORT] = {"PORT", "PORT OPERATIONS", ""},
     [M_SAR] = {"SAR", "SEARCH / RESCUE", ""},
     [M_AMRD] = {"AMRD", "AMRD GROUP B", "EXPERIMENTAL ALSO"},
-    [M_SAFE] = {"SAFETY", "DISTRESS / SAFETY", "BACKUP TO CH16"},
+    [M_SAFE] = {"SAFETY", "DISTRESS / SAFETY", "SUPPLEMENTS CH16"},
     [M_PORTCOM] = {"PT/COM", "PORT / COMMERCIAL", ""},
-    [M_DSC] = {"DSC", "DIGITAL CALLING", "NO VOICE"},
+    [M_DSC] = {"DSC", "DSC DISTRESS/SAFETY", "NO VOICE"},
     [M_FISH] = {"FISH", "PROFESSIONAL FISHING", ""},
     [M_MIXED] = {"MIXED", "PORT / COMMERCIAL", "RECREATION / FISHING"},
     [M_PORTSAFE] = {"PT/SAFE", "PORT / SAFETY", "DISTRESS / URGENCY"},
     [M_RECRE] = {"RECRE", "NON-COMMERCIAL", ""},
     [M_COMM] = {"COMM", "COMMERCIAL", ""},
-    [M_AISSAT] = {"AIS/SAT", "SATELLITE AIS", "NAV VOICE MAX 1W"},
+    [M_AISSAT] = {"AIS/SAT", "SATELLITE AIS", "NAV COMMS MAX 1W"},
     [M_EMER] = {"EMER", "DISTRESS / SAFETY", "VOICE CALLING"},
     [M_FISHREC] = {"FSH/REC", "FISHING / RECREATION", ""},
     [M_RPT] = {"RPT", "SAFETY / MOVEMENT", "IF DIRECT NOT VIABLE"},
@@ -148,6 +149,7 @@ static const char *const calls[] = {
     "VK7 TASMANIA",
     "VK8 NORTHERN TERR.",
     "VK9 EXT. TERRITORIES",
+    "AND ELIGIBLE ISLANDS",
     "PREFIX MAY DIFFER",
     "FROM ACTUAL LOCATION",
     "VK0/VK9: 12 MONTHS",
@@ -158,7 +160,7 @@ static const char *const calls[] = {
     "SEE ACMA POLICY"
 };
 static const char *const about[] = {
-    "VK HAM REF 0.8", "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
+    "VK HAM REF 0.9", "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
     "ACMA / AMSA GUIDANCE", "REFERENCE ONLY", "CHECK CURRENT RULES", "GITHUB: R33ZA"
 };
 
@@ -176,6 +178,8 @@ static const char *const air_freq[] = {
     "123.450: REMOTE OR",
     "OCEANIC AIR-TO-AIR",
     "CTAF VARIES BY SITE",
+    "SERVICE HOURS VARY",
+    "SIMPLIFIED LABELS",
     "NO TX ON THIS RADIO",
     "NOT FOR FLIGHT USE"
 };
@@ -196,7 +200,12 @@ static const char *const air_terms[] = {
     "AM   AMPLITUDE MOD.",
     "AIP  AVIATION INFO",
     "ERSA AERODROME INFO",
-    "FREQ VARIES BY SITE"
+    "FREQ VARIES BY SITE",
+    "AFIS FLIGHT INFO",
+    "FIA FLIGHT INFO AREA",
+    "GRS  GROUND RADIO",
+    "AAIS AUTO AERODROME",
+    "     INFO SERVICE"
 };
 
 
@@ -310,6 +319,7 @@ static const char *const two_notes[] = {
     "BAND PLAN = GUIDANCE",
     "CHECK CLASS LICENCE",
     "WIA FEB 2026 PP18-19",
+    "CHECK MODE/BW LIMITS",
     "EME 144.110-144.200",
     "WSPR 144.4904-.4906"
 };
@@ -389,6 +399,7 @@ static const char *const seventy_notes[] = {
     "433.050-434.790 LIPD",
     "NO LIPD PROTECTION",
     "WIA FEB 2026 PP20-21",
+    "CHECK MODE/BW LIMITS",
     "EME 432.000-432.100",
     "CHECK CLASS LICENCE"
 };
@@ -418,6 +429,7 @@ static const char *const aprs_ssid[] = {
     "-13 WEATHER",
     "-14 TRUCK/DRIVER",
     "-15 EXTRA STATION",
+    "RF SSID RANGE 0-15",
     "SSID IS NOT A RULE"
 };
 
@@ -427,6 +439,7 @@ static const char *const aprs_path[] = {
     "MOBILE EXAMPLE",
     "WIDE2-1 FIXED EX.",
     "USE MINIMUM HOPS",
+    "REGIONAL PATHS VARY",
     "CHECK LOCAL NETWORK"
 };
 
@@ -437,7 +450,7 @@ static const char *const aprs_symbols[] = {
     "/_ WEATHER",
     "/< MOTORCYCLE",
     "/b BICYCLE",
-    "/s BOAT",
+    "/s POWERBOAT",
     "R& RX-ONLY IGATE",
     "ICON NOT SET BY SSID"
 };
@@ -1124,10 +1137,11 @@ static const char *const ynwn[] = {
 
 static const char *const yppd[] = {
     "YPPD PORT HEDLAND",
-    "119.900 AFIS",
+    "119.900 AFIS/CTAF",
     "133.650 ATIS",
     "118.600 ML CENTRE",
     "ERSA 26 NOV 2026",
+    "CTAF AFTER HOURS",
     "RX ONLY / SELECTED",
     "NOT FOR FLIGHT USE"
 };
@@ -1311,7 +1325,7 @@ static int sub_tab, sub_selected, airport_tab, airport_selected;
 static int region_tab, region_selected, airport_top, airport_digit;
 static bool airport_invalid;
 static int selected, page, top, cb_ch, cb_top, cb_digit, ref_sel, index_top;
-static bool dirty, cb_guide, mar_info, mar_invalid;
+static bool dirty, cb_guide, cb_invalid, mar_info, mar_invalid;
 static int mar_pos, mar_top, mar_digits, mar_number;
 
 static void enter(void)
@@ -1320,7 +1334,7 @@ static void enter(void)
     sub_tab=region_tab=airport_tab=-1; sub_selected=region_selected=airport_selected=airport_top=0;
     airport_digit=-1; airport_invalid=false;
     cb_ch = 1; cb_top = 1; cb_digit = -1;
-    cb_guide = false; dirty = true;
+    cb_guide = cb_invalid = false; dirty = true;
     mar_pos = mar_top = mar_digits = mar_number = 0;
     mar_info = mar_invalid = false;
 }
@@ -1366,7 +1380,7 @@ static void open_page(int p)
     airport_digit=-1; airport_invalid=false;
     if (p<index_top) index_top=p;
     if (p>=index_top+INDEX_ROWS) index_top=p-INDEX_ROWS+1;
-    top = 0; cb_digit = -1; cb_guide = false;
+    top = 0; cb_digit = -1; cb_guide = cb_invalid = false;
     mar_info = mar_invalid = false; mar_digits = mar_number = 0;
     dirty = true;
 }
@@ -1425,7 +1439,7 @@ static void jump_ref(int delta)
 static void index_page(void)
 {
     page = -1; top = 0; cb_digit = -1; sub_tab=region_tab=airport_tab=-1;
-    cb_guide = false; dirty = true;
+    cb_guide = cb_invalid = false; dirty = true;
     mar_info = mar_invalid = false; mar_digits = mar_number = 0;
 }
 static void cb_select(int ch)
@@ -1435,7 +1449,7 @@ static void cb_select(int ch)
     cb_ch = ch;
     if (ch < cb_top) cb_top = ch;
     if (ch >= cb_top + CB_ROWS) cb_top = ch - CB_ROWS + 1;
-    cb_digit = -1; dirty = true;
+    cb_digit = -1; cb_invalid=false; dirty = true;
 }
 /* Units of 100 Hz; channels 41-80 are the interleaved raster.
  * 61-63 have nominal centres only and are not authorised channels. */
@@ -1478,9 +1492,9 @@ static const char *cb_detail(int ch)
     if (ch == 5) return "EMERGENCY / RPT OUT";
     if (ch == 35) return "EMERGENCY / RPT IN";
     if (ch == 22 || ch == 23) return "TELEM / CTRL ONLY";
-    if (ch >= 61 && ch <= 63) return "GUARD - NO TX";
-    if (cb_out(ch)) return "RPT TX +0.750 MHZ";
-    if (cb_in(ch)) return "RPT RX -0.750 MHZ";
+    if (ch >= 61 && ch <= 63) return "UNALLOCATED / NO TX";
+    if (cb_out(ch)) return "USER TX +0.750 MHZ";
+    if (cb_in(ch)) return "USER RX -0.750 MHZ";
     switch (ch) {
     case 10: return "4WD CONVOY (CUSTOM)";
     case 11: return "CALL (TRADITIONAL)";
@@ -1603,6 +1617,10 @@ static uint32_t marine_rx(const Marine *m)
     default: return 0;
     }
 }
+static bool marine_digital(MarineKind k)
+{
+    return k==M_DSC||k==M_VDES||k==M_AIS||k==M_FUT27||k==M_FUT28;
+}
 static bool marine_warn(MarineKind k)
 {
     return k==M_EMER||k==M_SAFE||k==M_DSC||k==M_SAR||k==M_PORTSAFE||
@@ -1657,9 +1675,15 @@ static void draw_marine(void)
         row(2,u->note,warn?COLOR_WARN:COLOR_TEXT,false);
         marine_value(3,"SHIP TX",m->tx);
         marine_value(4,"SHIP RX",marine_rx(m));
-        if(!m->tx||!marine_rx(m)) row(5,"-- NOT LISTED",COLOR_DIM,false);
+        if(m->kind==M_FUT27||m->kind==M_FUT28) row(5,"FUTURE / REF ONLY",COLOR_WARN,false);
+        else if(marine_digital(m->kind)) {
+            if(!m->tx||!marine_rx(m)) row(5,"DIGITAL / ONE DIR",COLOR_DIM,false);
+            else if(m->tx!=m->coast) row(5,"PAIRED DIGITAL",COLOR_DIM,false);
+            else row(5,"DIGITAL / NO VOICE",COLOR_WARN,false);
+        }
+        else if(!m->tx||!marine_rx(m)) row(5,"-- NOT LISTED",COLOR_DIM,false);
         else if(!m->coast) row(5,"SHIP TO SHIP RX",COLOR_DIM,false);
-        else if(m->tx!=m->coast) row(5,m->kind==M_VDES?"PAIRED DIGITAL":"DUPLEX / COAST RX",COLOR_DIM,false);
+        else if(m->tx!=m->coast) row(5,"DUPLEX / COAST RX",COLOR_DIM,false);
         else row(5,"SAME TX/RX FREQ",COLOR_DIM,false);
         row(6,"CHECK LOCAL RULES",COLOR_WARN,false);
         row(7,"USE MARINE EQUIPMENT",COLOR_WARN,false);
@@ -1716,7 +1740,8 @@ static void draw(void)
             char jump[] = "GO TO CH 0_";
             jump[9] = (char)('0' + cb_digit);
             footer(jump);
-        } else footer("MENU INFO  01-80");
+        } else if(cb_invalid) footer("INVALID CHANNEL");
+        else footer("MENU INFO  01-80");
     } else if (page == MAR_PAGE) {
         draw_marine();
     } else if (region_menu()) {
@@ -1780,6 +1805,8 @@ static AppsResult_t key(KEY_Code_t k)
             sub_tab=region_tab=airport_tab=-1; top=ref_sel=0; dirty=true; return APPS_STAY;
         }
         if(page==CB_PAGE && cb_guide) { cb_guide=false; top=ref_sel=0; dirty=true; return APPS_STAY; }
+        if(page==CB_PAGE && cb_digit>=0) { cb_digit=-1; cb_invalid=false; dirty=true; return APPS_STAY; }
+        if(page==MAR_PAGE && !mar_info && mar_digits) { mar_digits=mar_number=0; mar_invalid=false; dirty=true; return APPS_STAY; }
         if(page==MAR_PAGE && mar_info) { mar_info=false; dirty=true; return APPS_STAY; }
         index_page(); return APPS_STAY;
     }
@@ -1839,7 +1866,7 @@ static AppsResult_t key(KEY_Code_t k)
             if(k==KEY_ACT_MENU) { mar_info=false; dirty=true; }
             return APPS_STAY;
         }
-        if(digit>=0) {
+        if(digit>=0 && digit<=9) {
             if(mar_digits>=4) mar_digits=mar_number=0;
             mar_number=mar_number*10+digit;
             ++mar_digits; mar_invalid=false; dirty=true;
@@ -1856,22 +1883,23 @@ static AppsResult_t key(KEY_Code_t k)
         return APPS_STAY;
     }
     if (page == CB_PAGE && !cb_guide) {
-        if (digit >= 0) {
-            if (cb_digit < 0) { cb_digit = digit; dirty = true; }
+        if (digit >= 0 && digit <= 9) {
+            if (cb_digit < 0) { cb_digit = digit; cb_invalid=false; dirty = true; }
             else {
                 int ch = cb_digit * 10 + digit;
                 cb_digit = -1; dirty = true;
                 if (ch >= 1 && ch <= 80) cb_select(ch);
+                else cb_invalid=true;
             }
         } else if (k == KEY_ACT_UP) cb_select(cb_ch - 1);
         else if (k == KEY_ACT_DOWN) cb_select(cb_ch + 1);
         else if (k == KEY_HASH) jump_cb(-CB_ROWS);
         else if (k == KEY_STAR) jump_cb(CB_ROWS);
-        else if (k == KEY_ACT_MENU) { cb_guide = true; cb_digit = -1; top = ref_sel = 0; dirty = true; }
+        else if (k == KEY_ACT_MENU) { cb_guide = true; cb_digit = -1; cb_invalid=false; top = ref_sel = 0; dirty = true; }
         return APPS_STAY;
     }
     if (page == CB_PAGE && cb_guide && k == KEY_ACT_MENU) {
-        cb_guide = false; top = 0; dirty = true; return APPS_STAY;
+        cb_guide = false; top = ref_sel = 0; dirty = true; return APPS_STAY;
     }
     if (digit>=0 && digit<=9 && page<0) { open_page(digit==0?ABOUT_PAGE:digit-1); return APPS_STAY; }
     if (k == KEY_ACT_MENU) {

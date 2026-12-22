@@ -133,3 +133,7 @@ Added source notices, licensing decision path, and a read-only OurAirports numer
 ## OurAirports coverage preflight — 22 December 2026
 
 User executed the read-only comparison helper successfully on macOS. 180 of 262 numeric rows matched (68.7%); 82 missing. 13 complete numeric profiles, 45 partial and two zero-match profiles (YSWS and YMTG). OurAirports alone would materially reduce coverage, and numeric matches do not establish service equivalence or provenance. See [licensing review](LICENSING-REVIEW.md) for dataset hash and findings. Recommend seeking source permissions before undertaking a more complex ACMA RRL coverage assessment. No permissions obtained, no enquiries sent, no app code changed.
+
+## v0.9 development release candidate — 22 December 2026
+
+Implemented consolidated wording and defensive input refinements. All 262 airport numeric frequencies, 74 marine allocation rows and CB raster retained; no alternative source substituted. New host tests include compile-time count checks, invalid CB entry, partial-entry cancellation, marine direction checks and 20,000 deterministic mixed key events. Static source comparisons and reference text lengths checked; new suite and target build not yet executed. No permission enquiries sent or licence granted. Do not merge to main or promote as stable until release gates are resolved.

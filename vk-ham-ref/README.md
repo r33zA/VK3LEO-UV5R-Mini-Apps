@@ -1,4 +1,4 @@
-# VK HAM REF 0.8
+# VK HAM REF 0.9
 
 Offline, display-only Australian quick reference for the UV-5R Mini. Designed for system 1.0.26, with no tuning, transmission, memory programming or persistent storage in the app. The radio's ordinary PTT behavior is still controlled by firmware; this is not a TX lock.
 
@@ -7,10 +7,10 @@ Offline, display-only Australian quick reference for the UV-5R Mini. Designed fo
 - UP/DOWN: choose a section or scroll one line.
 - MENU: open a highlighted menu entry; no action on read-only reference rows. CB toggles its guide; marine opens details or confirms channel entry.
 - Main index: 1–9 opens sections; 0 opens About. Within a submenu, numeric keys select local entries. Airport directory: 1–8 opens VK regions; within each region enter the displayed two-digit airport number (01 through the region's airport count) to open that airport directly. The footer displays the valid range or pending first digit. Invalid numbers leave the selection unchanged. EXIT cancels an unfinished number before going back; arrows cancel entry and move the selection, MENU opens the highlighted airport. F then UP/DOWN pages through long region lists. Leaf reference pages ignore digits. CB and marine keep their channel entry shortcuts.
-- CB list: UP/DOWN select a channel, F then UP/DOWN jump seven channels, enter two digits (01–80) to jump directly.
+- CB list: UP/DOWN select a channel, F then UP/DOWN jump seven channels, enter two digits (01–80) to jump directly. Invalid numbers display an error and leave selection unchanged.
 - Marine list: UP/DOWN select, F then UP/DOWN jump six rows, type a two- or four-digit numeric channel and press MENU to select. AIS/ASM labels are reached by scrolling. MENU without digits opens details; MENU again returns to list.
 - Reference pages: UP/DOWN move the highlight; tap # (F), then UP for previous page or DOWN for next page. A plain * also moves forward a page because firmware sends the same app key code as F then DOWN. About is static.
-- EXIT: back one level, preserving the parent selection. From the main index, exit the app. CB guide and marine details return to their directory.
+- EXIT: cancel unfinished numeric entry in airport, CB or marine directory; otherwise back one level, preserving the parent selection. From the main index, exit the app. CB guide and marine details return to their directory.
 
 ## Reference scope
 
@@ -74,6 +74,12 @@ See [source notices](SOURCE-NOTICES.md) and [licensing review](LICENSING-REVIEW.
 See [release review tracker](RELEASE-REVIEW.md) for current findings and acceptance criteria.
 
 WIA Technical Advisory Committee band plan, February 2026 pp. 18–21 checked against displayed band facts. The WIA document is CC BY-NC-ND; original code licence does not grant rights to third-party material. Confirm data reuse/attribution with WIA and aviation data providers before stable public release. This build retains condensed factual band summaries rather than distributing source charts. Full independent line-by-line regulatory and data audit remains open; CB/Marine tables retained, with clearer CB telemetry/telecommand and visitor call sign wording. Satellite examples checked against ARISS and AMSAT (17 Dec 2026); no live availability.
+
+### 0.9 — development release candidate
+- Refine CB, marine, APRS, callsign, and airband wording based on the recorded audit; all numeric frequency values retained.
+- Consistent cancellation of unfinished CB and marine numeric entry, CB invalid-number feedback and CB guide state reset.
+- Add count assertions to the host suite, invalid-input/direction checks and a deterministic 20,000-key mixed navigation test.
+- No new sections or source substitutions. Source permissions, current-cycle Kingscote evidence, final host/hardware tests and target size measurement remain outstanding.
 
 ### 0.8 — development preview
 - All 60 airport entries numbered consistently from 01 within each VK region.
