@@ -79,7 +79,7 @@ WIA Technical Advisory Committee band plan, February 2026 pp. 18–21 checked ag
 - Read-only reference pages (including CB guide) no longer highlight any row. UP/DOWN move the viewport immediately by one line; F+UP/DOWN moves by a page. Short pages remain static and scrolling at a boundary does not redraw.
 - Selectable menus, channel and airport directories retain their highlights; warning colours, frequency colours, parent selection, MENU/EXIT actions and reference data unchanged.
 - CB guide footer indicates F+UP/DN and MENU/EXIT.
-- Host suite expanded for viewport bounds, highlight rendering and idle redraw checks. The expanded host suite passed on the maintainer's Mac after the Clang About-version correction; hardware validation remains pending.
+- Host suite expanded for viewport bounds, highlight rendering and idle redraw checks. The expanded host suite passed on the maintainer's Mac after the Clang About-version correction; all 12 focused v0.10 hardware checks were subsequently reported passed by the maintainer. The builder reported a successful 33,032-byte transfer.
 - Version 0.10 uses the firmware's two-component major/minor version format (rather than 0.9.1).
 
 ### 0.9 — development release candidate

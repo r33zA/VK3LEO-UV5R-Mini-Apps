@@ -45,7 +45,7 @@ No permissions have been obtained. This tracker is an engineering review, not le
 - [x] Build and install v0.9 on the maintainer's radio (user-reported).
 - [x] Record v0.10 builder-reported transfer size: 33,032 bytes; compare with documented 48 KiB big-slot capacity.
 - [ ] Confirm exact firmware/layout and hardware details; raw image breakdown and RAM/stack use not measured; broader compatibility untested.
-- [ ] Complete focused v0.10 hardware UI checklist.
+- [x] Complete focused v0.10 hardware UI checklist (12/12 maintainer-reported passes).
 - [ ] Final README, licence/attribution and genuine hardware photos approved.
 - [x] v0.9 release candidate tested on hardware (22/22 user-reported passes).
 - [ ] Owner approval to merge dev into main and publish v1.0.
@@ -207,3 +207,24 @@ Strict C11 compilation and the full host suite passed, including the new direct-
 On 22 December 2026, the maintainer supplied a v0.10 Web Apps Manager completion screenshot reading "Done. The radio restarts." and "Sending VK HAM REF: 33032 bytes". This establishes a successful reported transfer of 33,032 bytes (32.26 KiB), consistent with the earlier rounded +32K indicator. Compared with the documented 48 KiB big-slot capacity (49,152 bytes), that transfer length represents 67.20%, leaving a nominal difference of 16,120 bytes (15.74 KiB). This is a transfer-size measurement, not a linker section breakdown or an independent measurement of raw executable size, RAM, peak stack, flash allocation overhead or all available radio storage. The exact firmware/layout identification and wider hardware compatibility remain to be confirmed. The screenshot is not evidence of the remaining focused UI checks.
 
 No application code, manifest or version changed. Screenshot not uploaded to the repository; source permissions and stable release gates remain open.
+
+## v0.10 focused hardware regression result
+
+The maintainer reported **12/12 passed** following the successful v0.10 installation. Application source includes the Clang correction at `0ee822cfddddd5443fc400bf3110de222355816f`.
+
+| Check | Result |
+| --- | --- |
+| Successfully installs v0.10 | PASS |
+| About displays v0.10 | PASS |
+| CB Guide has no highlight bar | PASS |
+| UP/DOWN immediately scrolls one line | PASS |
+| F + UP/DOWN jumps a page | PASS |
+| Warning colours remain clearly visible | PASS |
+| Short reference pages remain static | PASS |
+| Other read-only pages have no highlight | PASS |
+| Selectable menus retain highlights | PASS |
+| CB and marine directories retain highlights | PASS |
+| MENU and EXIT behave correctly | PASS |
+| Normal radio operation after exiting | PASS |
+
+The focused regression complements the 22/22 v0.9 hardware report and passing v0.10 host suite. It confirms the reported UI behavior on the maintainer's radio, not independent testing or compatibility across all variants. Freeze v0.10 as the validated development baseline; avoid further functional changes unless a defect or data-rights issue requires them. Remaining gates include source permissions, Kingscote current-cycle primary-source evidence, genuine hardware photos and final documentation, firmware/layout confirmation and owner approval to publish. Exact runtime RAM/stack consumption remains unmeasured. No app code, manifest, version, data or main branch changed.
