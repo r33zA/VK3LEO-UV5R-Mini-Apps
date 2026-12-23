@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 typedef enum {KEY_0,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,
               KEY_ACT_MENU,KEY_ACT_UP,KEY_ACT_DOWN,KEY_ACT_EXIT,KEY_OTHER,KEY_HASH,KEY_STAR,KEY_ACT_AB} KEY_Code_t;
 typedef enum {APPS_STAY,APPS_EXIT} AppsResult_t;
@@ -28,6 +29,5 @@ void TEXT_Start(TextEntry_t *,char *,uint8_t,TextKind_t);
 TextResult_t TEXT_Key(TextEntry_t *,KEY_Code_t,uint32_t);
 void TEXT_Line(const TextEntry_t *,char *,uint8_t);
 void TEXT_End(void);
-void *memset(void *,int,size_t);
 #define USER_APP(name,en,ke,ti,le,help) _Static_assert(sizeof(name)<=13,"name too long")
 #endif
