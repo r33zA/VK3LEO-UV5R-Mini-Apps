@@ -38,4 +38,25 @@ Original software MIT, see root LICENSE. Uses the documented [Open-UV5R-Mini app
 
 - v0.5: add A/B clear-all confirmation to the draft editor only. Preserve text on cancel, preserve input mode when clearing, and never start sending from the clear prompt. The firmware reserves held * for keypad lock (see [keys.h](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/src/app/keys.h) and [app.c](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/src/app/app.c)). New host and hardware checks pending. Persistent messages planned for v0.6; no storage writes introduced.
 
-- v0.5 host portability fix: the maintainer's macOS SDK defines `memset` as a fortified function-like macro. The test API stub now includes the standard `<string.h>` rather than redeclaring `memset`, avoiding the macro collision. Application source, version and strict compiler flags remain unchanged. Full host regression rerun and hardware validation pending.
+- v0.5 host portability fix: the maintainer's macOS SDK defines `memset` as a fortified function-like macro. The test API stub now includes the standard `<string.h>` rather than redeclaring `memset`, avoiding the macro collision. Application source, version and strict compiler flags remain unchanged. Maintainer subsequently reported a passing full host regression rerun and all 12 focused hardware checks passed.
+
+## v0.5 validation closeout
+
+At `5da1abf` the maintainer reported the strict host regression suite passed, including confirmed clear-all, nine preset waveforms, custom messages, timing, cancellation, editor lifecycle and display bounds. Focused hardware validation: **12/12 passed**.
+
+| Check | Result |
+| --- | --- |
+| Build and install v0.5 | PASS |
+| About displays v0.5 | PASS |
+| A/B CLEAR ALL visible | PASS |
+| A/B opens confirmation | PASS |
+| EXIT preserves draft | PASS |
+| MENU clears entire message | PASS |
+| Counter resets to 00/40 | PASS |
+| ABC/123 mode retained | PASS |
+| Single-character deletion works | PASS |
+| New text after clearing | PASS |
+| Normal sending works | PASS |
+| Normal radio operation after exit | PASS |
+
+These are maintainer-reported tests on the tested radio, not independent hardware verification. Actual optical timing and image transfer size remain unmeasured. v0.6 persistent messages are not yet implemented.
