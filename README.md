@@ -4,7 +4,7 @@ Independent, open-source radio utilities and applications for [Open-UV5R-Mini](h
 
 | App | Version | Status |
 | --- | --- | --- |
-| [MORSE LIGHT](morse-light/) | 0.6 | Development preview; persistent personal messages; testing pending |
+| [MORSE LIGHT](morse-light/) | 0.6 | Development preview; persistent messages; host and 18 hardware checks passed |
 | [VK HAM REF](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev/vk-ham-ref) | 0.10 | Frozen candidate on separate dev branch |
 
 This branch is based on main, not the VK HAM REF development branch, to avoid mixing the pending reference-data release with the new app.

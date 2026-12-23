@@ -23,7 +23,7 @@ Host tests from the repository root: `sh tests/morse-light/run.sh`. The test dou
 
 ## Roadmap
 
-0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 two-line editor and stable sending screen; 0.5 confirmed clear-all shortcut; 0.6 persistent personal messages; 0.7 speed/repeat/progress refinements; 0.8 polish and tests. Five 40-character saved messages implemented in v0.6; target storage validation pending.
+0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 two-line editor and stable sending screen; 0.5 confirmed clear-all shortcut; 0.6 persistent personal messages; 0.7 speed/repeat/progress refinements; 0.8 polish and tests. Five 40-character saved messages implemented in v0.6; host and focused target tests passed. Update retention remains to be tested.
 
 ## Attribution
 
@@ -67,4 +67,31 @@ Five slots, up to 40 characters each. Choose a slot with UP/DOWN or 1–5. Empty
 
 Storage uses `SYS_FEATURE_STORE` revision 1 with an optional revision 2 capacity check, and a fixed 224-byte record (five 41-byte slots, four-byte format marker, 15 reserved bytes). It fits the 256-byte revision 1 allowance. The firmware applies CRC and alternating sectors. Only explicit confirmed changes write; unchanged saves do not write. A refused save leaves the displayed saved record unchanged; wait six seconds and retry or cancel. The firmware rate limits writes to about five seconds (rounded to seconds). No automatic or background writes. Missing API, insufficient capacity or malformed nonzero reads disable saved-message actions; quick and custom sends remain available. A zero-length load is indistinguishable from no record under the API. Deleting/uninstalling the app erases its storage; retention during updates needs testing. Do not use this as the only copy of critical text. See [storage API](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/src/app/appdata.h).
 
-Host tests use a simulated store, cover successful and refused saves, no-op writes, cancel, overwrite, delete, re-entry, saved SOS review, draft independence and invalid records. Physical flash behavior, power-cycle retention and update retention remain unverified.
+Host tests use a simulated store, cover successful and refused saves, no-op writes, cancel, overwrite, delete, re-entry, saved SOS review, draft independence and invalid records. Maintainer-reported hardware checks confirm saving, editing, deleting, app reopen and power-cycle retention. Update retention remains unverified.
+
+## v0.6 validation closeout
+
+At `a770c98`, the maintainer reported a passing strict host regression suite (including saved slots, persistence simulation, failed writes and invalid records) and **18/18 focused hardware checks passed** on the tested Mini.
+
+| Check | Result |
+| --- | --- |
+| Build and install v0.6 | PASS |
+| About displays v0.6 | PASS |
+| Five initially empty slots | PASS |
+| Create from empty slot | PASS |
+| Save custom message using A/B | PASS |
+| Send saved message | PASS |
+| Edit saved message | PASS |
+| Overwrite confirmation | PASS |
+| Cancel overwrite preserves original | PASS |
+| Delete confirmation | PASS |
+| Cancel deletion preserves original | PASS |
+| Delete saved message | PASS |
+| Save full 40-character message | PASS |
+| Populate all five slots | PASS |
+| Retention after app exit/reopen | PASS |
+| Retention after radio power cycle | PASS |
+| Independent unsaved draft | PASS |
+| Normal radio operation after exit | PASS |
+
+These results are maintainer-reported; hardware testing of refused writes or interrupted writes was not reported. Saved-message retention during an application update, compiled transfer size and measured optical pulse timing remain open. No code change in this closeout.
