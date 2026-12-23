@@ -143,4 +143,33 @@ Source audit: fixed 224-byte record/key/marker unchanged, existing revision-1 st
 
 ### Application update retention caveat
 
-Upstream [shelf.c](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/66aade58744e7b35c5bf09799dd537afd798bcf5/src/module/shelf.c) was reviewed: both `put` and streamed `end` install an image in fresh sectors and remove the previous app via `take_out`, which erases the previous app's two data sectors. No data-copy step is visible in these paths. Thus application replacement through these paths is expected to erase saved messages/settings regardless of our unchanged record format. This is a source-based finding on upstream main, not a measurement of the installed firmware or a guarantee about every update path. Copy important messages and note settings externally before updating; use disposable values for the retention check. Persistence across ordinary app reopen and radio power cycling was separately verified by the maintainer. A firmware-side preservation mechanism or an explicit export/import workflow would be required for reliable update retention if the observed path is used. Do not access flash outside the app's documented storage API.
+Upstream [shelf.c](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/66aade58744e7b35c5bf09799dd537afd798bcf5/src/module/shelf.c) was reviewed: both `put` and streamed `end` install an image in fresh sectors and remove the previous app via `take_out`, which erases the previous app's two data sectors. No data-copy step is visible in these paths. Thus application replacement through these paths is expected to erase saved messages/settings regardless of our unchanged record format. The maintainer subsequently confirmed that updating to v0.8 erased both messages and settings on the tested Mini. Other firmware versions or update paths may behave differently. Copy important messages and note settings externally before updating; use disposable values for the retention check. Persistence across ordinary app reopen and radio power cycling was separately verified by the maintainer. A firmware-side preservation mechanism or an explicit export/import workflow would be required for reliable update retention if the observed path is used. Do not access flash outside the app's documented storage API.
+
+## v0.8 validation results
+
+At `c71278b`, the maintainer reported a passing complete strict host suite and **14/16 focused hardware checks passed**, two unconfirmed and zero reported failures within that checklist.
+
+| Check | Result |
+| --- | --- |
+| Successfully builds and installs v0.8 | PASS |
+| About displays v0.8 | PASS |
+| ADD MESSAGE heading for empty slots | PASS |
+| EDIT SAVED heading for existing messages | PASS |
+| ABC mode displays correct keypad hints | PASS |
+| 123 mode displays correct keypad hints | PASS |
+| MESSAGE SAVED notification | PASS |
+| MESSAGE DELETED notification | PASS |
+| SETTINGS SAVED notification | PASS |
+| Unchanged settings notification | PASS |
+| Notifications disappear automatically | PASS |
+| Notifications dismiss when pressing a key | PASS |
+| Completed repeat count displays correctly | PASS |
+| Saved messages survive radio power cycle | NOT CONFIRMED |
+| Settings survive radio power cycle | NOT CONFIRMED |
+| Normal radio operation after exiting | PASS |
+
+- Application update: both messages and settings erased, consistent with the upstream shelf source review. Treat as a documented firmware update limitation; back up text/settings externally before updating.
+- Reported application transfer size: **11,684 bytes** (11.41 KiB), 23.8% of the documented 48 KiB big-slot limit; 37,468 bytes nominal headroom. This is transfer size, not measured RAM or stack usage, nor total external-flash allocation.
+- Power-cycle retention was confirmed in earlier v0.6/v0.7 tests but has not yet been reconfirmed on v0.8. Retest both using a known saved message and non-default settings before stable release. Actual optical pulse timing remains unmeasured.
+
+No application code or version changes in this validation record.
