@@ -16,6 +16,13 @@ typedef struct {
     void (*level)(uint8_t,uint8_t);
 } LightFeature_t;
 #define SYS_FEATURE_LIGHT 7u
+#define SYS_FEATURE_STORE 6u
+typedef struct {
+    uint16_t size,rev;
+    uint32_t (*load)(uint32_t,void *,uint32_t);
+    uint32_t (*save)(uint32_t,const void *,uint32_t);
+    uint32_t (*capacity)(void);
+} StorageFeature_t;
 extern uint32_t gAppsUptimeMs;
 const void *SYS_Feature(uint16_t,uint16_t);
 static inline int KEY_Digit(KEY_Code_t k) { return k<=KEY_9?(int)k:-1; }

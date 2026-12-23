@@ -17,9 +17,31 @@ static void flashlight(bool on)
     }
 }
 static LightFeature_t feature={.size=sizeof(LightFeature_t),.rev=1,.flashlight=flashlight};
+static bool storage_enabled, refuse_save;
+static unsigned writes;
+static uint32_t flash_len, cap=256;
+static uint8_t flash[256];
+static uint32_t fake_load(uint32_t k,void *buf,uint32_t n)
+{
+    assert(k==STORE_KEY);
+    if(n>flash_len) n=flash_len;
+    memcpy(buf,flash,n);
+    return n;
+}
+static uint32_t fake_save(uint32_t k,const void *buf,uint32_t n)
+{
+    assert(k==STORE_KEY && n==224 && !output && !editor_active);
+    if(refuse_save) return 0;
+    memcpy(flash,buf,n); flash_len=n; ++writes;
+    return n;
+}
+static uint32_t fake_capacity(void) { return cap; }
+static StorageFeature_t storage={.size=sizeof(StorageFeature_t),.rev=1,.load=fake_load,.save=fake_save,.capacity=fake_capacity};
 const void *SYS_Feature(uint16_t id,uint16_t rev)
 {
-    assert(id==SYS_FEATURE_LIGHT && rev==1);
+    assert(rev==1);
+    if(id==SYS_FEATURE_STORE) return storage_enabled?&storage:0;
+    assert(id==SYS_FEATURE_LIGHT);
     return feature_enabled?&feature:0;
 }
 static char rows_seen[9][21];
@@ -152,7 +174,7 @@ int main(void)
     for(unsigned i=0;i<12;++i) press(KEY_ACT_DOWN);
     assert(preset_pos==8); press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
     press(KEY_ACT_EXIT); assert(screen==QUICK && preset_pos==8);
-    reset(0); press(KEY_3); assert(screen==ABOUT); press(KEY_ACT_EXIT);
+    reset(0); press(KEY_4); assert(screen==ABOUT); press(KEY_ACT_EXIT);
     assert(screen==HOME && !output);
     reset(0); press(KEY_2); assert(screen==EDIT && editor_active);
     press(KEY_ACT_MENU); assert(screen==EDIT && editor_active && edit_error && !output);
@@ -231,6 +253,60 @@ int main(void)
     press(KEY_ACT_EXIT); assert(screen==RESULT && !output);
     press(KEY_ACT_EXIT); press(KEY_ACT_AB); assert(clear_pending);
     leave(); assert(!editor_active && !output && !clear_pending);
-    puts("PASS: Morse alphabet, 9 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API, custom messages, editor lifecycle, two-line rendering, stable send frame, confirmed clear-all and display bounds");
+    /* Missing storage does not affect presets or custom sends. */
+    reset(0); press(KEY_3); assert(screen==MY && !store);
+    press(KEY_1); assert(screen==MY); press(KEY_ACT_EXIT);
+    storage_enabled=true;
+    reset(0); assert(store && !saved.slots[0][0]);
+    press(KEY_2); draft("ON MY WAY"); press(KEY_ACT_MENU);
+    press(KEY_ACT_AB); assert(screen==PICK && pick_pos==0);
+    press(KEY_1); assert(screen==SAVE_CHECK && !writes);
+    press(KEY_ACT_EXIT); assert(screen==PICK && !writes);
+    press(KEY_1); press(KEY_ACT_MENU);
+    assert(screen==CONFIRM && writes==1 && !strcmp(saved.slots[0],"ON MY WAY"));
+    press(KEY_ACT_AB); press(KEY_1); press(KEY_ACT_MENU);
+    assert(writes==1 && screen==CONFIRM); /* unchanged save */
+    press(KEY_ACT_EXIT); draft(long_text); press(KEY_ACT_MENU);
+    press(KEY_ACT_AB); assert(pick_pos==1);
+    press(KEY_1); refuse_save=true; press(KEY_ACT_MENU);
+    assert(screen==SAVE_CHECK && store_error && writes==1 && !strcmp(saved.slots[0],"ON MY WAY"));
+    press(KEY_ACT_EXIT); press(KEY_2); press(KEY_ACT_MENU);
+    assert(screen==SAVE_CHECK && !saved.slots[1][0]);
+    refuse_save=false; press(KEY_ACT_MENU);
+    assert(screen==CONFIRM && writes==2 && !strcmp(saved.slots[1],long_text));
+    reset(0); assert(store && !strcmp(saved.slots[0],"ON MY WAY") && !strcmp(saved.slots[1],long_text));
+    press(KEY_2); draft("DRAFT"); press(KEY_ACT_EXIT);
+    press(KEY_3); press(KEY_1); assert(screen==SLOT);
+    press(KEY_1); assert(screen==CONFIRM && saved_source && !strcmp(selected_text(),"ON MY WAY"));
+    press(KEY_ACT_MENU); assert(screen==SEND && output);
+    press(KEY_ACT_EXIT); press(KEY_ACT_EXIT); assert(screen==SLOT && !output);
+    press(KEY_2); assert(screen==EDIT && editor.buf==work && !strcmp(work,"ON MY WAY"));
+    strcpy(work,"CHANGED"); editor.len=7; press(KEY_ACT_MENU);
+    assert(screen==SAVE_CHECK && !strcmp(saved.slots[0],"ON MY WAY"));
+    press(KEY_ACT_EXIT); assert(screen==EDIT && !strcmp(work,"CHANGED"));
+    press(KEY_ACT_EXIT); assert(screen==SLOT && writes==2);
+    press(KEY_2); strcpy(work,"SOS"); editor.len=3; press(KEY_ACT_MENU); press(KEY_ACT_MENU);
+    assert(screen==SLOT && writes==3 && !strcmp(saved.slots[0],"SOS"));
+    press(KEY_1); assert(screen==CONFIRM && distress() && !output); press(KEY_ACT_EXIT);
+    press(KEY_3); assert(screen==DELETE_CHECK);
+    press(KEY_ACT_EXIT); assert(writes==3 && !strcmp(saved.slots[0],"SOS"));
+    press(KEY_3); refuse_save=true; press(KEY_ACT_MENU);
+    assert(screen==DELETE_CHECK && !strcmp(saved.slots[0],"SOS") && writes==3);
+    refuse_save=false; press(KEY_ACT_MENU); assert(screen==SLOT && !saved.slots[0][0] && writes==4);
+    press(KEY_ACT_EXIT); press(KEY_5); assert(screen==SLOT);
+    press(KEY_1); assert(screen==EDIT && !work[0]); strcpy(work,"FIVE"); editor.len=4;
+    press(KEY_ACT_MENU); press(KEY_ACT_MENU);
+    assert(screen==SLOT && writes==5 && !strcmp(saved.slots[4],"FIVE"));
+    press(KEY_ACT_EXIT); press(KEY_ACT_EXIT); press(KEY_2);
+    assert(screen==EDIT && !strcmp(message,"DRAFT"));
+    reset(0); assert(!saved.slots[0][0] && !strcmp(saved.slots[1],long_text) && !strcmp(saved.slots[4],"FIVE"));
+    /* Invalid records are not silently overwritten; short API tables and
+     * insufficient revision 2 capacity disable persistence. */
+    uint8_t old=flash[0]; flash[0]=0; reset(0); assert(!store && store_error); flash[0]=old;
+    flash_len=223; reset(0); assert(!store && store_error); flash_len=224;
+    storage.size=4; reset(0); assert(!store); storage.size=sizeof storage;
+    storage.rev=2; cap=200; reset(0); assert(!store);
+    cap=4076; reset(0); assert(store && !strcmp(saved.slots[4],"FIVE"));
+    puts("PASS: Morse alphabet, 9 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API, custom messages, editor lifecycle, two-line rendering, stable send frame, confirmed clear-all, saved slots, persistence, failed writes, invalid records and display bounds");
     return 0;
 }
