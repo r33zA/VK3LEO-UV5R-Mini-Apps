@@ -1,4 +1,4 @@
-# MORSE LIGHT 0.7
+# MORSE LIGHT 0.8
 
 Development preview for Open-UV5R-Mini. Original MIT implementation. Uses documented flashlight and app-specific storage features; no RF calls or firmware modifications. It does not disable ordinary physical PTT behavior of the radio.
 
@@ -9,7 +9,7 @@ Development preview for Open-UV5R-Mini. Original MIT implementation. Uses docume
 - New Message: native multi-tap editor, up to 40 characters shown across two lines with a cursor (no horizontal scrolling). # switches ABC/123, * deletes, UP/DOWN changes last character. A/B opens a clear-all confirmation: MENU clears the draft, EXIT or A/B cancels. The current ABC/123 mode is retained. Held * remains the firmware keypad lock. MENU reviews; EXIT returns home retaining the draft during this app session. Empty/space-only text and unsupported punctuation are rejected, not silently skipped. Surrounding spaces are trimmed and lowercase normalised on successful review.
 - Confirmation: MENU starts the reviewed message with the displayed speed and repeat settings; EXIT returns to the editor for custom messages or cancels to presets. Both lines of a 40-character message are shown. Custom or saved text exactly SOS uses the distress prosign and warning. A/B on a custom review opens the saved-slot picker (if storage is available); select a slot and confirm with MENU.
 - Sending: MENU or EXIT stops immediately on the delivered key event. The app switches the torch off on leave; a full redraw while active aborts as a precaution.
-- Result: MENU returns to confirmation; EXIT to presets or custom editor.
+- Result: MENU returns to confirmation; EXIT to presets, custom editor or saved-message actions. A completed send shows the number of completed passes.
 
 Presets: SOS, NEED HELP, I AM OK, WAIT HERE, YES, NO, THANK YOU, TEST, G'DAY MATE. SOS is the single nine-element distress group, not three spaced letters. Do not send distress signals as a casual test; use TEST in a controlled environment and never aim the torch at drivers or eyes. Optical signalling is supplementary, not a substitute for contacting emergency services.
 
@@ -23,7 +23,7 @@ Host tests from the repository root: `sh tests/morse-light/run.sh`. The test dou
 
 ## Roadmap
 
-0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 two-line editor and stable sending screen; 0.5 confirmed clear-all shortcut; 0.6 persistent personal messages; 0.7 speed/repeat/progress refinements; 0.8 polish and tests. Five 40-character saved messages implemented in v0.6; host and focused target tests passed. Update retention remains to be tested.
+0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 two-line editor and stable sending screen; 0.5 confirmed clear-all shortcut; 0.6 persistent personal messages; 0.7 speed/repeat/progress refinements; 0.8 UI polish and regression audit; 1.0 stable release candidate after validation. Five 40-character saved messages implemented in v0.6; host and focused target tests passed. Update retention remains to be tested.
 
 ## Attribution
 
@@ -134,3 +134,9 @@ At `be20e4c`, the maintainer reported a passing strict host regression suite and
 | Normal radio operation after exiting | PASS |
 
 These are maintainer-reported results on the tested Mini. Application-update retention is unconfirmed, not a demonstrated failure or success. Physical pulse duration and compiled transfer size remain unmeasured. The next update should be tested with known saved messages and non-default saved settings present beforehand. No application code or version changes in this closeout.
+
+## v0.8 UI polish and audit
+
+Explicit success feedback appears on the destination screen for two seconds (or until the next key): MESSAGE SAVED, MESSAGE DELETED, SETTINGS SAVED, or UNCHANGED when no write was necessary. Session-only settings are labelled SESSION APPLIED. Failed saves never show success. Empty-slot editors show ADD MESSAGE; numeric input displays numeric key hints. Completed sends report pass count. All existing navigation and explicit send confirmation are retained.
+
+Source audit: fixed 224-byte record/key/marker unchanged, existing revision-1 storage limit and settings offsets retained; no new flash writes or APIs. Added explicit rejection of non-terminated maximum-length drafts, size-before-revision API checks and settings validation before starting the torch. Feedback is nonblocking and wrap-safe; no changes to pulse deadlines, stop controls or repeat spacing. Tests extend existing checks to success/no-op/failure feedback, expiry across uptime rollover, all five maximum-length slots, numeric hints and completed-pass display. v0.7 screenshots reviewed: no obvious clipping in reported v0.6 saved-message screens. Remaining target checks: actual compiled size, optical pulse timing, update retention (known saved messages and non-default settings), and v0.8 hardware regression. No independent target build or optical measurement performed.

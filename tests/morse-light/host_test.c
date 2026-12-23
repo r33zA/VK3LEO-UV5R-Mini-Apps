@@ -46,10 +46,12 @@ const void *SYS_Feature(uint16_t id,uint16_t rev)
 }
 static char rows_seen[9][21];
 static unsigned clear_count;
+static char title_seen[13];
 void Clear(const char *a,const char *b)
 {
     assert(strlen(a)<=12 && strlen(b)<=20);
     ++clear_count;
+    strcpy(title_seen,a);
     memset(rows_seen,0,sizeof rows_seen);
 }
 void UI_PrintString(const char *s,uint8_t x,uint8_t y,uint16_t fg,uint16_t bg,uint8_t size)
@@ -264,12 +266,16 @@ int main(void)
     press(KEY_ACT_EXIT); assert(screen==PICK && !writes);
     press(KEY_1); press(KEY_ACT_MENU);
     assert(screen==CONFIRM && writes==1 && !strcmp(saved.slots[0],"ON MY WAY"));
+    assert(!strcmp(rows_seen[8],"MESSAGE SAVED") && !output);
     press(KEY_ACT_AB); press(KEY_1); press(KEY_ACT_MENU);
     assert(writes==1 && screen==CONFIRM); /* unchanged save */
+    assert(!strcmp(rows_seen[8],"MESSAGE UNCHANGED"));
+    gAppsUptimeMs+=NOTICE_MS; tick(false);
+    assert(!notice && !strcmp(rows_seen[8],"A/B SAVE MESSAGE"));
     press(KEY_ACT_EXIT); draft(long_text); press(KEY_ACT_MENU);
     press(KEY_ACT_AB); assert(pick_pos==1);
     press(KEY_1); refuse_save=true; press(KEY_ACT_MENU);
-    assert(screen==SAVE_CHECK && store_error && writes==1 && !strcmp(saved.slots[0],"ON MY WAY"));
+    assert(screen==SAVE_CHECK && store_error && writes==1 && !strcmp(saved.slots[0],"ON MY WAY") && !notice);
     press(KEY_ACT_EXIT); press(KEY_2); press(KEY_ACT_MENU);
     assert(screen==SAVE_CHECK && !saved.slots[1][0]);
     refuse_save=false; press(KEY_ACT_MENU);
@@ -281,6 +287,7 @@ int main(void)
     press(KEY_ACT_MENU); assert(screen==SEND && output);
     press(KEY_ACT_EXIT); press(KEY_ACT_EXIT); assert(screen==SLOT && !output);
     press(KEY_2); assert(screen==EDIT && editor.buf==work && !strcmp(work,"ON MY WAY"));
+    assert(!strcmp(title_seen,"EDIT SAVED"));
     strcpy(work,"CHANGED"); editor.len=7; press(KEY_ACT_MENU);
     assert(screen==SAVE_CHECK && !strcmp(saved.slots[0],"ON MY WAY"));
     press(KEY_ACT_EXIT); assert(screen==EDIT && !strcmp(work,"CHANGED"));
@@ -293,8 +300,9 @@ int main(void)
     press(KEY_3); refuse_save=true; press(KEY_ACT_MENU);
     assert(screen==DELETE_CHECK && !strcmp(saved.slots[0],"SOS") && writes==3);
     refuse_save=false; press(KEY_ACT_MENU); assert(screen==SLOT && !saved.slots[0][0] && writes==4);
+    assert(!strcmp(rows_seen[8],"MESSAGE DELETED"));
     press(KEY_ACT_EXIT); press(KEY_5); assert(screen==SLOT);
-    press(KEY_1); assert(screen==EDIT && !work[0]); strcpy(work,"FIVE"); editor.len=4;
+    press(KEY_1); assert(screen==EDIT && !work[0] && !strcmp(title_seen,"ADD MESSAGE")); strcpy(work,"FIVE"); editor.len=4;
     press(KEY_ACT_MENU); press(KEY_ACT_MENU);
     assert(screen==SLOT && writes==5 && !strcmp(saved.slots[4],"FIVE"));
     press(KEY_ACT_EXIT); press(KEY_ACT_EXIT); press(KEY_2);
@@ -320,9 +328,11 @@ int main(void)
     assert(screen==SETTINGS && settings_error && equal_settings(settings,defaults) && writes==before);
     refuse_save=false; press(KEY_4);
     assert(screen==HOME && writes==before+1 && settings.speed==2 && settings.repeat==1 && settings.gap==2);
+    assert(!strcmp(rows_seen[5],"SETTINGS SAVED"));
     reset(0); assert(settings.speed==2 && settings.repeat==1 && settings.gap==2);
     assert(!strcmp(saved.slots[1],long_text) && !strcmp(saved.slots[4],"FIVE"));
     press(KEY_4); press(KEY_4); assert(writes==before+1); /* no-op */
+    assert(!strcmp(rows_seen[5],"SETTINGS UNCHANGED"));
     press(KEY_4); press(KEY_5); assert(equal_settings(staged,defaults));
     press(KEY_4); reset(0); assert(equal_settings(settings,defaults) && writes==before+2);
     assert(!strcmp(saved.slots[1],long_text));
@@ -332,6 +342,7 @@ int main(void)
     storage_enabled=false;
     reset(0); press(KEY_4); press(KEY_1); press(KEY_4);
     assert(screen==HOME && settings.speed==2 && writes==before+2);
+    assert(!strcmp(rows_seen[5],"SESSION APPLIED"));
     reset(0); assert(equal_settings(settings,defaults));
     /* Independent duration checks for every offered speed. */
     static const unsigned units[]={240,150,120,100,80,60};
@@ -364,6 +375,7 @@ int main(void)
             if(screen==SEND && phase==WAIT_REPEAT) assert(!output);
         }
         assert(screen==RESULT && outcome==FINISHED && !output && pass_no==expected_repeats[n]);
+        assert(!strncmp(rows_seen[5],"PASSES COMPLETE: ",17) && rows_seen[5][17]==(char)('0'+expected_repeats[n]));
         assert(edge_count==2*expected_repeats[n]);
         for(unsigned j=0;j<edge_count;j+=2) {
             assert(edges[j+1].time-edges[j].time==150);
@@ -392,6 +404,38 @@ int main(void)
     assert(screen==RESULT && outcome==FINISHED && edge_count==36 && !output);
     assert(edges[18].time-edges[17].time==3000);
     for(unsigned j=0;j<18;++j) assert(edges[j+18].time-edges[18].time==edges[j].time-edges[0].time);
-    puts("PASS: Morse alphabet, 9 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API, custom messages, editor lifecycle, two-line rendering, stable send frame, confirmed clear-all, saved slots, persistence, failed writes, invalid records, legacy settings migration, settings persistence, six speeds, finite and continuous repeats, repeat gaps, progress and display bounds");
+    /* Notice expires across uptime rollover and never swallows a key. */
+    reset(UINT32_MAX-100u); feedback("SETTINGS SAVED"); tick(false);
+    assert(!strcmp(rows_seen[5],"SETTINGS SAVED"));
+    gAppsUptimeMs+=NOTICE_MS-1; tick(false); assert(notice);
+    ++gAppsUptimeMs; tick(false); assert(!notice && !rows_seen[5][0]);
+    feedback("SETTINGS SAVED"); press(KEY_1); assert(screen==QUICK && !notice);
+    /* Validate boundary and storage data without any unbounded reads. */
+    char bad[MAX_MESSAGE+1]; memset(bad,'A',sizeof bad);
+    assert(!valid_slot(bad) && !strcmp(validate_message(bad),"MESSAGE TOO LONG"));
+    bad[MAX_MESSAGE]=0; assert(valid_slot(bad) && !validate_message(bad));
+    storage_enabled=true; reset(0);
+    unsigned prior=writes;
+    for(unsigned i=0;i<SLOT_COUNT;++i) {
+        bad[0]=(char)('A'+i);
+        assert(commit_slot(i,bad));
+    }
+    assert(writes==prior+SLOT_COUNT);
+    reset(0);
+    for(unsigned i=0;i<SLOT_COUNT;++i) {
+        assert(strlen(saved.slots[i])==MAX_MESSAGE && saved.slots[i][0]=='A'+(int)i);
+    }
+    assert(!commit_slot(SLOT_COUNT,bad));
+    /* All settings options fit screen, including longest labels. */
+    press(KEY_4);
+    for(unsigned i=0;i<6;++i) press(KEY_1);
+    for(unsigned i=0;i<5;++i) press(KEY_2);
+    for(unsigned i=0;i<3;++i) press(KEY_3);
+    assert(equal_settings(staged,settings));
+    press(KEY_ACT_EXIT); press(KEY_2); press(KEY_HASH);
+    assert(!strcmp(rows_seen[4],"0-9 ENTER DIGITS"));
+    press(KEY_HASH); assert(!strcmp(rows_seen[4],"2-9 ABC  0 SPACE"));
+    leave(); assert(!output && !editor_active);
+    puts("PASS: Morse alphabet, 9 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API, custom messages, editor lifecycle, two-line rendering, stable send frame, confirmed clear-all, saved slots, persistence, failed writes, invalid records, legacy settings migration, settings persistence, six speeds, finite and continuous repeats, repeat gaps, progress, feedback expiry, max slot capacity, input hints and display bounds");
     return 0;
 }

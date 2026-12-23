@@ -1,12 +1,12 @@
 {
   "name": "MORSE LIGHT",
   "title": "Optical Morse Signalling",
-  "version": "0.7",
+  "version": "0.8",
   "author": "@r33zA",
   "category": "Tools",
   "description": "Optical Morse: nine presets, custom and saved messages, adjustable 5-20 WPM, repeat modes and live progress. No RF calls.",
   "system": "1.0.26",
   "source": "morse-light.c",
   "warning": "Development preview; optical signals only. SOS for real distress. Hardware validation pending.",
-  "news": "Persistent speed and repeat settings, configurable dark gaps, pass progress and countdown; retains v0.6 storage format."
+  "news": "Save/delete/settings feedback, clear add/edit headings, numeric input hints, completed pass count and boundary regression checks."
 }

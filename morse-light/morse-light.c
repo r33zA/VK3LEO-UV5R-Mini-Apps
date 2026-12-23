@@ -1,7 +1,7 @@
 /* MORSE LIGHT: optical Morse quick messages. Original MIT implementation. */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.7"
+#define APP_VERSION "0.8"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define MAX_MESSAGE 40u
@@ -42,6 +42,9 @@ static bool dirty, lit, started, custom, send_frame, clear_pending;
 static char message[MAX_MESSAGE+1];
 static TextEntry_t editor;
 static const char *edit_error;
+static const char *notice;
+static uint32_t notice_until;
+#define NOTICE_MS 2000u
 /* Stable byte-only record: 4-byte marker, five NUL-terminated slots,
  * and reserved bytes for future settings. No target-dependent padding. */
 typedef struct {
@@ -148,6 +151,7 @@ static const char *validate_message(char *text)
         if(text[n]!=' ' && !morse(text[n])) return "UNSUPPORTED SYMBOL";
         ++n;
     }
+    if(n==MAX_MESSAGE && text[n]) return "MESSAGE TOO LONG";
     while(first<n && text[first]==' ') ++first;
     while(n>first && text[n-1]==' ') --n;
     if(n==first) return "ENTER SOME TEXT";
@@ -182,7 +186,7 @@ static void load_saved(void)
     memcpy(saved.marker,record_marker,sizeof record_marker);
     store_error=0;
     const StorageFeature_t *f=(const StorageFeature_t *)SYS_Feature(SYS_FEATURE_STORE,1);
-    store=(f && f->rev>=1 && f->size>=offsetof(StorageFeature_t,save)+sizeof(f->save)
+    store=(f && f->size>=offsetof(StorageFeature_t,save)+sizeof(f->save) && f->rev>=1
            && f->load && f->save)?f:0;
     if(store && store->rev>=2 && store->size>=offsetof(StorageFeature_t,capacity)+sizeof(store->capacity)
        && (!store->capacity || store->capacity()<sizeof saved)) store=0;
@@ -222,7 +226,14 @@ static void set_lamp(bool on)
 static void show(Screen next)
 {
     screen=next;
+    notice=0;
     send_frame=false;
+    dirty=true;
+}
+static void feedback(const char *text)
+{
+    notice=text;
+    notice_until=gAppsUptimeMs+NOTICE_MS;
     dirty=true;
 }
 static void open_editor(void)
@@ -252,7 +263,7 @@ static void open_save_check(bool pick)
 }
 static bool begin_send(void)
 {
-    if(!lamp || screen!=CONFIRM) return false;
+    if(!lamp || screen!=CONFIRM || !valid_settings(settings)) return false;
     letter_pos=element_pos=0;
     pattern=distress()?sos_group:morse(selected_text()[0]);
     if(!pattern) return false;
@@ -458,6 +469,7 @@ static void draw(void)
         Clear("MORSE LIGHT","");
         for(unsigned i=0;i<COUNT(home_rows);++i)
             row(i,home_rows[i],COLOR_TEXT,i==home_pos);
+        if(notice) row(5,notice,COLOR_INFO,false);
         row(6,lamp?"TORCH API READY":"NO LIGHT API",lamp?COLOR_DIM:COLOR_WARN,false);
         row(7,"NO RF TRANSMISSION",COLOR_DIM,false);
         footer("1-5 MENU OPEN EXIT");
@@ -495,6 +507,7 @@ static void draw(void)
             row(4,"1 ADD MESSAGE",COLOR_TEXT,true);
             footer("MENU ADD EXIT BACK");
         }
+        if(notice) row(8,notice,COLOR_INFO,false);
     } else if(screen==SAVE_CHECK || screen==DELETE_CHECK) {
         unsigned i=screen==SAVE_CHECK && from_pick?pick_pos:slot_pos;
         bool deleting=screen==DELETE_CHECK;
@@ -521,13 +534,13 @@ static void draw(void)
         while(n<editor.len && n<MAX_MESSAGE) { display[n]=editor.buf[n]; ++n; }
         if(n<MAX_MESSAGE) display[n++]='_';
         display[n]=0;
-        Clear(editing_slot?"EDIT SAVED":"NEW MESSAGE","");
+        Clear(editing_slot?(saved.slots[slot_pos][0]?"EDIT SAVED":"ADD MESSAGE"):"NEW MESSAGE","");
         row(0,editor.numbers?"MODE 123":"MODE ABC",COLOR_INFO,false);
         message_rows(1,display,COLOR_TEXT);
         char count[8]={(char)('0'+editor.len/10),(char)('0'+editor.len%10),'/', '4','0',0};
         row(3,count,COLOR_DIM,false);
-        row(4,"2-9 ABC  0 SPACE",COLOR_DIM,false);
-        row(5,"1 PUNCT  # ABC/123",COLOR_DIM,false);
+        row(4,editor.numbers?"0-9 ENTER DIGITS":"2-9 ABC  0 SPACE",COLOR_DIM,false);
+        row(5,editor.numbers?"# ABC/123":"1 PUNCT  # ABC/123",COLOR_DIM,false);
         row(6,"* DEL  UP/DN CHAR",COLOR_DIM,false);
         row(7,"A/B CLEAR ALL",COLOR_INFO,false);
         if(edit_error) row(8,edit_error,COLOR_WARN,false);
@@ -553,7 +566,8 @@ static void draw(void)
         }
         row(6,line,COLOR_DIM,false);
         row(7,lamp?"MENU TO START":"LIGHT API REQUIRED",lamp?COLOR_INFO:COLOR_WARN,false);
-        if(custom && !saved_source && store) row(8,"A/B SAVE MESSAGE",COLOR_INFO,false);
+        if(notice) row(8,notice,COLOR_INFO,false);
+        else if(custom && !saved_source && store) row(8,"A/B SAVE MESSAGE",COLOR_INFO,false);
         footer(lamp?"MENU SEND  EXIT":"EXIT BACK");
     } else if(screen==SEND) {
         char line[21];
@@ -585,6 +599,10 @@ static void draw(void)
             outcome==FINISHED?COLOR_INFO:COLOR_WARN,false);
         message_rows(2,msg,COLOR_TEXT);
         row(4,"TORCH OFF",COLOR_DIM,false);
+        if(outcome==FINISHED) {
+            char line[21],*p=append(line,"PASSES COMPLETE: ");
+            number(p,pass_no); row(5,line,COLOR_INFO,false);
+        }
         footer("MENU REVIEW  EXIT");
     } else {
         Clear("ABOUT","");
@@ -600,7 +618,7 @@ static void draw(void)
 static void enter(void)
 {
     const LightFeature_t *f=(const LightFeature_t *)SYS_Feature(SYS_FEATURE_LIGHT,1);
-    lamp=(f && f->rev>=1 && f->size>=offsetof(LightFeature_t,flashlight)+sizeof(f->flashlight)
+    lamp=(f && f->size>=offsetof(LightFeature_t,flashlight)+sizeof(f->flashlight) && f->rev>=1
           && f->flashlight)?f:0;
     home_pos=preset_pos=letter_pos=element_pos=slot_pos=action_pos=pick_pos=0;
     saved_source=editing_slot=from_pick=false;
@@ -616,6 +634,7 @@ static void leave(void)
 {
     if(screen==EDIT) TEXT_End();
     clear_pending=false;
+    notice=0;
     set_lamp(false);
     started=false;
     pattern=0;
@@ -626,6 +645,7 @@ static void leave(void)
 static AppsResult_t key(KEY_Code_t k)
 {
     int digit=KEY_Digit(k);
+    if(notice) { notice=0; dirty=true; }
     if(screen==EDIT) {
         /* Held * belongs to the firmware key lock. Use the spare A/B
          * key and confirm before discarding the draft. */
@@ -677,7 +697,14 @@ static AppsResult_t key(KEY_Code_t k)
             case 0: staged.speed=(uint8_t)((staged.speed+1u)%COUNT(speeds)); break;
             case 1: staged.repeat=(uint8_t)((staged.repeat+1u)%COUNT(repeats)); break;
             case 2: staged.gap=(uint8_t)((staged.gap+1u)%COUNT(gaps)); break;
-            case 3: if(save_settings()) show(HOME); else settings_error=true; break;
+            case 3: {
+                bool changed=!equal_settings(settings,staged);
+                if(save_settings()) {
+                    show(HOME);
+                    feedback(!changed?"SETTINGS UNCHANGED":store?"SETTINGS SAVED":"SESSION APPLIED");
+                } else settings_error=true;
+                break;
+            }
             case 4: staged=defaults; break;
             }
             dirty=true;
@@ -695,9 +722,12 @@ static AppsResult_t key(KEY_Code_t k)
             } else show(deleting?SLOT:PICK);
         } else if(k==KEY_ACT_MENU) {
             unsigned i=!deleting && from_pick?pick_pos:slot_pos;
-            if(commit_slot(i,deleting?"":from_pick?message:work)) {
+            const char *value=deleting?"":from_pick?message:work;
+            bool changed=!same_text(saved.slots[i],value);
+            if(commit_slot(i,value)) {
                 if(!deleting && from_pick) show(CONFIRM);
                 else { action_pos=0; show(SLOT); }
+                feedback(deleting?"MESSAGE DELETED":changed?"MESSAGE SAVED":"MESSAGE UNCHANGED");
             } else dirty=true;
         }
         return APPS_STAY;
@@ -768,6 +798,9 @@ static AppsResult_t tick(bool full)
     /* A full redraw after signalling started may mean the core took over
      * (call/help). Fail dark rather than resume a partly sent signal. */
     if(full && screen==SEND && started) end_send(INTERRUPTED);
+    if(notice && (uint32_t)(gAppsUptimeMs-notice_until)<0x80000000u) {
+        notice=0; dirty=true;
+    }
     advance(gAppsUptimeMs);
     if(full || dirty) { draw(); dirty=false; }
     return APPS_STAY;
