@@ -22,11 +22,19 @@ const void *SYS_Feature(uint16_t id,uint16_t rev)
     assert(id==SYS_FEATURE_LIGHT && rev==1);
     return feature_enabled?&feature:0;
 }
-void Clear(const char *a,const char *b) { assert(strlen(a)<=12 && strlen(b)<=20); }
+static char rows_seen[9][21];
+static unsigned clear_count;
+void Clear(const char *a,const char *b)
+{
+    assert(strlen(a)<=12 && strlen(b)<=20);
+    ++clear_count;
+    memset(rows_seen,0,sizeof rows_seen);
+}
 void UI_PrintString(const char *s,uint8_t x,uint8_t y,uint16_t fg,uint16_t bg,uint8_t size)
 {
     (void)fg;(void)bg;
     assert(strlen(s)<=20 && x+strlen(s)*6<=126 && y+8<=128 && size==1);
+    if(y>=16 && y<=104 && (y-16)%11==0) strcpy(rows_seen[(y-16)/11],s);
 }
 void ST7735S_FillRect(uint8_t x,uint8_t y,uint8_t w,uint8_t h,uint16_t c)
 { (void)c; assert(x+w<=128 && y+h<=128); }
@@ -76,8 +84,10 @@ static void confirm(unsigned i)
 static void send_and_check(unsigned i,const char *expected,uint32_t now)
 {
     reset(now); confirm(i); press(KEY_ACT_MENU); assert(output && screen==SEND);
+    unsigned clears=clear_count;
     for(unsigned t=0;screen==SEND && t<15000;++t) {
         gAppsUptimeMs+=10; tick(false);
+        if(screen==SEND) assert(clear_count==clears);
     }
     assert(screen==RESULT && outcome==FINISHED && !output);
     unsigned e=0, gap=0;
@@ -158,14 +168,40 @@ int main(void)
     press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
     press(KEY_ACT_EXIT); draft("sos"); press(KEY_ACT_MENU);
     assert(screen==CONFIRM && distress() && !strcmp(message,"SOS"));
-    press(KEY_ACT_EXIT); draft("1234567890123456789012345678901234567890");
+    press(KEY_ACT_EXIT);
+    const char *long_text="12345678901234567890ABCDEFGHIJKLMNOPQRST";
+    char prefix[41], expected[21];
+    for(unsigned n=0;n<=40;++n) {
+        memcpy(prefix,long_text,n); prefix[n]=0;
+        draft(prefix); dirty=true; tick(false);
+        unsigned first=n<20?n:20;
+        memcpy(expected,long_text,first);
+        if(n<20) expected[first++]='_';
+        expected[first]=0;
+        assert(!strcmp(rows_seen[1],expected));
+        unsigned second=n>20?n-20:0;
+        memcpy(expected,long_text+20,second);
+        if(n>=20 && n<40) expected[second++]='_';
+        expected[second]=0;
+        assert(!strcmp(rows_seen[2],expected));
+    }
     press(KEY_1); assert(editor.len==40);
+    assert(!strcmp(rows_seen[1],"12345678901234567890"));
+    assert(!strcmp(rows_seen[2],"ABCDEFGHIJKLMNOPQRST"));
     press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
+    assert(!strcmp(rows_seen[0],"12345678901234567890"));
+    assert(!strcmp(rows_seen[1],"ABCDEFGHIJKLMNOPQRST"));
+    press(KEY_ACT_MENU); assert(screen==SEND && output);
+    assert(!strcmp(rows_seen[0],"12345678901234567890"));
+    assert(!strcmp(rows_seen[1],"ABCDEFGHIJKLMNOPQRST"));
+    press(KEY_ACT_EXIT); assert(screen==RESULT && !output);
+    assert(!strcmp(rows_seen[2],"12345678901234567890"));
+    assert(!strcmp(rows_seen[3],"ABCDEFGHIJKLMNOPQRST"));
     press(KEY_ACT_EXIT); press(KEY_ACT_EXIT); assert(screen==HOME && !editor_active);
     press(KEY_1); press(KEY_8); assert(screen==CONFIRM && !custom);
     press(KEY_ACT_EXIT); press(KEY_ACT_EXIT); press(KEY_2);
     assert(screen==EDIT && strlen(message)==40);
     leave(); assert(!editor_active && !output);
-    puts("PASS: Morse alphabet, 9 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API, custom messages, editor lifecycle and display bounds");
+    puts("PASS: Morse alphabet, 9 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API, custom messages, editor lifecycle, two-line rendering, stable send frame and display bounds");
     return 0;
 }

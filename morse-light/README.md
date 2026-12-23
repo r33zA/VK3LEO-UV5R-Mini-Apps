@@ -1,4 +1,4 @@
-# MORSE LIGHT 0.3
+# MORSE LIGHT 0.4
 
 Development preview for Open-UV5R-Mini. Original MIT implementation. Uses the documented flashlight feature only; no RF calls, storage writes, or firmware modifications. It does not disable ordinary physical PTT behavior of the radio.
 
@@ -6,7 +6,7 @@ Development preview for Open-UV5R-Mini. Original MIT implementation. Uses the do
 
 - Main menu: UP/DOWN and MENU, or 1 for Quick Send, 2 for New Message and 3 for About.
 - Quick Send: UP/DOWN and MENU, or 1–9, to review a preset. This does not start signalling.
-- New Message: native multi-tap editor, up to 40 characters. # switches ABC/123, * deletes, UP/DOWN changes last character. MENU reviews; EXIT returns home retaining the draft during this app session. Empty/space-only text and unsupported punctuation are rejected, not silently skipped. Surrounding spaces are trimmed and lowercase normalised on successful review.
+- New Message: native multi-tap editor, up to 40 characters shown across two lines with a cursor (no horizontal scrolling). # switches ABC/123, * deletes, UP/DOWN changes last character. MENU reviews; EXIT returns home retaining the draft during this app session. Empty/space-only text and unsupported punctuation are rejected, not silently skipped. Surrounding spaces are trimmed and lowercase normalised on successful review.
 - Confirmation: MENU sends once; EXIT returns to the editor for custom messages or cancels to presets. Both lines of a 40-character message are shown. Custom text exactly SOS uses the distress prosign and warning.
 - Sending: MENU or EXIT stops immediately on the delivered key event. The app switches the torch off on leave; a full redraw while active aborts as a precaution.
 - Result: MENU returns to confirmation; EXIT to presets or custom editor.
@@ -19,11 +19,11 @@ Nominal timing at 8 WPM: 150 ms dot, 450 ms dash; 150/450/1050 ms element/letter
 
 Follow the [repository installation instructions](../README.md#install-apps). In **Apps from other people**, add `https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/morse-light-dev` once, then choose **Install** on the MORSE LIGHT card. To check for updates, reconnect the radio and click **Sync**, then **Update** if offered. Use a known-good backup and the same radio/firmware used for VK HAM REF. Do not install on compiler error. If the Light API is absent, sending is unavailable. No firmware upgrade is implied.
 
-Host tests from the repository root: `sh tests/morse-light/run.sh`. The test double checks all nine presets against independently written waveform strings, letters/digits, rollover, cancellation, missing/short API tables and display bounds. The editor test double checks draft validation, lifecycle, length, custom waveform and navigation, not actual firmware keypad behavior. This is not hardware or firmware ABI verification.
+Host tests from the repository root: `sh tests/morse-light/run.sh`. The test double checks all nine presets against independently written waveform strings, letters/digits, rollover, cancellation, missing/short API tables and display bounds. The editor test double checks draft validation, lifecycle, length, custom waveform, exact two-line rendering at every length from 0 to 40, and navigation. The display stub checks the sending screen is not cleared between pulses. It does not verify actual firmware keypad behavior. This is not hardware or firmware ABI verification.
 
 ## Roadmap
 
-0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 persistent personal messages; 0.5 speed/repeat/progress refinements; 0.6 polish and tests. Five 40-character saved messages are planned, not implemented. Storage API compatibility must be verified before promising persistence.
+0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 two-line editor and stable sending screen; 0.5 persistent personal messages; 0.6 speed/repeat/progress refinements; 0.7 polish and tests. Five 40-character saved messages are planned, not implemented. Storage API compatibility must be verified before promising persistence.
 
 ## Attribution
 
@@ -32,4 +32,6 @@ Original software MIT, see root LICENSE. Uses the documented [Open-UV5R-Mini app
 ## Validation history
 
 - v0.2 (`498e7cf`): maintainer reported passing strict C11 host suite (nine waveforms) and 13/13 hardware checks. Photos confirm the menu, confirmation, completion and About screens. Actual optical timing and size not measured.
-- v0.3: native editor integration and international warning wording, removes redundant screen labels. Draft is RAM-only and resets when the app is reopened. Persistent personal messages are planned for v0.4. New host and radio checks pending.
+- v0.3: native editor integration and international warning wording, removes redundant screen labels. Draft is RAM-only and resets when the app is reopened. Maintainer's strict C11 host suite passed; 18/19 hardware checks passed, with long-message rendering unconfirmed. Maintainer reported horizontal scrolling; photos show short-message send and a partially redrawn frame. No long-message confirmation photo supplied.
+
+- v0.4: replace the native editor's scrolling display helper with two fixed 20-character rows, retain native keypad handling and show cursor until the limit. Confirmation, sending and result already split the message; now exact content is asserted in host tests. Draw the sending frame once, update only changing rows with padded text; optical timing engine unchanged. New host/target tests pending; optical timing and transfer size remain unmeasured. Persistent personal messages deferred to v0.5.

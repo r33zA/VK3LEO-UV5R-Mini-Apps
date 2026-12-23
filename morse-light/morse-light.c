@@ -1,7 +1,7 @@
 /* MORSE LIGHT: optical Morse quick messages. Original MIT implementation. */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.3"
+#define APP_VERSION "0.4"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define UNIT_MS 150u
@@ -37,7 +37,7 @@ static Outcome outcome;
 static unsigned home_pos, preset_pos, letter_pos, element_pos;
 static const char *pattern;
 static uint32_t due;
-static bool dirty, lit, started, custom;
+static bool dirty, lit, started, custom, send_frame;
 static char message[MAX_MESSAGE+1];
 static TextEntry_t editor;
 static const char *edit_error;
@@ -99,6 +99,7 @@ static void set_lamp(bool on)
 static void show(Screen next)
 {
     screen=next;
+    send_frame=false;
     dirty=true;
 }
 static void open_editor(void)
@@ -183,6 +184,17 @@ static void message_rows(unsigned first,const char *msg,uint16_t color)
         row(first+r,line,color,false);
     }
 }
+/* Use a fixed-width background overwrite for the changing send rows.
+ * Keep the message, header and footer intact between optical transitions. */
+static void send_row(unsigned r,const char *str,uint16_t fg)
+{
+    char line[21];
+    unsigned n=0;
+    while(n<20 && *str) line[n++]=*str++;
+    while(n<20) line[n++]=' ';
+    line[n]=0;
+    row(r,line,fg,false);
+}
 static void draw(void)
 {
     const char *msg=selected_text();
@@ -206,11 +218,14 @@ static void draw(void)
         }
         footer("1-9 MENU OPEN EXIT");
     } else if(screen==EDIT) {
-        char line[21];
+        char display[MAX_MESSAGE+1];
+        unsigned n=0;
+        while(n<editor.len && n<MAX_MESSAGE) { display[n]=message[n]; ++n; }
+        if(n<MAX_MESSAGE) display[n++]='_';
+        display[n]=0;
         Clear("NEW MESSAGE","");
         row(0,editor.numbers?"MODE 123":"MODE ABC",COLOR_INFO,false);
-        TEXT_Line(&editor,line,20);
-        row(2,line,COLOR_TEXT,false);
+        message_rows(1,display,COLOR_TEXT);
         char count[8]={(char)('0'+editor.len/10),(char)('0'+editor.len%10),'/', '4','0',0};
         row(3,count,COLOR_DIM,false);
         row(4,"2-9 ABC  0 SPACE",COLOR_DIM,false);
@@ -236,14 +251,17 @@ static void draw(void)
     } else if(screen==SEND) {
         char symbol[2]={pattern[element_pos],0};
         char letter[2]={msg[letter_pos],0};
-        Clear("SENDING","");
-        message_rows(0,msg,sos?COLOR_WARN:COLOR_INFO);
-        row(2,sos?"SOS GROUP":letter,COLOR_TEXT,false);
-        row(3,pattern,COLOR_INFO,false);
-        row(4,symbol,COLOR_DIM,false);
-        row(6,lit?"TORCH ON":"TORCH OFF",lit?COLOR_INFO:COLOR_DIM,false);
-        row(7,"8 WPM / ONCE",COLOR_TEXT,false);
-        footer("MENU / EXIT STOP");
+        if(!send_frame) {
+            Clear("SENDING","");
+            message_rows(0,msg,sos?COLOR_WARN:COLOR_INFO);
+            row(7,"8 WPM / ONCE",COLOR_TEXT,false);
+            footer("MENU / EXIT STOP");
+            send_frame=true;
+        }
+        send_row(2,sos?"SOS GROUP":letter,COLOR_TEXT);
+        send_row(3,pattern,COLOR_INFO);
+        send_row(4,symbol,COLOR_DIM);
+        send_row(6,lit?"TORCH ON":"TORCH OFF",lit?COLOR_INFO:COLOR_DIM);
     } else if(screen==RESULT) {
         Clear("MORSE LIGHT","");
         row(0,outcome==FINISHED?"MESSAGE COMPLETE":outcome==STOPPED?"SEND STOPPED":"SEND INTERRUPTED",
