@@ -174,7 +174,7 @@ int main(void)
     for(unsigned i=0;i<12;++i) press(KEY_ACT_DOWN);
     assert(preset_pos==8); press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
     press(KEY_ACT_EXIT); assert(screen==QUICK && preset_pos==8);
-    reset(0); press(KEY_4); assert(screen==ABOUT); press(KEY_ACT_EXIT);
+    reset(0); press(KEY_5); assert(screen==ABOUT); press(KEY_ACT_EXIT);
     assert(screen==HOME && !output);
     reset(0); press(KEY_2); assert(screen==EDIT && editor_active);
     press(KEY_ACT_MENU); assert(screen==EDIT && editor_active && edit_error && !output);
@@ -307,6 +307,88 @@ int main(void)
     storage.size=4; reset(0); assert(!store); storage.size=sizeof storage;
     storage.rev=2; cap=200; reset(0); assert(!store);
     cap=4076; reset(0); assert(store && !strcmp(saved.slots[4],"FIVE"));
-    puts("PASS: Morse alphabet, 9 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API, custom messages, editor lifecycle, two-line rendering, stable send frame, confirmed clear-all, saved slots, persistence, failed writes, invalid records and display bounds");
+    /* v0.6 migration: legacy zero settings bytes retain all slots/defaults. */
+    assert(equal_settings(settings,defaults));
+    assert(!flash[offsetof(SavedRecord,reserved)]);
+    unsigned before=writes;
+    press(KEY_4); assert(screen==SETTINGS);
+    press(KEY_1); press(KEY_2); press(KEY_3);
+    assert(staged.speed==2 && staged.repeat==1 && staged.gap==2);
+    press(KEY_ACT_EXIT); assert(screen==HOME && equal_settings(settings,defaults) && writes==before);
+    press(KEY_4); press(KEY_1); press(KEY_2); press(KEY_3);
+    refuse_save=true; press(KEY_4);
+    assert(screen==SETTINGS && settings_error && equal_settings(settings,defaults) && writes==before);
+    refuse_save=false; press(KEY_4);
+    assert(screen==HOME && writes==before+1 && settings.speed==2 && settings.repeat==1 && settings.gap==2);
+    reset(0); assert(settings.speed==2 && settings.repeat==1 && settings.gap==2);
+    assert(!strcmp(saved.slots[1],long_text) && !strcmp(saved.slots[4],"FIVE"));
+    press(KEY_4); press(KEY_4); assert(writes==before+1); /* no-op */
+    press(KEY_4); press(KEY_5); assert(equal_settings(staged,defaults));
+    press(KEY_4); reset(0); assert(equal_settings(settings,defaults) && writes==before+2);
+    assert(!strcmp(saved.slots[1],long_text));
+    flash[offsetof(SavedRecord,reserved)+1]=99;
+    reset(0); assert(store && equal_settings(settings,defaults) && !strcmp(saved.slots[4],"FIVE"));
+    flash[offsetof(SavedRecord,reserved)+1]=1;
+    storage_enabled=false;
+    reset(0); press(KEY_4); press(KEY_1); press(KEY_4);
+    assert(screen==HOME && settings.speed==2 && writes==before+2);
+    reset(0); assert(equal_settings(settings,defaults));
+    /* Independent duration checks for every offered speed. */
+    static const unsigned units[]={240,150,120,100,80,60};
+    for(unsigned i=0;i<COUNT(units);++i) {
+        reset(0); settings.speed=(uint8_t)i;
+        press(KEY_2); draft("AE T"); press(KEY_ACT_MENU); press(KEY_ACT_MENU);
+        assert(screen==SEND && output);
+        for(unsigned j=0;screen==SEND && j<5000;++j) { gAppsUptimeMs+=10; tick(false); }
+        unsigned u=units[i];
+        assert(screen==RESULT && outcome==FINISHED && edge_count==8 && !output);
+        assert(edges[1].time-edges[0].time==u);
+        assert(edges[2].time-edges[1].time==u);
+        assert(edges[3].time-edges[2].time==3*u);
+        assert(edges[4].time-edges[3].time==3*u);
+        assert(edges[5].time-edges[4].time==u);
+        assert(edges[6].time-edges[5].time==7*u);
+        assert(edges[7].time-edges[6].time==3*u);
+    }
+    /* Finite repeat counts, all gaps, rollover during repeat gap. */
+    static const unsigned expected_repeats[]={1,2,3,5};
+    static const unsigned expected_gaps[]={3000,5000,10000};
+    for(unsigned n=0;n<COUNT(expected_repeats);++n) for(unsigned g=0;g<COUNT(expected_gaps);++g) {
+        reset(UINT32_MAX-100u); settings.repeat=(uint8_t)n; settings.gap=(uint8_t)g;
+        press(KEY_2); draft("E"); press(KEY_ACT_MENU); press(KEY_ACT_MENU);
+        unsigned clears=clear_count;
+        for(unsigned j=0;screen==SEND && j<6000;++j) {
+            gAppsUptimeMs+=10; tick(false);
+            if(screen==SEND) assert(clear_count==clears);
+            if(screen==SEND && phase==WAIT_REPEAT) assert(!output);
+        }
+        assert(screen==RESULT && outcome==FINISHED && !output && pass_no==expected_repeats[n]);
+        assert(edge_count==2*expected_repeats[n]);
+        for(unsigned j=0;j<edge_count;j+=2) {
+            assert(edges[j+1].time-edges[j].time==150);
+            if(j) assert(edges[j].time-edges[j-1].time==expected_gaps[g]);
+        }
+    }
+    reset(0); settings.repeat=4; settings.gap=0;
+    press(KEY_2); draft("E"); press(KEY_ACT_MENU); press(KEY_ACT_MENU);
+    gAppsUptimeMs=150; tick(false);
+    assert(screen==SEND && phase==WAIT_REPEAT && remaining_gap==3 && !output);
+    gAppsUptimeMs=1150; tick(false); assert(remaining_gap==2);
+    gAppsUptimeMs=3150; tick(false); assert(output && pass_no==2);
+    gAppsUptimeMs=3300; tick(false); assert(phase==WAIT_REPEAT && !output);
+    press(KEY_ACT_EXIT); assert(screen==RESULT && outcome==STOPPED && !output);
+    gAppsUptimeMs+=20000; tick(false); assert(!output && edge_count==4);
+    press(KEY_ACT_MENU); press(KEY_ACT_MENU); assert(output && pass_no==1);
+    press(KEY_ACT_MENU); assert(screen==RESULT && !output);
+    press(KEY_ACT_MENU); press(KEY_ACT_MENU); gAppsUptimeMs+=150; tick(false);
+    assert(phase==WAIT_REPEAT && !output);
+    tick(true); assert(screen==RESULT && outcome==INTERRUPTED && !output);
+    /* SOS repeats as a single group, not separate letters. */
+    reset(0); settings.repeat=1; settings.gap=0; confirm(0); press(KEY_ACT_MENU);
+    for(unsigned j=0;screen==SEND && j<3000;++j) { gAppsUptimeMs+=10; tick(false); }
+    assert(screen==RESULT && outcome==FINISHED && edge_count==36 && !output);
+    assert(edges[18].time-edges[17].time==3000);
+    for(unsigned j=0;j<18;++j) assert(edges[j+18].time-edges[18].time==edges[j].time-edges[0].time);
+    puts("PASS: Morse alphabet, 9 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API, custom messages, editor lifecycle, two-line rendering, stable send frame, confirmed clear-all, saved slots, persistence, failed writes, invalid records, legacy settings migration, settings persistence, six speeds, finite and continuous repeats, repeat gaps, progress and display bounds");
     return 0;
 }

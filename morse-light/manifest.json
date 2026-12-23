@@ -1,12 +1,12 @@
 {
   "name": "MORSE LIGHT",
   "title": "Optical Morse Signalling",
-  "version": "0.6",
+  "version": "0.7",
   "author": "@r33zA",
   "category": "Tools",
-  "description": "Nine quick messages, custom optical Morse and five saved personal messages up to 40 characters. Standard timing and dedicated SOS prosign. No RF calls.",
+  "description": "Optical Morse: nine presets, custom and saved messages, adjustable 5-20 WPM, repeat modes and live progress. No RF calls.",
   "system": "1.0.26",
   "source": "morse-light.c",
   "warning": "Development preview; optical signals only. SOS for real distress. Hardware validation pending.",
-  "news": "My Messages: five persistent slots, save from custom review, edit/send/delete, confirmations and graceful storage failure handling."
+  "news": "Persistent speed and repeat settings, configurable dark gaps, pass progress and countdown; retains v0.6 storage format."
 }

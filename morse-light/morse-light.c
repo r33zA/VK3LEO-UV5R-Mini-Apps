@@ -1,17 +1,16 @@
 /* MORSE LIGHT: optical Morse quick messages. Original MIT implementation. */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.6"
+#define APP_VERSION "0.7"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
-#define UNIT_MS 150u
 #define MAX_MESSAGE 40u
 #define SLOT_COUNT 5u
 #define STORE_KEY 0x314c4d56u /* fixed record format tag */
 #define COUNT(a) (sizeof(a)/sizeof((a)[0]))
 
-typedef enum { HOME, QUICK, EDIT, CONFIRM, SEND, RESULT, ABOUT, MY, SLOT, PICK, SAVE_CHECK, DELETE_CHECK } Screen;
-typedef enum { WAIT_MARK, MARK } Phase;
+typedef enum { HOME, QUICK, EDIT, CONFIRM, SEND, RESULT, ABOUT, MY, SLOT, PICK, SAVE_CHECK, DELETE_CHECK, SETTINGS } Screen;
+typedef enum { WAIT_MARK, MARK, WAIT_REPEAT } Phase;
 typedef enum { FINISHED, STOPPED, INTERRUPTED } Outcome;
 typedef struct { const char *text; bool distress; } Preset;
 
@@ -29,7 +28,7 @@ static const char *const numerals[] = {
     "-----", ".----", "..---", "...--", "....-", ".....",
     "-....", "--...", "---..", "----."
 };
-static const char *const home_rows[] = {"1 QUICK SEND", "2 NEW MESSAGE", "3 MY MESSAGES", "4 ABOUT"};
+static const char *const home_rows[] = {"1 QUICK SEND", "2 NEW MESSAGE", "3 MY MESSAGES", "4 SETTINGS", "5 ABOUT"};
 static const char sos_group[] = "...---...";
 
 static const LightFeature_t *lamp;
@@ -60,6 +59,53 @@ static bool saved_source, editing_slot, from_pick;
 static char work[MAX_MESSAGE+1];
 static const char *store_error;
 static const uint8_t record_marker[4]={'M','L','0','1'};
+
+/* Settings are stored in the existing reserved bytes, not a new record.
+ * v0.6 records have all zero reserved bytes and load with defaults. */
+typedef struct { uint8_t speed,repeat,gap; } Settings;
+static const uint8_t speeds[]={5,8,10,12,15,20};
+static const uint8_t repeats[]={1,2,3,5,0}; /* 0 = continuous */
+static const uint8_t gaps[]={3,5,10};
+static const Settings defaults={1,0,1};
+static Settings settings,staged;
+static unsigned settings_pos;
+static bool settings_error;
+static unsigned pass_no, total_passes, gap_seconds, remaining_gap;
+static uint32_t dot_ms, repeat_ms;
+static unsigned previous_bar;
+static bool valid_settings(Settings v)
+{
+    return v.speed<COUNT(speeds) && v.repeat<COUNT(repeats) && v.gap<COUNT(gaps);
+}
+static bool equal_settings(Settings a,Settings b)
+{
+    return a.speed==b.speed && a.repeat==b.repeat && a.gap==b.gap;
+}
+static void load_settings(void)
+{
+    settings=defaults;
+    if(saved.reserved[0]==1) {
+        Settings v={saved.reserved[1],saved.reserved[2],saved.reserved[3]};
+        if(valid_settings(v)) settings=v;
+    }
+}
+static bool save_settings(void)
+{
+    if(!valid_settings(staged)) return false;
+    if(equal_settings(settings,staged)) return true;
+    if(store) {
+        pending.record=saved;
+        pending.record.reserved[0]=1;
+        pending.record.reserved[1]=staged.speed;
+        pending.record.reserved[2]=staged.repeat;
+        pending.record.reserved[3]=staged.gap;
+        if(store->save(STORE_KEY,&pending.record,sizeof pending.record)!=sizeof pending.record)
+            return false;
+        saved=pending.record;
+    }
+    settings=staged;
+    return true;
+}
 
 static const char *morse(char c)
 {
@@ -208,6 +254,12 @@ static bool begin_send(void)
     letter_pos=element_pos=0;
     pattern=distress()?sos_group:morse(selected_text()[0]);
     if(!pattern) return false;
+    dot_ms=1200u/speeds[settings.speed];
+    total_passes=repeats[settings.repeat];
+    gap_seconds=gaps[settings.gap];
+    repeat_ms=1000u*gap_seconds;
+    pass_no=1; remaining_gap=0;
+    previous_bar=121;
     phase=WAIT_MARK;
     started=false;
     due=gAppsUptimeMs;
@@ -223,32 +275,55 @@ static void end_send(Outcome why)
     outcome=why;
     show(RESULT);
 }
+static void finish_pass(uint32_t now)
+{
+    if(total_passes && pass_no>=total_passes) { end_send(FINISHED); return; }
+    phase=WAIT_REPEAT;
+    remaining_gap=gap_seconds;
+    due=now+repeat_ms;
+    dirty=true;
+}
 /* No busy waits or catch-up pulses: each deadline is measured from the
  * actual transition, preserving minimum element/gap lengths on late ticks. */
 static void advance(uint32_t now)
 {
-    if(screen!=SEND || (uint32_t)(now-due)>=0x80000000u) return;
+    if(screen!=SEND) return;
+    if((uint32_t)(now-due)>=0x80000000u) {
+        if(phase==WAIT_REPEAT) {
+            unsigned seconds=(unsigned)((due-now+999u)/1000u);
+            if(seconds!=remaining_gap) { remaining_gap=seconds; dirty=true; }
+        }
+        return;
+    }
     started=true;
+    if(phase==WAIT_REPEAT) {
+        if(pass_no<999u) ++pass_no;
+        letter_pos=element_pos=0;
+        pattern=distress()?sos_group:morse(selected_text()[0]);
+        if(!pattern) { end_send(INTERRUPTED); return; }
+        phase=WAIT_MARK;
+        remaining_gap=0;
+    }
     if(phase==WAIT_MARK) {
         set_lamp(true);
         phase=MARK;
-        due=now+UNIT_MS*(pattern[element_pos]=='-'?3u:1u);
+        due=now+dot_ms*(pattern[element_pos]=='-'?3u:1u);
     } else {
         set_lamp(false);
         if(pattern[element_pos+1]) {
             ++element_pos;
-            due=now+UNIT_MS;
+            due=now+dot_ms;
         } else {
             const char *msg=selected_text();
-            if(distress()) { end_send(FINISHED); return; }
+            if(distress()) { finish_pass(now); return; }
             unsigned gap=3;
             ++letter_pos;
             while(msg[letter_pos]==' ') { gap=7; ++letter_pos; }
-            if(!msg[letter_pos]) { end_send(FINISHED); return; }
+            if(!msg[letter_pos]) { finish_pass(now); return; }
             pattern=morse(msg[letter_pos]);
             if(!pattern) { end_send(INTERRUPTED); return; }
             element_pos=0;
-            due=now+UNIT_MS*gap;
+            due=now+dot_ms*gap;
         }
         phase=WAIT_MARK;
     }
@@ -300,6 +375,71 @@ static void slot_rows(unsigned first,unsigned pos)
         row(first+i,label,saved.slots[i][0]?COLOR_TEXT:COLOR_DIM,i==pos);
     }
 }
+/* Small integer/text helpers: no printf dependency on the target. */
+static char *append(char *p,const char *s)
+{
+    while(*s) *p++=*s++;
+    *p=0;
+    return p;
+}
+static char *number(char *p,unsigned n)
+{
+    char digits[10];
+    unsigned i=0;
+    do { digits[i++]=(char)('0'+n%10u); n/=10u; } while(n);
+    while(i) *p++=digits[--i];
+    *p=0;
+    return p;
+}
+static const char *repeat_label(unsigned n)
+{
+    return n==0?"CONTINUOUS":n==1?"ONCE":n==2?"2 TIMES":n==3?"3 TIMES":"5 TIMES";
+}
+static void speed_repeat(char *line,bool running)
+{
+    char *p=number(line,speeds[settings.speed]);
+    p=append(p," WPM / ");
+    unsigned count=repeats[settings.repeat];
+    if(running && count>1) { p=number(p,pass_no); p=append(p,"/"); number(p,count); }
+    else append(p,count==0?"CONT":repeat_label(count));
+}
+static void draw_settings(void)
+{
+    char line[21],*p;
+    Clear("SETTINGS","");
+    p=append(line,"1 SPEED: "); p=number(p,speeds[staged.speed]); append(p," WPM");
+    row(0,line,COLOR_TEXT,settings_pos==0);
+    p=append(line,"2 REPEAT: "); append(p,repeats[staged.repeat]==0?"CONT":repeat_label(repeats[staged.repeat]));
+    row(1,line,COLOR_TEXT,settings_pos==1);
+    p=append(line,"3 GAP: "); p=number(p,gaps[staged.gap]); append(p,"S");
+    row(2,line,COLOR_TEXT,settings_pos==2);
+    row(4,store?"4 SAVE SETTINGS":"4 APPLY FOR SESSION",COLOR_INFO,settings_pos==3);
+    row(5,"5 RESET DEFAULTS",COLOR_TEXT,settings_pos==4);
+    if(settings_error) {
+        row(6,"SAVE FAILED - RETRY",COLOR_WARN,false);
+        row(7,"WAIT 6S THEN RETRY",COLOR_DIM,false);
+    } else if(!store) row(7,"RAM ONLY - NO STORE",COLOR_WARN,false);
+    else if(!equal_settings(settings,staged)) row(7,"UNSAVED CHANGES",COLOR_WARN,false);
+    row(8,"MENU CYCLES OPTIONS",COLOR_DIM,false);
+    footer("1-5 MENU EXIT BACK");
+}
+static void draw_progress(const char *msg,bool sos)
+{
+    unsigned length=0;
+    while(msg[length]) ++length;
+    unsigned total=sos?9u:length;
+    unsigned pos=phase==WAIT_REPEAT?total:sos?element_pos+1u:letter_pos+1u;
+    if(pos>total) pos=total;
+    char line[21],*p=append(line,sos?"ELEMENT ":"CHAR ");
+    p=number(p,pos); p=append(p,"/"); number(p,total);
+    send_row(5,line,COLOR_DIM);
+    unsigned bar=total?120u*pos/total:0;
+    if(bar!=previous_bar) {
+        ST7735S_FillRect(2,105,120,5,COLOR_FAINT);
+        if(bar) ST7735S_FillRect(2,105,(uint8_t)bar,5,COLOR_INFO);
+        previous_bar=bar;
+    }
+}
 static void draw(void)
 {
     const char *msg=selected_text();
@@ -310,7 +450,9 @@ static void draw(void)
             row(i,home_rows[i],COLOR_TEXT,i==home_pos);
         row(6,lamp?"TORCH API READY":"NO LIGHT API",lamp?COLOR_DIM:COLOR_WARN,false);
         row(7,"NO RF TRANSMISSION",COLOR_DIM,false);
-        footer("1-4 MENU OPEN EXIT");
+        footer("1-5 MENU OPEN EXIT");
+    } else if(screen==SETTINGS) {
+        draw_settings();
     } else if(screen==QUICK) {
         Clear("QUICK SEND","");
         for(unsigned i=0;i<COUNT(presets);++i) {
@@ -391,25 +533,41 @@ static void draw(void)
             row(3,saved_source?"SAVED MESSAGE":custom?"CUSTOM MESSAGE":"QUICK MESSAGE",COLOR_DIM,false);
             row(4,"TORCH / NO RF",COLOR_DIM,false);
         }
-        row(5,"8 WPM / ONCE",COLOR_TEXT,false);
-        row(6,"150 MS DOT",COLOR_DIM,false);
+        char line[21],*p;
+        speed_repeat(line,false);
+        row(5,line,COLOR_TEXT,false);
+        if(repeats[settings.repeat]!=1) {
+            p=number(line,gaps[settings.gap]); append(p,"S REPEAT GAP");
+        } else {
+            p=number(line,1200u/speeds[settings.speed]); append(p," MS DOT");
+        }
+        row(6,line,COLOR_DIM,false);
         row(7,lamp?"MENU TO START":"LIGHT API REQUIRED",lamp?COLOR_INFO:COLOR_WARN,false);
         if(custom && !saved_source && store) row(8,"A/B SAVE MESSAGE",COLOR_INFO,false);
         footer(lamp?"MENU SEND  EXIT":"EXIT BACK");
     } else if(screen==SEND) {
+        char line[21];
         char symbol[2]={pattern[element_pos],0};
-        char letter[2]={msg[letter_pos],0};
+        char letter[2]={phase==WAIT_REPEAT?0:msg[letter_pos],0};
         if(!send_frame) {
             Clear("SENDING","");
             message_rows(0,msg,sos?COLOR_WARN:COLOR_INFO);
-            row(7,"8 WPM / ONCE",COLOR_TEXT,false);
             footer("MENU / EXIT STOP");
             send_frame=true;
         }
-        send_row(2,sos?"SOS GROUP":letter,COLOR_TEXT);
-        send_row(3,pattern,COLOR_INFO);
-        send_row(4,symbol,COLOR_DIM);
+        if(phase==WAIT_REPEAT) {
+            send_row(2,"REPEAT GAP",COLOR_INFO);
+            char *p=append(line,"NEXT PASS IN "); p=number(p,remaining_gap); append(p,"S");
+            send_row(3,line,COLOR_DIM);
+            send_row(4,"",COLOR_DIM);
+        } else {
+            send_row(2,sos?"SOS GROUP":letter,COLOR_TEXT);
+            send_row(3,pattern,COLOR_INFO);
+            send_row(4,symbol,COLOR_DIM);
+        }
         send_row(6,lit?"TORCH ON":"TORCH OFF",lit?COLOR_INFO:COLOR_DIM);
+        speed_repeat(line,true); send_row(7,line,COLOR_TEXT);
+        draw_progress(msg,sos);
     } else if(screen==RESULT) {
         Clear("MORSE LIGHT","");
         row(0,outcome==FINISHED?"MESSAGE COMPLETE":outcome==STOPPED?"SEND STOPPED":"SEND INTERRUPTED",
@@ -423,7 +581,7 @@ static void draw(void)
         row(1,"BY VK3LEO / R33ZA",COLOR_TEXT,false);
         row(3,"OPTICAL MORSE",COLOR_TEXT,false);
         row(4,"ITU TIMING RATIOS",COLOR_TEXT,false);
-        row(5,"8 WPM / 150 MS DOT",COLOR_DIM,false);
+        row(5,"5-20 WPM / REPEAT",COLOR_DIM,false);
         row(7,"DEVELOPMENT PREVIEW",COLOR_WARN,false);
         footer("EXIT BACK");
     }
@@ -436,6 +594,7 @@ static void enter(void)
     home_pos=preset_pos=letter_pos=element_pos=slot_pos=action_pos=pick_pos=0;
     saved_source=editing_slot=from_pick=false;
     load_saved();
+    load_settings(); settings_error=false;
     pattern=0; started=false; due=0;
     custom=false; clear_pending=false; message[0]=0; edit_error=0;
     phase=WAIT_MARK; outcome=STOPPED;
@@ -496,6 +655,24 @@ static AppsResult_t key(KEY_Code_t k)
         if(k==KEY_ACT_EXIT || k==KEY_ACT_MENU) end_send(STOPPED);
         return APPS_STAY;
     }
+    if(screen==SETTINGS) {
+        if(k==KEY_ACT_EXIT) { show(HOME); return APPS_STAY; }
+        if(k==KEY_ACT_UP && settings_pos>0) { --settings_pos; dirty=true; }
+        else if(k==KEY_ACT_DOWN && settings_pos<4) { ++settings_pos; dirty=true; }
+        else if(k==KEY_ACT_MENU || (digit>=1 && digit<=5)) {
+            if(digit>=1 && digit<=5) settings_pos=(unsigned)(digit-1);
+            settings_error=false;
+            switch(settings_pos) {
+            case 0: staged.speed=(uint8_t)((staged.speed+1u)%COUNT(speeds)); break;
+            case 1: staged.repeat=(uint8_t)((staged.repeat+1u)%COUNT(repeats)); break;
+            case 2: staged.gap=(uint8_t)((staged.gap+1u)%COUNT(gaps)); break;
+            case 3: if(save_settings()) show(HOME); else settings_error=true; break;
+            case 4: staged=defaults; break;
+            }
+            dirty=true;
+        }
+        return APPS_STAY;
+    }
     if(screen==SAVE_CHECK || screen==DELETE_CHECK) {
         bool deleting=screen==DELETE_CHECK;
         if(k==KEY_ACT_EXIT) {
@@ -528,12 +705,13 @@ static AppsResult_t key(KEY_Code_t k)
     if(screen==HOME) {
         if(k==KEY_ACT_UP && home_pos>0) { --home_pos; dirty=true; }
         else if(k==KEY_ACT_DOWN && home_pos+1<COUNT(home_rows)) { ++home_pos; dirty=true; }
-        else if(k==KEY_ACT_MENU || (digit>=1 && digit<=4)) {
-            if(digit>=1 && digit<=4) home_pos=(unsigned)(digit-1);
+        else if(k==KEY_ACT_MENU || (digit>=1 && digit<=5)) {
+            if(digit>=1 && digit<=5) home_pos=(unsigned)(digit-1);
             saved_source=false;
             if(home_pos==0) { custom=false; show(QUICK); }
             else if(home_pos==1) open_editor();
             else if(home_pos==2) show(MY);
+            else if(home_pos==3) { staged=settings; settings_pos=0; settings_error=false; show(SETTINGS); }
             else show(ABOUT);
         }
     } else if(screen==QUICK) {
@@ -584,4 +762,4 @@ static AppsResult_t tick(bool full)
     return APPS_STAY;
 }
 USER_APP("MORSE LIGHT", enter, key, tick, leave,
-         "1 QUICK SEND\n2 NEW MESSAGE\n3 MY MESSAGES\n4 ABOUT\nUP/DN SELECT\n1-9 PICK MESSAGE\nA/B CLEAR DRAFT\nA/B SAVE AT REVIEW\nMENU REVIEW/SEND\nMENU/EXIT STOP\nEXIT BACK/LEAVE");
+         "1 QUICK SEND\n2 NEW MESSAGE\n3 MY MESSAGES\n4 SETTINGS\n5 ABOUT\nUP/DN SELECT\n1-9 PICK MESSAGE\nA/B CLEAR DRAFT\nA/B SAVE AT REVIEW\nMENU REVIEW/SEND\nMENU/EXIT STOP\nEXIT BACK/LEAVE");

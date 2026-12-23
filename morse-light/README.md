@@ -1,19 +1,19 @@
-# MORSE LIGHT 0.6
+# MORSE LIGHT 0.7
 
 Development preview for Open-UV5R-Mini. Original MIT implementation. Uses documented flashlight and app-specific storage features; no RF calls or firmware modifications. It does not disable ordinary physical PTT behavior of the radio.
 
 ## Controls
 
-- Main menu: UP/DOWN and MENU, or 1 for Quick Send, 2 for New Message, 3 for My Messages and 4 for About.
+- Main menu: UP/DOWN and MENU, or 1 for Quick Send, 2 for New Message, 3 for My Messages, 4 for Settings and 5 for About.
 - Quick Send: UP/DOWN and MENU, or 1–9, to review a preset. This does not start signalling.
 - New Message: native multi-tap editor, up to 40 characters shown across two lines with a cursor (no horizontal scrolling). # switches ABC/123, * deletes, UP/DOWN changes last character. A/B opens a clear-all confirmation: MENU clears the draft, EXIT or A/B cancels. The current ABC/123 mode is retained. Held * remains the firmware keypad lock. MENU reviews; EXIT returns home retaining the draft during this app session. Empty/space-only text and unsupported punctuation are rejected, not silently skipped. Surrounding spaces are trimmed and lowercase normalised on successful review.
-- Confirmation: MENU sends once; EXIT returns to the editor for custom messages or cancels to presets. Both lines of a 40-character message are shown. Custom or saved text exactly SOS uses the distress prosign and warning. A/B on a custom review opens the saved-slot picker (if storage is available); select a slot and confirm with MENU.
+- Confirmation: MENU starts the reviewed message with the displayed speed and repeat settings; EXIT returns to the editor for custom messages or cancels to presets. Both lines of a 40-character message are shown. Custom or saved text exactly SOS uses the distress prosign and warning. A/B on a custom review opens the saved-slot picker (if storage is available); select a slot and confirm with MENU.
 - Sending: MENU or EXIT stops immediately on the delivered key event. The app switches the torch off on leave; a full redraw while active aborts as a precaution.
 - Result: MENU returns to confirmation; EXIT to presets or custom editor.
 
 Presets: SOS, NEED HELP, I AM OK, WAIT HERE, YES, NO, THANK YOU, TEST, G'DAY MATE. SOS is the single nine-element distress group, not three spaced letters. Do not send distress signals as a casual test; use TEST in a controlled environment and never aim the torch at drivers or eyes. Optical signalling is supplementary, not a substitute for contacting emergency services.
 
-Nominal timing at 8 WPM: 150 ms dot, 450 ms dash; 150/450/1050 ms element/letter/word gaps. Timing uses the International Morse ratios in [ITU-R M.1677-1](https://www.itu.int/rec/R-REC-M.1677-1-200910-I/en). Cooperative firmware ticks and display work may lengthen intervals; actual light timing is unmeasured. No background mode, no automatic repeat, no automatic SOS at launch.
+Default nominal timing at 8 WPM: 150 ms dot, 450 ms dash; 150/450/1050 ms element/letter/word gaps. Timing uses the International Morse ratios in [ITU-R M.1677-1](https://www.itu.int/rec/R-REC-M.1677-1-200910-I/en). Cooperative firmware ticks and display work may lengthen intervals; actual light timing is unmeasured. No background mode or automatic signalling at launch; repeats must be started explicitly at the review screen.
 
 ## Install and test
 
@@ -59,7 +59,7 @@ At `5da1abf` the maintainer reported the strict host regression suite passed, in
 | Normal sending works | PASS |
 | Normal radio operation after exit | PASS |
 
-These are maintainer-reported tests on the tested radio, not independent hardware verification. Actual optical timing and image transfer size remain unmeasured. v0.6 persistent messages are not yet implemented.
+These are maintainer-reported tests on the tested radio, not independent hardware verification. Actual optical timing and image transfer size remain unmeasured. At the v0.5 closeout, persistent messages were not yet implemented.
 
 ## My Messages (v0.6)
 
@@ -95,3 +95,9 @@ At `a770c98`, the maintainer reported a passing strict host regression suite (in
 | Normal radio operation after exit | PASS |
 
 These results are maintainer-reported; hardware testing of refused writes or interrupted writes was not reported. Saved-message retention during an application update, compiled transfer size and measured optical pulse timing remain open. No code change in this closeout.
+
+## Settings and repeat (v0.7)
+
+Select Settings (4). UP/DOWN selects a row; MENU cycles its value (or use the numbered shortcuts). Speed options: 5, 8, 10, 12, 15 and 20 WPM. Repeat: once, 2, 3, 5 or continuous. Gap: 3, 5 or 10 seconds of darkness measured from the last mark of one pass to the first mark of the next. Defaults are 8 WPM, once, 5 s. Select Save Settings (4) to apply and persist changes. Reset Defaults (5) stages defaults; save to apply. EXIT discards unsaved settings. With no storage, settings can be applied for the current app session only. Failed writes keep active settings unchanged; wait six seconds and retry. The 224-byte record and storage key are unchanged: four reserved bytes encode settings revision and three indexes. v0.6 records load with defaults; invalid settings fall back to defaults without discarding valid messages.
+
+Dot duration is 1200/WPM milliseconds; all six values divide exactly. Dashes and element/letter/word spacing retain 3/1/3/7 ratios. Sending shows the current character (or SOS element) and per-pass position bar, pass count for finite repeats, and a dark-gap countdown. MENU/EXIT stops during marks or gaps; leaving or a full redraw after start fails dark. Continuous mode is explicit and never starts on launch. Use a finite repeat setting for routine use; don't aim the light at eyes or drivers. Actual hardware timing and update retention still need verification. Host tests cover six nominal speeds, every finite repeat count and gap, continuous cancellation, SOS repeats, rollover, settings migration/persistence/refusal and existing functionality. Host tests not yet executed for this revision.
