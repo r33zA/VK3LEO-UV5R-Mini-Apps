@@ -1,12 +1,12 @@
 {
   "name": "MORSE LIGHT",
   "title": "Optical Morse Signalling",
-  "version": "0.4",
+  "version": "0.5",
   "author": "@r33zA",
   "category": "Tools",
   "description": "Nine quick messages and custom optical Morse messages up to 40 characters, with standard spacing and a dedicated SOS prosign. No RF calls.",
   "system": "1.0.26",
   "source": "morse-light.c",
   "warning": "Development preview; optical signals only. SOS for real distress. Hardware validation pending.",
-  "news": "Two-line message editor without horizontal scrolling, stable sending screen and expanded display regression tests."
+  "news": "A/B clear-all shortcut with confirmation, retains input mode and preserves draft on cancel."
 }

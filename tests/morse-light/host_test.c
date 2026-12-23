@@ -201,7 +201,36 @@ int main(void)
     press(KEY_1); press(KEY_8); assert(screen==CONFIRM && !custom);
     press(KEY_ACT_EXIT); press(KEY_ACT_EXIT); press(KEY_2);
     assert(screen==EDIT && strlen(message)==40);
-    leave(); assert(!editor_active && !output);
-    puts("PASS: Morse alphabet, 9 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API, custom messages, editor lifecycle, two-line rendering, stable send frame and display bounds");
+    /* Clear is editor-only, explicitly confirmed, and does not send. */
+    press(KEY_HASH); assert(editor.numbers);
+    press(KEY_ACT_AB); assert(clear_pending && editor_active && editor.len==40);
+    assert(!strcmp(rows_seen[0],"DELETE ALL TEXT?"));
+    assert(!strcmp(rows_seen[2],"12345678901234567890"));
+    assert(!strcmp(rows_seen[3],"ABCDEFGHIJKLMNOPQRST"));
+    press(KEY_1); press(KEY_STAR); assert(clear_pending && editor.len==40);
+    press(KEY_ACT_EXIT); assert(!clear_pending && editor_active && editor.numbers);
+    assert(!strcmp(message,long_text));
+    press(KEY_ACT_AB); press(KEY_ACT_AB);
+    assert(!clear_pending && !strcmp(message,long_text));
+    press(KEY_ACT_AB); press(KEY_ACT_MENU);
+    assert(screen==EDIT && !clear_pending && editor_active && editor.numbers);
+    assert(editor.len==0 && !edit_error && !output);
+    for(unsigned i=0;i<sizeof message;++i) assert(message[i]==0);
+    assert(!strcmp(rows_seen[1],"_") && !strcmp(rows_seen[2],""));
+    assert(!strcmp(rows_seen[3],"00/40"));
+    press(KEY_ACT_AB); assert(!clear_pending);
+    press(KEY_7); press(KEY_8); press(KEY_STAR);
+    assert(!strcmp(message,"7") && editor.len==1);
+    press(KEY_ACT_AB); press(KEY_ACT_MENU);
+    assert(editor.len==0 && editor.numbers && !clear_pending);
+    press(KEY_ACT_MENU); assert(screen==EDIT && edit_error && !output);
+    draft("TEST"); press(KEY_ACT_MENU); assert(screen==CONFIRM);
+    press(KEY_ACT_AB); assert(screen==CONFIRM && !output && !clear_pending);
+    press(KEY_ACT_MENU); assert(screen==SEND && output);
+    press(KEY_ACT_AB); assert(screen==SEND && output && !clear_pending);
+    press(KEY_ACT_EXIT); assert(screen==RESULT && !output);
+    press(KEY_ACT_EXIT); press(KEY_ACT_AB); assert(clear_pending);
+    leave(); assert(!editor_active && !output && !clear_pending);
+    puts("PASS: Morse alphabet, 9 preset waveforms, SOS prosign, timing, wraparound, stop, interruption, absent API, custom messages, editor lifecycle, two-line rendering, stable send frame, confirmed clear-all and display bounds");
     return 0;
 }

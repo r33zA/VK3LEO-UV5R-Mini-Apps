@@ -1,7 +1,7 @@
 /* MORSE LIGHT: optical Morse quick messages. Original MIT implementation. */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.4"
+#define APP_VERSION "0.5"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define UNIT_MS 150u
@@ -37,7 +37,7 @@ static Outcome outcome;
 static unsigned home_pos, preset_pos, letter_pos, element_pos;
 static const char *pattern;
 static uint32_t due;
-static bool dirty, lit, started, custom, send_frame;
+static bool dirty, lit, started, custom, send_frame, clear_pending;
 static char message[MAX_MESSAGE+1];
 static TextEntry_t editor;
 static const char *edit_error;
@@ -105,6 +105,7 @@ static void show(Screen next)
 static void open_editor(void)
 {
     custom=true;
+    clear_pending=false;
     edit_error=0;
     TEXT_Start(&editor,message,MAX_MESSAGE,TEXT_FREE);
     show(EDIT);
@@ -217,6 +218,13 @@ static void draw(void)
             row(i,label,presets[i].distress?COLOR_WARN:COLOR_TEXT,i==preset_pos);
         }
         footer("1-9 MENU OPEN EXIT");
+    } else if(screen==EDIT && clear_pending) {
+        Clear("CLEAR DRAFT","");
+        row(0,"DELETE ALL TEXT?",COLOR_WARN,false);
+        message_rows(2,message,COLOR_TEXT);
+        row(5,"MENU CLEAR ALL",COLOR_WARN,false);
+        row(6,"EXIT CANCEL",COLOR_DIM,false);
+        footer("MENU CLEAR EXIT BACK");
     } else if(screen==EDIT) {
         char display[MAX_MESSAGE+1];
         unsigned n=0;
@@ -231,6 +239,7 @@ static void draw(void)
         row(4,"2-9 ABC  0 SPACE",COLOR_DIM,false);
         row(5,"1 PUNCT  # ABC/123",COLOR_DIM,false);
         row(6,"* DEL  UP/DN CHAR",COLOR_DIM,false);
+        row(7,"A/B CLEAR ALL",COLOR_INFO,false);
         if(edit_error) row(8,edit_error,COLOR_WARN,false);
         footer("MENU NEXT EXIT BACK");
     } else if(screen==CONFIRM) {
@@ -287,7 +296,7 @@ static void enter(void)
           && f->flashlight)?f:0;
     home_pos=preset_pos=letter_pos=element_pos=0;
     pattern=0; started=false; due=0;
-    custom=false; message[0]=0; edit_error=0;
+    custom=false; clear_pending=false; message[0]=0; edit_error=0;
     phase=WAIT_MARK; outcome=STOPPED;
     set_lamp(false);
     show(HOME);
@@ -295,6 +304,7 @@ static void enter(void)
 static void leave(void)
 {
     if(screen==EDIT) TEXT_End();
+    clear_pending=false;
     set_lamp(false);
     started=false;
     pattern=0;
@@ -305,6 +315,28 @@ static AppsResult_t key(KEY_Code_t k)
 {
     int digit=KEY_Digit(k);
     if(screen==EDIT) {
+        /* Held * belongs to the firmware key lock. Use the spare A/B
+         * key and confirm before discarding the draft. */
+        if(clear_pending) {
+            if(k==KEY_ACT_MENU) {
+                bool numbers=editor.numbers;
+                TEXT_End();
+                memset(message,0,sizeof message);
+                TEXT_Start(&editor,message,MAX_MESSAGE,TEXT_FREE);
+                editor.numbers=numbers;
+                edit_error=0;
+                clear_pending=false;
+                dirty=true;
+            } else if(k==KEY_ACT_EXIT || k==KEY_ACT_AB) {
+                clear_pending=false;
+                dirty=true;
+            }
+            return APPS_STAY;
+        }
+        if(k==KEY_ACT_AB) {
+            if(editor.len) { clear_pending=true; dirty=true; }
+            return APPS_STAY;
+        }
         TextResult_t result=TEXT_Key(&editor,k,gAppsUptimeMs);
         edit_error=0;
         if(result==TEXT_DONE) {
@@ -361,4 +393,4 @@ static AppsResult_t tick(bool full)
     return APPS_STAY;
 }
 USER_APP("MORSE LIGHT", enter, key, tick, leave,
-         "1 QUICK SEND\n2 NEW MESSAGE\n3 ABOUT\nUP/DN SELECT\n1-9 PICK MESSAGE\nMENU REVIEW/SEND\nMENU/EXIT STOP\nEXIT BACK/LEAVE");
+         "1 QUICK SEND\n2 NEW MESSAGE\n3 ABOUT\nUP/DN SELECT\n1-9 PICK MESSAGE\nA/B CLEAR DRAFT\nMENU REVIEW/SEND\nMENU/EXIT STOP\nEXIT BACK/LEAVE");
