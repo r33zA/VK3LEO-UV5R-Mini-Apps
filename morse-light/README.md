@@ -147,7 +147,7 @@ Upstream [shelf.c](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/66aade58
 
 ## v0.8 validation results
 
-At `c71278b`, the maintainer reported a passing complete strict host suite and **14/16 focused hardware checks passed**, two unconfirmed and zero reported failures within that checklist.
+At `c71278b`, the maintainer reported a passing complete strict host suite and initially 14/16 focused hardware checks passed. The two outstanding power-cycle checks subsequently passed, bringing the final result to **16/16**, with zero reported failures within that checklist.
 
 | Check | Result |
 | --- | --- |
@@ -164,12 +164,12 @@ At `c71278b`, the maintainer reported a passing complete strict host suite and *
 | Notifications disappear automatically | PASS |
 | Notifications dismiss when pressing a key | PASS |
 | Completed repeat count displays correctly | PASS |
-| Saved messages survive radio power cycle | NOT CONFIRMED |
-| Settings survive radio power cycle | NOT CONFIRMED |
+| Saved messages survive radio power cycle | PASS |
+| Settings survive radio power cycle | PASS |
 | Normal radio operation after exiting | PASS |
 
 - Application update: both messages and settings erased, consistent with the upstream shelf source review. Treat as a documented firmware update limitation; back up text/settings externally before updating.
 - Reported application transfer size: **11,684 bytes** (11.41 KiB), 23.8% of the documented 48 KiB big-slot limit; 37,468 bytes nominal headroom. This is transfer size, not measured RAM or stack usage, nor total external-flash allocation.
-- Power-cycle retention was confirmed in earlier v0.6/v0.7 tests but has not yet been reconfirmed on v0.8. Retest both using a known saved message and non-default settings before stable release. Actual optical pulse timing remains unmeasured.
+- Power-cycle retention was confirmed in earlier v0.6/v0.7 tests and reconfirmed in v0.8 for both saved messages and settings. Actual optical pulse timing remains unmeasured. All planned v0.8 functional hardware checks are now complete.
 
 No application code or version changes in this validation record.
