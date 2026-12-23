@@ -73,6 +73,8 @@ static bool settings_error;
 static unsigned pass_no, total_passes, gap_seconds, remaining_gap;
 static uint32_t dot_ms, repeat_ms;
 static unsigned previous_bar;
+static char send_cache[8][21];
+static uint16_t send_colors[8];
 static bool valid_settings(Settings v)
 {
     return v.speed<COUNT(speeds) && v.repeat<COUNT(repeats) && v.gap<COUNT(gaps);
@@ -361,6 +363,12 @@ static void send_row(unsigned r,const char *str,uint16_t fg)
     while(n<20 && *str) line[n++]=*str++;
     while(n<20) line[n++]=' ';
     line[n]=0;
+    bool changed=send_colors[r]!=fg;
+    for(unsigned i=0;i<sizeof line;++i)
+        if(send_cache[r][i]!=line[i]) changed=true;
+    if(!changed) return;
+    memcpy(send_cache[r],line,sizeof line);
+    send_colors[r]=fg;
     row(r,line,fg,false);
 }
 static void slot_rows(unsigned first,unsigned pos)
@@ -401,7 +409,7 @@ static void speed_repeat(char *line,bool running)
     p=append(p," WPM / ");
     unsigned count=repeats[settings.repeat];
     if(running && count>1) { p=number(p,pass_no); p=append(p,"/"); number(p,count); }
-    else append(p,count==0?"CONT":repeat_label(count));
+    else append(p,repeat_label(count));
 }
 static void draw_settings(void)
 {
@@ -409,7 +417,7 @@ static void draw_settings(void)
     Clear("SETTINGS","");
     p=append(line,"1 SPEED: "); p=number(p,speeds[staged.speed]); append(p," WPM");
     row(0,line,COLOR_TEXT,settings_pos==0);
-    p=append(line,"2 REPEAT: "); append(p,repeats[staged.repeat]==0?"CONT":repeat_label(repeats[staged.repeat]));
+    p=append(line,"2 REPEAT: "); append(p,repeat_label(repeats[staged.repeat]));
     row(1,line,COLOR_TEXT,settings_pos==1);
     p=append(line,"3 GAP: "); p=number(p,gaps[staged.gap]); append(p,"S");
     row(2,line,COLOR_TEXT,settings_pos==2);
@@ -433,7 +441,9 @@ static void draw_progress(const char *msg,bool sos)
     char line[21],*p=append(line,sos?"ELEMENT ":"CHAR ");
     p=number(p,pos); p=append(p,"/"); number(p,total);
     send_row(5,line,COLOR_DIM);
-    unsigned bar=total?120u*pos/total:0;
+    unsigned done=phase==WAIT_REPEAT?total:sos?element_pos:letter_pos;
+    if(done>total) done=total;
+    unsigned bar=total?120u*done/total:0;
     if(bar!=previous_bar) {
         ST7735S_FillRect(2,105,120,5,COLOR_FAINT);
         if(bar) ST7735S_FillRect(2,105,(uint8_t)bar,5,COLOR_INFO);
@@ -551,6 +561,7 @@ static void draw(void)
         char letter[2]={phase==WAIT_REPEAT?0:msg[letter_pos],0};
         if(!send_frame) {
             Clear("SENDING","");
+            memset(send_cache,0,sizeof send_cache);
             message_rows(0,msg,sos?COLOR_WARN:COLOR_INFO);
             footer("MENU / EXIT STOP");
             send_frame=true;

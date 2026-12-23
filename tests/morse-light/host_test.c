@@ -338,7 +338,8 @@ int main(void)
     for(unsigned i=0;i<COUNT(units);++i) {
         reset(0); settings.speed=(uint8_t)i;
         press(KEY_2); draft("AE T"); press(KEY_ACT_MENU); press(KEY_ACT_MENU);
-        assert(screen==SEND && output);
+        assert(screen==SEND && output && previous_bar==0);
+        assert(!strncmp(rows_seen[5],"CHAR 1/4",8));
         for(unsigned j=0;screen==SEND && j<5000;++j) { gAppsUptimeMs+=10; tick(false); }
         unsigned u=units[i];
         assert(screen==RESULT && outcome==FINISHED && edge_count==8 && !output);
@@ -372,9 +373,11 @@ int main(void)
     reset(0); settings.repeat=4; settings.gap=0;
     press(KEY_2); draft("E"); press(KEY_ACT_MENU); press(KEY_ACT_MENU);
     gAppsUptimeMs=150; tick(false);
-    assert(screen==SEND && phase==WAIT_REPEAT && remaining_gap==3 && !output);
+    assert(screen==SEND && phase==WAIT_REPEAT && remaining_gap==3 && !output && previous_bar==120);
+    assert(!strncmp(rows_seen[2],"REPEAT GAP",10));
+    assert(!strncmp(rows_seen[3],"NEXT PASS IN 3S",15));
     gAppsUptimeMs=1150; tick(false); assert(remaining_gap==2);
-    gAppsUptimeMs=3150; tick(false); assert(output && pass_no==2);
+    gAppsUptimeMs=3150; tick(false); assert(output && pass_no==2 && previous_bar==0);
     gAppsUptimeMs=3300; tick(false); assert(phase==WAIT_REPEAT && !output);
     press(KEY_ACT_EXIT); assert(screen==RESULT && outcome==STOPPED && !output);
     gAppsUptimeMs+=20000; tick(false); assert(!output && edge_count==4);
