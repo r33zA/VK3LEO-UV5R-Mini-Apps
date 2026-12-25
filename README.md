@@ -38,4 +38,4 @@ This branch is based on main, not the VK HAM REF development branch, to avoid mi
 
 You only need to add each repository or branch once. **Sync checks for updates; it does not install them automatically.** No manual source download or separate Make an App step is needed for normal repository installation. The Make an App page remains an optional tool for development and manual builds.
 
-See [MORSE LIGHT documentation](morse-light/README.md) for installation, controls, test command and limitations. Original code MIT (LICENSE).
+See [MORSE LIGHT user guide](morse-light/USER-GUIDE.md), [technical documentation](morse-light/README.md) and [draft v1.0 release notes](morse-light/RELEASE-NOTES-1.0.md). The v1.0 release is not yet published. Original code MIT (LICENSE).

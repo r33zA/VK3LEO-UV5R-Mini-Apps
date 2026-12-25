@@ -2,6 +2,8 @@
 
 Development preview for Open-UV5R-Mini. Original MIT implementation. Uses documented flashlight and app-specific storage features; no RF calls or firmware modifications. It does not disable ordinary physical PTT behavior of the radio.
 
+See the [user guide](USER-GUIDE.md) for everyday operation and [draft v1.0 release notes](RELEASE-NOTES-1.0.md) for release preparation.
+
 ## Controls
 
 - Main menu: UP/DOWN and MENU, or 1 for Quick Send, 2 for New Message, 3 for My Messages, 4 for Settings and 5 for About.
@@ -23,7 +25,7 @@ Host tests from the repository root: `sh tests/morse-light/run.sh`. The test dou
 
 ## Roadmap
 
-0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 two-line editor and stable sending screen; 0.5 confirmed clear-all shortcut; 0.6 persistent personal messages; 0.7 speed/repeat/progress refinements; 0.8 UI polish and regression audit; 1.0 stable release candidate after validation. Five 40-character saved messages implemented in v0.6; host and focused target tests passed. Update retention remains to be tested.
+0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 two-line editor and stable sending screen; 0.5 confirmed clear-all shortcut; 0.6 persistent personal messages; 0.7 speed/repeat/progress refinements; 0.8 UI polish and regression audit; 1.0 stable release candidate after validation. Five 40-character saved messages implemented in v0.6; host and focused target tests passed. Application-update erasure has been confirmed on the tested firmware; see the retention caveat below.
 
 ## Attribution
 
@@ -139,7 +141,7 @@ These are maintainer-reported results on the tested Mini. Application-update ret
 
 Explicit success feedback appears on the destination screen for two seconds (or until the next key): MESSAGE SAVED, MESSAGE DELETED, SETTINGS SAVED, or UNCHANGED when no write was necessary. Session-only settings are labelled SESSION APPLIED. Failed saves never show success. Empty-slot editors show ADD MESSAGE; numeric input displays numeric key hints. Completed sends report pass count. All existing navigation and explicit send confirmation are retained.
 
-Source audit: fixed 224-byte record/key/marker unchanged, existing revision-1 storage limit and settings offsets retained; no new flash writes or APIs. Added explicit rejection of non-terminated maximum-length drafts, size-before-revision API checks and settings validation before starting the torch. Feedback is nonblocking and wrap-safe; no changes to pulse deadlines, stop controls or repeat spacing. Tests extend existing checks to success/no-op/failure feedback, expiry across uptime rollover, all five maximum-length slots, numeric hints and completed-pass display. The supplied v0.6 saved-message photographs showed no obvious clipping. Remaining target checks: actual compiled size, optical pulse timing, update retention (known saved messages and non-default settings), and v0.8 hardware regression. No independent target build or optical measurement performed.
+Source audit: fixed 224-byte record/key/marker unchanged, existing revision-1 storage limit and settings offsets retained; no new flash writes or APIs. Added explicit rejection of non-terminated maximum-length drafts, size-before-revision API checks and settings validation before starting the torch. Feedback is nonblocking and wrap-safe; no changes to pulse deadlines, stop controls or repeat spacing. Tests extend existing checks to success/no-op/failure feedback, expiry across uptime rollover, all five maximum-length slots, numeric hints and completed-pass display. The supplied v0.6 saved-message photographs showed no obvious clipping. The subsequent validation results below record the compiled transfer size, update behaviour and v0.8 hardware regression. Physical optical pulse measurement is deferred. No independent target build or optical measurement performed.
 
 ### Application update retention caveat
 
