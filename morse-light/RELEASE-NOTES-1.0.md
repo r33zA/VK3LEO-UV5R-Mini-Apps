@@ -30,8 +30,9 @@ SOS is for genuine distress only. Never aim the torch at eyes or drivers. Optica
 - [x] v0.8 functional validation and size record
 - [x] Draft user guide and release notes
 - [x] Upstream storage preservation request submitted (maintainer reported)
-- [ ] Square PNG application artwork and manifest integration
-- [ ] Selected actual hardware photographs, with publication-ready crops
+- [x] Square PNG application artwork and manifest integration
+- [x] Eight actual application screenshots and documentation integration
+- [ ] Final v1.0 About screenshot
 - [ ] Production version, manifest warning and About screen
 - [ ] Final v1.0 strict host test
 - [ ] Final v1.0 target smoke test and transfer size

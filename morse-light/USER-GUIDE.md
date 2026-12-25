@@ -4,6 +4,8 @@ Release preparation: this guide describes the validated v0.8 behaviour intended 
 
 MORSE LIGHT uses the UV-5R Mini's built-in torch to send optical Morse code. It makes no RF transmit calls. The radio's normal physical PTT controls remain subject to the firmware.
 
+Screenshots in this guide show the validated v0.8 interface.
+
 ## Install
 
 Requires Open-UV5R-Mini 1.0.26 or later with the documented Light API; persistent storage requires the Store API. Hardware validation was performed on a UV-5R Mini NRFB V0.05 / HW V1.7 running firmware 1.0.26. Other variants have not been independently verified.
@@ -17,6 +19,12 @@ The repository default branch will become the stable installation source only af
 
 ## Quick start
 
+<p align="center">
+  <img src="images/screenshots/06-confirm-send.png" width="200" alt="Confirm Send">
+  <img src="images/screenshots/07-sending.png" width="200" alt="Sending">
+  <img src="images/screenshots/08-message-complete.png" width="200" alt="Message Complete">
+</p>
+
 1. Select **QUICK SEND** (1).
 2. Select **TEST** (8).
 3. Check the message, speed and repeat mode.
@@ -26,6 +34,11 @@ The repository default branch will become the stable installation source only af
 Point the torch at a safe surface, away from eyes and road users. SOS is reserved for genuine distress; optical signalling is not a substitute for contacting emergency services.
 
 ## Main menu
+
+<p align="center">
+  <img src="images/screenshots/01-main-menu.png" width="200" alt="Main menu">
+  <img src="images/screenshots/02-quick-send.png" width="200" alt="Quick Send">
+</p>
 
 | Key | Menu | Purpose |
 | --- | --- | --- |
@@ -38,6 +51,10 @@ Point the torch at a safe surface, away from eyes and road users. SOS is reserve
 Quick presets: SOS, NEED HELP, I AM OK, WAIT HERE, YES, NO, THANK YOU, TEST, G'DAY MATE.
 
 ## Compose and save
+
+<p align="center">
+  <img src="images/screenshots/03-new-message.png" width="200" alt="New Message">
+</p>
 
 Open NEW MESSAGE and enter text with the radio's multi-tap keypad.
 
@@ -60,11 +77,19 @@ On the new-message review screen, press A/B to save a copy, select a slot, then 
 
 ## My Messages
 
+<p align="center">
+  <img src="images/screenshots/04-my-messages.png" width="200" alt="My Messages">
+</p>
+
 Choose a slot using UP/DOWN or 1–5. Empty slots offer ADD MESSAGE; occupied slots offer SEND, EDIT and DELETE. SEND opens review, EDIT opens a separate draft, DELETE requires confirmation. Overwriting requires confirmation as well. EXIT cancels a confirmation without modifying the saved record.
 
 The five slots each hold up to 40 characters. A new-message draft is independent of saved-message editing and survives navigation within an app session, but is not itself persistent.
 
 ## Settings
+
+<p align="center">
+  <img src="images/screenshots/05-settings.png" width="200" alt="Settings">
+</p>
 
 Use UP/DOWN to select a row and MENU to cycle its value, or press 1–3. Select SAVE SETTINGS (4) to apply. RESET DEFAULTS (5) stages the defaults; save to apply. EXIT without saving discards staged changes.
 

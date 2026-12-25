@@ -1,8 +1,24 @@
 # MORSE LIGHT 0.8
 
+<p align="center">
+  <img src="morse-light.png" width="160" alt="MORSE LIGHT application icon">
+</p>
+
 Development preview for Open-UV5R-Mini. Original MIT implementation. Uses documented flashlight and app-specific storage features; no RF calls or firmware modifications. It does not disable ordinary physical PTT behavior of the radio.
 
 See the [user guide](USER-GUIDE.md) for everyday operation and [draft v1.0 release notes](RELEASE-NOTES-1.0.md) for release preparation.
+
+## Screenshots
+
+Actual v0.8 screens captured from a UV-5R Mini.
+
+| Main menu | Quick Send | New Message | My Messages |
+| :---: | :---: | :---: | :---: |
+| <img src="images/screenshots/01-main-menu.png" width="180"> | <img src="images/screenshots/02-quick-send.png" width="180"> | <img src="images/screenshots/03-new-message.png" width="180"> | <img src="images/screenshots/04-my-messages.png" width="180"> |
+
+| Settings | Confirm Send | Sending | Message Complete |
+| :---: | :---: | :---: | :---: |
+| <img src="images/screenshots/05-settings.png" width="180"> | <img src="images/screenshots/06-confirm-send.png" width="180"> | <img src="images/screenshots/07-sending.png" width="180"> | <img src="images/screenshots/08-message-complete.png" width="180"> |
 
 ## Controls
 
