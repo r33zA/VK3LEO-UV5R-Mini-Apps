@@ -1,6 +1,17 @@
 # MORSE LIGHT 1.0 — Draft release notes
 
-Status: **release preparation only**. No 1.0 build or GitHub release has been published. Final version bump, regression and target smoke tests are required before publishing.
+> [!WARNING]
+> **Application updates and data retention**
+>
+> Updating or reinstalling MORSE LIGHT may erase existing saved messages and settings due to a limitation in the upstream Open-UV5R-Mini firmware.
+>
+> This behaviour has been confirmed on firmware 1.0.26. Saved messages and settings survive normal radio power cycles.
+>
+> A feature request has been submitted to the firmware developer to preserve application data during updates. A fix has not yet been confirmed.
+>
+> **Before updating, manually record any important saved messages and settings.**
+
+Status: **v1.0 release candidate**. Production version metadata has been prepared. Final host regression testing, target smoke testing and About screen verification are required before publication.
 
 MORSE LIGHT is an optical Morse signalling utility for Open-UV5R-Mini. It uses the radio's built-in flashlight, not an RF transmission.
 

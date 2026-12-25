@@ -1,10 +1,21 @@
-# MORSE LIGHT 0.8
+# MORSE LIGHT 1.0
+
+> [!WARNING]
+> **Application updates and data retention**
+>
+> Updating or reinstalling MORSE LIGHT may erase existing saved messages and settings due to a limitation in the upstream Open-UV5R-Mini firmware.
+>
+> This behaviour has been confirmed on firmware 1.0.26. Saved messages and settings survive normal radio power cycles.
+>
+> A feature request has been submitted to the firmware developer to preserve application data during updates. A fix has not yet been confirmed.
+>
+> **Before updating, manually record any important saved messages and settings.**
 
 <p align="center">
   <img src="morse-light.png" width="160" alt="MORSE LIGHT application icon">
 </p>
 
-Development preview for Open-UV5R-Mini. Original MIT implementation. Uses documented flashlight and app-specific storage features; no RF calls or firmware modifications. It does not disable ordinary physical PTT behavior of the radio.
+Version 1.0 release candidate for Open-UV5R-Mini. Final release validation is pending. Original MIT implementation. Uses documented flashlight and app-specific storage features; no RF calls or firmware modifications. It does not disable ordinary physical PTT behavior of the radio.
 
 See the [user guide](USER-GUIDE.md) for everyday operation and [draft v1.0 release notes](RELEASE-NOTES-1.0.md) for release preparation.
 

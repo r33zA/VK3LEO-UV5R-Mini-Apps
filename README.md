@@ -1,10 +1,21 @@
 # VK3LEO UV5R Mini Apps — MORSE LIGHT development
 
+> [!WARNING]
+> **Application updates and data retention**
+>
+> Updating or reinstalling MORSE LIGHT may erase existing saved messages and settings due to a limitation in the upstream Open-UV5R-Mini firmware.
+>
+> This behaviour has been confirmed on firmware 1.0.26. Saved messages and settings survive normal radio power cycles.
+>
+> A feature request has been submitted to the firmware developer to preserve application data during updates. A fix has not yet been confirmed.
+>
+> **Before updating, manually record any important saved messages and settings.**
+
 Independent, open-source radio utilities and applications for [Open-UV5R-Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini).
 
 | App | Version | Status |
 | --- | --- | --- |
-| [MORSE LIGHT](morse-light/) | 0.8 | Development preview; host and all 16 hardware checks passed; update erases saved data |
+| [MORSE LIGHT](morse-light/) | 1.0 | Release candidate; final validation pending; updates may erase saved data |
 | [VK HAM REF](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev/vk-ham-ref) | 0.10 | Frozen candidate on separate dev branch |
 
 This branch is based on main, not the VK HAM REF development branch, to avoid mixing the pending reference-data release with the new app.

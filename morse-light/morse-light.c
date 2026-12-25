@@ -1,7 +1,7 @@
 /* MORSE LIGHT: optical Morse quick messages. Original MIT implementation. */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.8"
+#define APP_VERSION "1.0"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define MAX_MESSAGE 40u

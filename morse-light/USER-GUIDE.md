@@ -1,6 +1,17 @@
 # MORSE LIGHT — User guide
 
-Release preparation: this guide describes the validated v0.8 behaviour intended for v1.0. The production release is not yet published.
+> [!WARNING]
+> **Application updates and data retention**
+>
+> Updating or reinstalling MORSE LIGHT may erase existing saved messages and settings due to a limitation in the upstream Open-UV5R-Mini firmware.
+>
+> This behaviour has been confirmed on firmware 1.0.26. Saved messages and settings survive normal radio power cycles.
+>
+> A feature request has been submitted to the firmware developer to preserve application data during updates. A fix has not yet been confirmed.
+>
+> **Before updating, manually record any important saved messages and settings.**
+
+This guide describes MORSE LIGHT v1.0. The release candidate retains the validated v0.8 functionality. Final v1.0 validation and publication are pending.
 
 MORSE LIGHT uses the UV-5R Mini's built-in torch to send optical Morse code. It makes no RF transmit calls. The radio's normal physical PTT controls remain subject to the firmware.
 
