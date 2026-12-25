@@ -176,7 +176,10 @@ int main(void)
     for(unsigned i=0;i<12;++i) press(KEY_ACT_DOWN);
     assert(preset_pos==8); press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
     press(KEY_ACT_EXIT); assert(screen==QUICK && preset_pos==8);
-    reset(0); press(KEY_5); assert(screen==ABOUT); press(KEY_ACT_EXIT);
+    reset(0); press(KEY_5); assert(screen==ABOUT);
+    assert(!strcmp(rows_seen[0],"MORSE LIGHT 1.0"));
+    assert(!rows_seen[7][0]);
+    press(KEY_ACT_EXIT);
     assert(screen==HOME && !output);
     reset(0); press(KEY_2); assert(screen==EDIT && editor_active);
     press(KEY_ACT_MENU); assert(screen==EDIT && editor_active && edit_error && !output);
@@ -327,13 +330,15 @@ int main(void)
     refuse_save=true; press(KEY_4);
     assert(screen==SETTINGS && settings_error && equal_settings(settings,defaults) && writes==before);
     refuse_save=false; press(KEY_4);
-    assert(screen==HOME && writes==before+1 && settings.speed==2 && settings.repeat==1 && settings.gap==2);
-    assert(!strcmp(rows_seen[5],"SETTINGS SAVED"));
+    assert(screen==SETTINGS && writes==before+1 && settings.speed==2 && settings.repeat==1 && settings.gap==2);
+    assert(!strcmp(rows_seen[6],"SETTINGS SAVED"));
+    gAppsUptimeMs+=NOTICE_MS; tick(false);
+    assert(screen==SETTINGS && !notice && !rows_seen[6][0]);
     reset(0); assert(settings.speed==2 && settings.repeat==1 && settings.gap==2);
     assert(!strcmp(saved.slots[1],long_text) && !strcmp(saved.slots[4],"FIVE"));
     press(KEY_4); press(KEY_4); assert(writes==before+1); /* no-op */
-    assert(!strcmp(rows_seen[5],"SETTINGS UNCHANGED"));
-    press(KEY_4); press(KEY_5); assert(equal_settings(staged,defaults));
+    assert(screen==SETTINGS && !strcmp(rows_seen[6],"SETTINGS UNCHANGED"));
+    press(KEY_5); assert(equal_settings(staged,defaults) && !notice);
     press(KEY_4); reset(0); assert(equal_settings(settings,defaults) && writes==before+2);
     assert(!strcmp(saved.slots[1],long_text));
     flash[offsetof(SavedRecord,reserved)+1]=99;
@@ -341,8 +346,10 @@ int main(void)
     flash[offsetof(SavedRecord,reserved)+1]=1;
     storage_enabled=false;
     reset(0); press(KEY_4); press(KEY_1); press(KEY_4);
-    assert(screen==HOME && settings.speed==2 && writes==before+2);
-    assert(!strcmp(rows_seen[5],"SESSION APPLIED"));
+    assert(screen==SETTINGS && settings.speed==2 && writes==before+2);
+    assert(!strcmp(rows_seen[6],"SESSION APPLIED"));
+    assert(!strcmp(rows_seen[7],"RAM ONLY - NO STORE"));
+    press(KEY_ACT_EXIT); assert(screen==HOME);
     reset(0); assert(equal_settings(settings,defaults));
     /* Independent duration checks for every offered speed. */
     static const unsigned units[]={240,150,120,100,80,60};

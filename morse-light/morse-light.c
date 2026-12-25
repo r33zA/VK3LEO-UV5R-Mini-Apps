@@ -439,6 +439,7 @@ static void draw_settings(void)
         row(7,"WAIT 6S THEN RETRY",COLOR_DIM,false);
     } else if(!store) row(7,"RAM ONLY - NO STORE",COLOR_WARN,false);
     else if(!equal_settings(settings,staged)) row(7,"UNSAVED CHANGES",COLOR_WARN,false);
+    if(notice && !settings_error) row(6,notice,COLOR_INFO,false);
     row(8,"MENU CYCLES OPTIONS",COLOR_DIM,false);
     footer("1-5 MENU EXIT BACK");
 }
@@ -611,7 +612,6 @@ static void draw(void)
         row(3,"OPTICAL MORSE",COLOR_TEXT,false);
         row(4,"ITU TIMING RATIOS",COLOR_TEXT,false);
         row(5,"5-20 WPM / REPEAT",COLOR_DIM,false);
-        row(7,"DEVELOPMENT PREVIEW",COLOR_WARN,false);
         footer("EXIT BACK");
     }
 }
@@ -700,7 +700,6 @@ static AppsResult_t key(KEY_Code_t k)
             case 3: {
                 bool changed=!equal_settings(settings,staged);
                 if(save_settings()) {
-                    show(HOME);
                     feedback(!changed?"SETTINGS UNCHANGED":store?"SETTINGS SAVED":"SESSION APPLIED");
                 } else settings_error=true;
                 break;

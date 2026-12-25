@@ -102,7 +102,7 @@ The five slots each hold up to 40 characters. A new-message draft is independent
   <img src="images/screenshots/05-settings.png" width="200" alt="Settings">
 </p>
 
-Use UP/DOWN to select a row and MENU to cycle its value, or press 1–3. Select SAVE SETTINGS (4) to apply. RESET DEFAULTS (5) stages the defaults; save to apply. EXIT without saving discards staged changes.
+Use UP/DOWN to select a row and MENU to cycle its value, or press 1–3. Select SAVE SETTINGS (4) to apply. The confirmation appears within Settings and you remain on that screen. Press EXIT to return to the main menu. RESET DEFAULTS (5) stages the defaults; save to apply. EXIT without saving discards staged changes.
 
 | Setting | Options | Default |
 | --- | --- | --- |

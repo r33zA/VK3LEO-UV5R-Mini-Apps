@@ -8,6 +8,6 @@
   "system": "1.0.26",
   "source": "morse-light.c",
   "picture": "morse-light.png",
-  "warning": "Updating or reinstalling may erase saved messages and settings due to an upstream firmware limitation. Record important data before updating. A preservation request has been submitted to the firmware developer. SOS is for genuine distress only.",
+  "warning": "Updates may erase saved messages/settings. Firmware fix requested. Copy data first. SOS for genuine distress only.",
   "news": "Initial v1.0 release candidate: nine presets, custom messages, five saved message slots, adjustable speed, repeat modes, live progress and persistent settings."
 }
