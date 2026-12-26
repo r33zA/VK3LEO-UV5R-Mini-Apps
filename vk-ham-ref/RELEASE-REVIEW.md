@@ -2,6 +2,8 @@
 
 Opened 22 December 2026 against v0.8, commit `37c5fae15a05ca3d574e9ceceed9eabd36ceb142`.
 
+Current status: v0.11 hardware validation complete; data permissions and stable release gates remain open. See the [latest validation record](#v011-review-candidate--26-december-2026) and [permission enquiry status](LICENSING-REVIEW.md#permission-enquiry-status--26-december-2026). Earlier entries are historical.
+
 ## Scope and status
 
 - Hardware: VK3LEO reported the seven-item v0.8 checklist successful on the NRFB Mini. This is a user-reported result, not an independent lab certification.
@@ -47,7 +49,7 @@ No permissions have been obtained. This tracker is an engineering review, not le
 - [x] Record v0.10 builder-reported transfer size: 33,032 bytes; compare with documented 48 KiB big-slot capacity.
 - [ ] Confirm exact firmware/layout and hardware details; raw image breakdown and RAM/stack use not measured; broader compatibility untested.
 - [x] Complete focused v0.10 hardware UI checklist (12/12 maintainer-reported passes).
-- [ ] Final README, licence/attribution and genuine hardware photos approved.
+- [ ] Final README, licence/attribution and genuine hardware photos approved (v0.11 materials prepared; final approval pending).
 - [x] v0.9 release candidate tested on hardware (22/22 user-reported passes).
 - [ ] Owner approval to merge dev into main and publish v1.0.
 
@@ -233,3 +235,20 @@ The focused regression complements the 22/22 v0.9 hardware report and passing v0
 ## Kingscote primary-source closeout — 22 December 2026
 
 The maintainer supplied `KSCGN02-180_26NOV2026.pdf` (SHA-256 `4edf83ce6634c266f178ab9e332beb3ae25b99db2fdbabe22e4d0b79967efad0`). The communication boxes at the top of page 1 were rendered locally and visually checked. The official [DAP 189 index](https://www.airservicesaustralia.com/aip/pending/dap/dap_26NOV2026.htm) lists the [RNP RWY 01 chart](https://www.airservicesaustralia.com/aip/pending/dap/KSCGN02-180_26NOV2026.pdf) as amendment 180, dated 5 September 2024, retained in the 26 November 2026 cycle. The online PDF text omits frequency cells and online screenshot retrieval failed; the local attachment supplies the visual evidence. The two app rows (126.000 CTAF and 123.050 ML CENTRE) match the chart's CTAF+AFRU and FIA Melbourne Centre respectively. The chart also lists weather and lighting frequencies not included in the intentionally selected listening reference. No expansion or code change required. This closes the outstanding Kingscote primary-source check; it is not a NOTAM, service-hours or redistribution-permission review. The PDF itself is not committed.
+
+## v0.11 review candidate — 26 December 2026
+
+Source and manifest commit `38dce60c784d00af02ecde5fb2d6a35a501626f9`. About screen and metadata refined; all reference data and navigation unchanged. Strict host regression suite passed, including 20,000 mixed-key events. Maintainer reported 11/12 focused hardware checks on firmware 1.0.27; the remaining About-screen check was subsequently confirmed from the actual screenshot (all nine rows visible, no clipping). Final result: **12/12 PASS**.
+
+| Evidence | Result |
+| --- | --- |
+| Build and installation | PASS |
+| Web Apps Manager title, placeholder and development warning | PASS |
+| About version and nine rows | PASS |
+| Main menu, 2m/70cm, CB/marine, airband and scrolling | PASS |
+| Normal radio operation after exit | PASS |
+| Builder-reported transfer | 33,064 bytes (32 bytes larger than v0.10) |
+
+Nominal 48 KiB slot comparison: 67.3%, 16,088 bytes remaining. This is a transfer-size comparison, not a measurement of allocated flash, RAM or stack. Other hardware variants remain unverified. Actual screenshots are in the [public gallery](SCREENSHOTS.md); detailed WIA and aviation examples are held separately for reviewer use. Visual UI review found no clipping in the supplied captures. Optional cosmetic findings: inconsistent positive/negative repeater-offset colour and ambiguous `DUPLEX / COAST RX` wording. No functional or reference data changes proposed for this documentation pass.
+
+Reviewer pages and user guide are prepared. WIA and Airservices enquiries were reported sent 22 December; see [licensing review](LICENSING-REVIEW.md). No permission is confirmed. Stable release, other source-rights checks, final data/statutory review and owner approval remain open. `main` is unchanged.

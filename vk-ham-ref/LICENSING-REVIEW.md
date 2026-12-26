@@ -4,6 +4,16 @@
 
 Australian copyright distinguishes facts from their original expression and potentially protected compilations. See [Attorney-General copyright basics](https://www.ag.gov.au/rights-and-protections/copyright/copyright-basics) and [Business Queensland copyright guidance](https://www.business.qld.gov.au/running-business/risk/ip/types/copyright/defined). Independently arranged numerical frequencies are not automatically protected as facts, but that does not conclusively resolve substantial-part copying, protected descriptions, or source access conditions. Free and open source does not itself provide an exemption.
 
+## Permission enquiry status — 26 December 2026
+
+| Organisation | Status |
+| --- | --- |
+| WIA | Enquiry reported sent by VK3LEO on 22 December 2026; office closure auto-reply received; substantive response not confirmed. |
+| Airservices Australia | Enquiry reported sent by VK3LEO on 22 December 2026; substantive response not confirmed. |
+| Defence / other sources | Separate rights review outstanding; no new permission confirmed. |
+
+Reviewer overview pages: [WIA](WIA-REVIEW.md) and [Airservices Australia](AIRSERVICES-REVIEW.md). Detailed screenshots are held separately for direct review. Follow-up links and detailed packs have not been confirmed sent. No fee, licence grant or approval to release is recorded. Historical notes below describe status at their respective review stages, before the enquiries were sent.
+
 ## Findings
 
 | Source | Status | Action |
@@ -41,7 +51,7 @@ The helper downloads the published OurAirports frequency CSV, compares numeric M
 - Airservices Australia: data.airservices@airservicesaustralia.com ([licensing page](https://www.airservicesaustralia.com/industry-info/aeronautical-information-management/electronic-data/copyright-licence-request-process/)).
 - Defence AIS-AF: [contact and terms](https://ais-af.airforce.gov.au/terms-conditions).
 
-No enquiries sent, permission received, fee paid, source substituted, version changed or stable release published. The existing v0.8 hardware-tested baseline is preserved.
+At this earlier review stage, no enquiries had been sent, no permission received, no fee paid, no source substituted and no stable release published. See the current status above.
 
 ## OurAirports coverage result — 22 December 2026
 
@@ -59,4 +69,4 @@ CSV SHA-256: `8e46214e41e972c0d3df9975432083c1a3c3b5477dbbe95b94010a4a26846fd6` 
 
 Zero-match profiles: YSWS (8 entries) and YMTG (4 entries). Sydney YSSY matches 4/10; Cairns YBCS 3/6; Melbourne YMML 7/7. The two Kingscote rows match numerically, but this does not resolve the current official source evidence gap. Missing rows include 18 ATIS, 13 AWIS and seven CTAF labels. Matching frequencies do not establish matching service types: e.g. YBRM 126.000 has CTAF rather than the app's TOWER label in the comparison. No source replacement or removal is justified by this result alone.
 
-Decision: OurAirports is inadequate as the sole replacement source for the current feature set. Prefer a no-fee Airservices clarification/permission enquiry and WIA clarification before investing in a large ACMA RRL extraction. RRL is a possible supplementary source; its current terms allow derivative distribution subject to conditions including required attribution and exclusion of natural-person client information. Assignments must be tied to the correct site and service; numeric matches alone are insufficient. The RRL has not been downloaded or assessed for coverage. Do not relabel existing data or assume permissions. No external enquiries sent and no app code changed.
+Decision: OurAirports is inadequate as the sole replacement source for the current feature set. Prefer a no-fee Airservices clarification/permission enquiry and WIA clarification before investing in a large ACMA RRL extraction. RRL is a possible supplementary source; its current terms allow derivative distribution subject to conditions including required attribution and exclusion of natural-person client information. Assignments must be tied to the correct site and service; numeric matches alone are insufficient. The RRL has not been downloaded or assessed for coverage. Do not relabel existing data or assume permissions. At this preflight stage, no external enquiries had been sent and no app code had changed.

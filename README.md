@@ -1,55 +1,48 @@
-# VK3LEO UV5R Mini Apps
+# VK3LEO UV5R Mini Apps — development branch
 
-Independent, open-source radio utilities and applications for [Open-UV5R-Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini).
+Independent, open-source radio utilities for [Open-UV5R-Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini).
 
-| App | Version | Status |
-| --- | --- | --- |
-| [VK HAM REF](vk-ham-ref/) | 0.10 | Development release candidate; host and focused hardware checks passed; release gates open |
+This branch contains **VK HAM REF v0.11 — review candidate**. For stable applications, including MORSE LIGHT v1.1, visit the [main repository](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps).
 
-No stable app release yet. The [dev branch](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev) contains the current development build.
+## VK HAM REF — Australian Radio Quick Reference
 
-## Install apps
+An offline, display-only reference for the Baofeng UV-5R Mini. No tuning, RF transmission, memory programming or radio settings changes are performed by the app.
 
-1. Save a radio backup, then open the [Web Apps Manager](https://megathelegend.github.io/Open-UV5R-Mini/remote.html#apps) in a supported Chromium browser.
-2. Expand **Apps from other people**.
-3. Paste the GitHub repository URL into the box and click **Add**. All discoverable apps on that branch will appear as cards.
+| Main menu | Reference navigation | About |
+| :---: | :---: | :---: |
+| <img src="vk-ham-ref/images/screenshots/01-main-menu.png" width="200" alt="Main menu"> | <img src="vk-ham-ref/images/screenshots/18-airband-menu.png" width="200" alt="Airband navigation"> | <img src="vk-ham-ref/images/screenshots/03-about.png" width="200" alt="About"> |
 
-   For stable releases, use:
+Actual radio screens, captured 26 December 2026. No radio or installation is required to review the documentation.
 
-   `https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps`
+## Review and documentation
 
-   **Currently:** there are no stable releases on the default branch. For development testing, add the relevant branch URL instead:
+| Page | Purpose |
+| --- | --- |
+| [Application overview](vk-ham-ref/) | Features, scope and validation |
+| [Screenshot gallery](vk-ham-ref/SCREENSHOTS.md) | Actual application screens |
+| [WIA review](vk-ham-ref/WIA-REVIEW.md) | Amateur radio reference and reuse enquiry |
+| [Airservices Australia review](vk-ham-ref/AIRSERVICES-REVIEW.md) | Airband directory and reuse enquiry |
+| [Illustrated user guide](vk-ham-ref/USER-GUIDE.md) | Navigation and controls |
+| [Source notices](vk-ham-ref/SOURCE-NOTICES.md) | Attribution and data rights |
+| [Release review](vk-ham-ref/RELEASE-REVIEW.md) | Validation and outstanding release gates |
 
-   | App | Development repository URL |
-   | --- | --- |
-   | VK HAM REF | `https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/dev` |
-   | MORSE LIGHT | `https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/morse-light-dev` |
+## Status
 
-4. Connect the radio, review the third-party app warning and tick **I understand** if you accept it.
-5. Click **Install** on the desired app card and follow the on-screen and radio confirmation prompts. Do not proceed if the build reports errors.
-6. After the radio restarts, open **MENU > APPS** and select the installed app.
+Hardware-tested review candidate, not a stable public release. WIA and Airservices permission enquiries have been sent; no permission has been confirmed. Other source-rights and release checks remain open. This existing development branch is public; do not treat it as a stable distribution or an endorsement by any source organisation.
 
-## Update apps
-
-1. Connect the radio and open the **Apps** page.
-2. Expand **Apps from other people** and click **Sync** to check the repositories you have already added.
-3. If a newer version is offered, click **Update** on that app's card and follow the prompts.
-
-You only need to add each repository or branch once. **Sync checks for updates; it does not install them automatically.** No manual source download or separate Make an App step is needed for normal repository installation. The Make an App page remains an optional tool for development and manual builds.
-
-This app does not request a fixed module ID. It uses the public UI API, makes no RF or settings calls, and does not replace the upstream HAM REF app. No firmware flash is intended. Save a radio backup first. Versions 0.1 and 0.2 were installed and opened on an NRFB Mini. Version 0.2 EXIT and CB numeric entry were confirmed. Version 0.3 installed and rendered on the NRFB Mini; feedback identified the F-key shortcut issue. Version 0.4 hardware checklist was completed; feedback identified unwanted MENU navigation and cluttered reference pages. Version 0.5 rendered on hardware; MENU and F+UP/DOWN confirmed on 22 December 2026. Version 0.6 was displayed on hardware; comprehensive validation remains open. Version 0.7 installed and the airport directory was reported working on hardware on 22 December 2026; inconsistent numbering identified. Version 0.8 installation and hardware checklist were reported successful by VK3LEO on 22 December 2026. The host C regression suite also compiled and passed on Leo’s Mac on 22 December 2026. Actual vendor build size and release review remain open. Version 0.9 implements audit wording refinements and defensive keypad fixes; the strict C11 host suite, including 20,000 mixed keys, passed on the maintainer's Mac. The maintainer also reported all 22 v0.9 hardware checks passed, including the actual app build and installation. The radio's app list displays +32K for 0.9 (rounded size indicator; exact image and RAM usage remain unmeasured). Version 0.10 removes the selection highlight from read-only reference pages. Its strict C11 host regression suite passed on the maintainer's Mac after the Clang About-version correction; the Web Apps Manager subsequently reported a successful 33,032-byte transfer and restart. All 12 focused v0.10 hardware checks were subsequently reported passed by the maintainer. Data permissions and other release gates remain open.
+Minimum firmware: 1.0.26. Latest tested build: v0.11 on firmware 1.0.27.
 
 ## Development
 
-- `main`: tested releases.
-- `dev`: VK HAM REF development previews, including 0.10 until release review succeeds.
-- `morse-light-dev`: independent MORSE LIGHT development.
-- Use an app folder containing its source and manifest, following the [upstream app repository format](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps).
-- No separate root apps.json is required.
-- Host tests on dev: `sh tests/run.sh` (requires a C compiler). This tests UI navigation with an API stub, not the actual radio ABI or vendor compiler.
+Existing authorised development testers: see the [development testing instructions](vk-ham-ref/USER-GUIDE.md#development-testing). No installation is needed for external review.
 
-See [release review](vk-ham-ref/RELEASE-REVIEW.md) for the v1.0 acceptance criteria and outstanding data permissions.
+- `main`: stable releases.
+- `dev`: VK HAM REF review candidate.
+- `morse-light-dev`: MORSE LIGHT development.
+- Host regression tests on dev: `sh tests/run.sh`.
 
-## Licence and acknowledgement
+Original software: [MIT](LICENSE). Third-party reference content is subject to separate rights and source conditions. See [source notices](vk-ham-ref/SOURCE-NOTICES.md) and [licensing review](vk-ham-ref/LICENSING-REVIEW.md).
 
-Original project code: MIT (see LICENSE). Third-party reference data is subject to separate rights and source conditions; see [source notices](vk-ham-ref/SOURCE-NOTICES.md) and the [licensing review](vk-ham-ref/LICENSING-REVIEW.md). Developed with AI assistance. Uses the documented Open-UV5R-Mini API; thanks to MegaTheLEGEND and contributors. No upstream app source is bundled or relicensed. The project is independent of upstream.
+Developed by VK3LEO / r33zA with AI assistance. Thanks to MegaTheLEGEND and contributors. Independent project; no upstream app source is bundled or relicensed.
+
+**73 de VK3LEO**
