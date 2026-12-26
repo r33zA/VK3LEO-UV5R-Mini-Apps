@@ -1,7 +1,7 @@
 /* MORSE LIGHT: optical Morse quick messages. Original MIT implementation. */
 #include "app/userapp.h"
 
-#define APP_VERSION "1.0"
+#define APP_VERSION "1.1"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define MAX_MESSAGE 40u
@@ -612,6 +612,7 @@ static void draw(void)
         row(3,"OPTICAL MORSE",COLOR_TEXT,false);
         row(4,"ITU TIMING RATIOS",COLOR_TEXT,false);
         row(5,"5-20 WPM / REPEAT",COLOR_DIM,false);
+        row(7,"MIT OPEN SOURCE",COLOR_DIM,false);
         footer("EXIT BACK");
     }
 }

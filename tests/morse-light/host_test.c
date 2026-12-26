@@ -177,8 +177,8 @@ int main(void)
     assert(preset_pos==8); press(KEY_ACT_MENU); assert(screen==CONFIRM && !output);
     press(KEY_ACT_EXIT); assert(screen==QUICK && preset_pos==8);
     reset(0); press(KEY_5); assert(screen==ABOUT);
-    assert(!strcmp(rows_seen[0],"MORSE LIGHT 1.0"));
-    assert(!rows_seen[7][0]);
+    assert(!strcmp(rows_seen[0],"MORSE LIGHT 1.1"));
+    assert(!strcmp(rows_seen[7],"MIT OPEN SOURCE"));
     press(KEY_ACT_EXIT);
     assert(screen==HOME && !output);
     reset(0); press(KEY_2); assert(screen==EDIT && editor_active);
