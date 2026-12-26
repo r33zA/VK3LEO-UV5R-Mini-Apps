@@ -35,6 +35,8 @@ Actual application screens captured during v0.8, v1.0 and v1.1 hardware testing.
 Install and update through the
 [repository homepage](../README.md#quick-install).
 
+<img src="images/screenshots/16-app-manager-v1.1.png" width="720" alt="MORSE LIGHT v1.1 in the Web Apps Manager">
+
 ## Controls
 
 - Main menu: UP/DOWN and MENU, or 1 for Quick Send, 2 for New Message, 3 for My Messages, 4 for Settings and 5 for About.
