@@ -3,13 +3,36 @@
 #include <string.h>
 #include "../vk-ham-ref/vk-ham-ref.c"
 static unsigned draws, row_highlights;
+static const char *expected_text;
+static uint16_t expected_color;
+static unsigned color_matches;
+
+static void watch_color(const char *text, uint16_t color)
+{
+    expected_text=text;
+    expected_color=color;
+    color_matches=0;
+}
+
+static void confirm_color(void)
+{
+    assert(color_matches>0);
+    expected_text=NULL;
+}
+
 _Static_assert(COUNT(pages)==10,"main page count");
 _Static_assert(COUNT(regions)==8,"VK region count");
 _Static_assert(COUNT(airport_sections)==60,"airport count");
 _Static_assert(COUNT(marine_channels)==74,"marine count");
 void Clear(const char *a,const char *b) { assert(strlen(a)<=12 && strlen(b)<=20); ++draws; row_highlights=0; }
 void UI_PrintString(const char *s,uint8_t x,uint8_t y,uint16_t fg,uint16_t bg,uint8_t size) {
-    (void)fg;
+
+    if(expected_text && !strcmp(s,expected_text)) {
+        assert(fg==expected_color);
+        assert(bg==COLOR_BG);
+        ++color_matches;
+    }
+
     if(bg==COLOR_ACCENT) ++row_highlights;
     if(strlen(s)>20 || x+strlen(s)*6>126) fprintf(stderr,"Overflow: %s at %u\n",s,x);
     assert(strlen(s)<=20 && size==1 && x+strlen(s)*6<=126 && y+8<=128);
@@ -50,7 +73,97 @@ static void leaf(void) {
     press(KEY_1); assert(draws==before && current_ref()==p);
     scroll_checks();
 }
+
+static void expect_ref_color(const char *line,
+                             const char *token,
+                             uint16_t color)
+{
+    watch_color(token,color);
+    ref_row(0,line);
+    confirm_color();
+}
+
+static void color_checks(void)
+{
+    enter();
+
+    page=0;
+    sub_tab=2;
+
+    expect_ref_color("-0.600 BLOCK A",
+                     "-0.600",COLOR_INFO);
+    expect_ref_color("+0.600 BLOCK B/C",
+                     "+0.600",COLOR_INFO);
+    expect_ref_color("+0.600 BLOCK B/C",
+                     "BLOCK B/C",COLOR_TEXT);
+    expect_ref_color("TX MINUS RX (MHZ)",
+                     "TX MINUS RX (MHZ)",COLOR_DIM);
+
+    expect_ref_color("WIA FEB 2026 PP18-19",
+                     "WIA FEB 2026 PP18-19",COLOR_DIM);
+
+    page=8;
+    expect_ref_color("A  ALFA","A",COLOR_RX);
+    expect_ref_color("A  ALFA"," ALFA",COLOR_TEXT);
+
+    page=AIR_PAGE;
+    sub_tab=2;
+    expect_ref_color("CTAF TRAFFIC ADVIS.",
+                     "CTAF",COLOR_RX);
+    expect_ref_color("NOT FOR FLIGHT USE",
+                     "NOT FOR FLIGHT USE",COLOR_WARN);
+
+    expect_ref_color("ERSA 26 NOV 2026",
+                     "ERSA 26 NOV 2026",COLOR_DIM);
+
+    page=ABOUT_PAGE;
+    expect_ref_color("VK HAM REF " APP_VERSION,
+                     "VK HAM REF " APP_VERSION,
+                     COLOR_INFO);
+
+    watch_color("--",COLOR_DIM);
+    marine_value(3,"SHIP TX",0);
+    confirm_color();
+
+    mar_pos=0;
+    mar_info=true;
+    watch_color("DUPLEX CHANNEL",COLOR_DIM);
+    draw_marine();
+    confirm_color();
+
+    enter();
+    tick(true);
+    press(KEY_3);
+    press(KEY_0);
+    watch_color("INVALID CHANNEL",COLOR_TX);
+    press(KEY_0);
+    confirm_color();
+
+    enter();
+    tick(true);
+    press(KEY_5);
+    press(KEY_9);
+    press(KEY_9);
+    watch_color("NO SUCH CHANNEL",COLOR_TX);
+    press(KEY_ACT_MENU);
+    confirm_color();
+
+    enter();
+    tick(true);
+    press(KEY_7);
+    press(KEY_2);
+    press(KEY_1);
+    press(KEY_0);
+    watch_color("INVALID AIRPORT",COLOR_TX);
+    press(KEY_0);
+    confirm_color();
+
+    puts("PASS: 16 targeted UI colour checks");
+}
+
 int main(void) {
+    color_checks();
+
     enter(); tick(true); assert(row_highlights>0); unsigned d=draws; tick(false); assert(draws==d);
     press(KEY_ACT_UP); assert(selected==9); press(KEY_ACT_DOWN); assert(selected==0);
     for(int p=0;p<COUNT(pages);++p) {

@@ -1,11 +1,11 @@
-/* VK HAM REF 0.11: Australian radio quick reference.
+/* VK HAM REF 0.12: Australian radio quick reference.
  * Original code using the Open-UV5R-Mini public app API.
  * No radio tuning, transmitting, settings writes or persistent storage.
  * SPDX-License-Identifier: MIT
  */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.11"
+#define APP_VERSION "0.12"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define ROWS 9
@@ -1532,10 +1532,15 @@ static void scrollbar(int pos, int max, int visible, int count)
     ST7735S_FillRect(126, (uint8_t)(16 + (96 - h) * pos / max),
                      2, (uint8_t)h, COLOR_ACCENT);
 }
-static void footer(const char *s)
+static void footer_color(const char *s, uint16_t color)
 {
     ST7735S_FillRect(0, 113, 128, 1, COLOR_FAINT);
-    UI_PrintString(s, 2, 118, COLOR_TEXT, COLOR_BG, 1);
+    UI_PrintString(s, 2, 118, color, COLOR_BG, 1);
+}
+
+static void footer(const char *s)
+{
+    footer_color(s,COLOR_TEXT);
 }
 static bool begins(const char *s, const char *prefix)
 {
@@ -1557,7 +1562,25 @@ static bool is_heading(const char *s)
 }
 static uint16_t ref_color(const char *s)
 {
-    if(is_heading(s)) return COLOR_DIM;
+    if(is_heading(s) ||
+       equals(s,"TX MINUS RX (MHZ)") ||
+       begins(s,"WIA FEB 2026") ||
+       begins(s,"ERSA 26 NOV 2026") ||
+       equals(s,"ADF NOV 2026 CYCLE") ||
+       equals(s,"ACMA / AMSA GUIDANCE") ||
+       equals(s,"AIRSERVICES / ERSA") ||
+       equals(s,"25 JUL 2026 UPDATE") ||
+       equals(s,"17 DEC 2026 LIST") ||
+       equals(s,"GITHUB: R33ZA"))
+        return COLOR_DIM;
+
+    if(page==ABOUT_PAGE && begins(s,"VK HAM REF "))
+        return COLOR_INFO;
+
+    if(equals(s,"NOT FOR FLIGHT USE") ||
+       equals(s,"RX ONLY / SELECTED") ||
+       equals(s,"REFERENCE ONLY"))
+        return COLOR_WARN;
     if(page==AIR_PAGE && begins(s,"121.500")) return COLOR_WARN;
     if (begins(s, "NO ") || begins(s, "USE ") || begins(s, "CHECK ") ||
         begins(s, "05/35") || begins(s, "22/23") || begins(s, "61-63") ||
@@ -1572,10 +1595,30 @@ static void ref_row(int r, const char *s)
     if (color!=COLOR_TEXT) { row(r,s,color,false); return; }
     char part[21];
     int n=0;
-    bool number=(*s>='0'&&*s<='9')||*s=='-', freq=false;
+
+    bool identifier =
+        page==8 ||
+        (page==AIR_PAGE && sub_tab==2 &&
+         *s!=' ' && !equals(s,"FREQ VARIES BY SITE"));
+
+    if(identifier) {
+        while(n<20 && s[n] && s[n]!=' ') {
+            part[n]=s[n];
+            ++n;
+        }
+        part[n]=0;
+        row(r,part,COLOR_RX,false);
+        if(s[n])
+            UI_PrintString(s+n+1,
+                (uint8_t)(2+(n+1)*6),
+                (uint8_t)(16+11*r),
+                COLOR_TEXT,COLOR_BG,1);
+        return;
+    }
+    bool number=(*s>='0'&&*s<='9')||*s=='-'||*s=='+', freq=false;
     while(n<20 && s[n] && s[n]!=' ') {
         char c=s[n];
-        if(c=='.'||c=='-') freq=true;
+        if(c=='.'||c=='-'||(c=='+'&&n==0)) freq=true;
         else if(c<'0'||c>'9') number=false;
         part[n++]=c;
     }
@@ -1653,7 +1696,7 @@ static void marine_value(int r,const char *label,uint32_t f)
     char b[8];
     marine_freq(b,f);
     row(r,label,COLOR_TEXT,false);
-    UI_PrintString(b,56,(uint8_t)(16+11*r),COLOR_INFO,COLOR_BG,1);
+    UI_PrintString(b,56,(uint8_t)(16+11*r),f?COLOR_INFO:COLOR_DIM,COLOR_BG,1);
 }
 static void draw_marine(void)
 {
@@ -1679,7 +1722,7 @@ static void draw_marine(void)
         }
         else if(!m->tx||!marine_rx(m)) row(5,"-- NOT LISTED",COLOR_DIM,false);
         else if(!m->coast) row(5,"SHIP TO SHIP RX",COLOR_DIM,false);
-        else if(m->tx!=m->coast) row(5,"DUPLEX / COAST RX",COLOR_DIM,false);
+        else if(m->tx!=m->coast) row(5,"DUPLEX CHANNEL",COLOR_DIM,false);
         else row(5,"SAME TX/RX FREQ",COLOR_DIM,false);
         row(6,"CHECK LOCAL RULES",COLOR_WARN,false);
         row(7,"USE MARINE EQUIPMENT",COLOR_WARN,false);
@@ -1699,7 +1742,7 @@ static void draw_marine(void)
     marine_value(7,"SHIP TX",m->tx);
     marine_value(8,"SHIP RX",marine_rx(m));
     scrollbar(mar_top,COUNT(marine_channels)-MAR_ROWS,MAR_ROWS,COUNT(marine_channels));
-    if(mar_invalid) footer("NO SUCH CHANNEL");
+    if(mar_invalid) footer_color("NO SUCH CHANNEL",COLOR_TX);
     else if(mar_digits) {
         char b[]="CH ____  MENU GO";
         int n=mar_number;
@@ -1736,7 +1779,7 @@ static void draw(void)
             char jump[] = "GO TO CH 0_";
             jump[9] = (char)('0' + cb_digit);
             footer(jump);
-        } else if(cb_invalid) footer("INVALID CHANNEL");
+        } else if(cb_invalid) footer_color("INVALID CHANNEL",COLOR_TX);
         else footer("MENU INFO  01-80");
     } else if (page == MAR_PAGE) {
         draw_marine();
@@ -1757,7 +1800,7 @@ static void draw(void)
             char b[]="AIRPORT 0_  EXIT";
             b[8]=(char)('0'+airport_digit);
             footer(b);
-        } else if(airport_invalid) footer("INVALID AIRPORT");
+        } else if(airport_invalid) footer_color("INVALID AIRPORT",COLOR_TX);
         else {
             char b[]="MENU OPEN  01-00";
             b[14]=(char)('0'+r->count/10);
