@@ -1,6 +1,10 @@
 # VK HAM REF — illustrated user guide
 
-For v0.11 review candidate on Open-UV5R-Mini. All screens are genuine captures from the tested radio; no installation is needed to view this guide. This is a reference utility only, not authority to transmit or operational aviation information.
+For v0.13 review candidate on Open-UV5R-Mini. All screens are genuine captures from the tested radio (v0.11–v0.13; see the [gallery](SCREENSHOTS.md) for capture versions); no installation is needed to view this guide. This is a reference utility only, not authority to transmit or operational aviation information.
+
+## Display colours
+
+Cyan: frequencies and information. Green: reference identifiers. White: descriptions and selected text. Yellow: warnings. Grey: secondary information. Red: invalid-entry feedback. Blue backgrounds: selected menu or directory rows.
 
 ## Main menu
 
@@ -54,7 +58,7 @@ Open section **7**, then the airport directory. Choose a traditional VK region u
 
 Open sections 6, 8 or 9 from the main index. About is opened with 0 and remains static. Check current sources before relying on any reference data.
 
-<img src="images/screenshots/03-about.png" width="210" alt="About v0.11">
+<img src="images/screenshots/03-about.png" width="210" alt="About v0.13">
 
 ## Development testing
 
@@ -65,4 +69,4 @@ This existing public dev branch is a review candidate; stable redistribution per
 3. Connect the radio and use **Apps > Updates** when an update is offered. Repository checks are automatic in the redesigned interface (normally at intervals of at least ten minutes); the older interface had a manual Sync button.
 4. Review the development warning and follow confirmation prompts. Do not proceed on build errors. Open the app via **MENU > APPS > VK HAM REF**.
 
-Minimum firmware is 1.0.26; v0.11 was tested on 1.0.27. See [application overview](README.md), [source notices](SOURCE-NOTICES.md) and [release review](RELEASE-REVIEW.md).
+Minimum firmware is 1.0.26; v0.13 was tested on 1.0.27. See [application overview](README.md), [source notices](SOURCE-NOTICES.md) and [release review](RELEASE-REVIEW.md).

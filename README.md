@@ -2,7 +2,7 @@
 
 Independent, open-source radio utilities for [Open-UV5R-Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini).
 
-This branch contains **VK HAM REF v0.11 — review candidate**. For stable applications, including MORSE LIGHT v1.1, visit the [main repository](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps).
+This branch contains **VK HAM REF v0.13 — review candidate**. For stable applications, including MORSE LIGHT v1.1, visit the [main repository](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps).
 
 ## VK HAM REF — Australian Radio Quick Reference
 
@@ -12,7 +12,7 @@ An offline, display-only reference for the Baofeng UV-5R Mini. No tuning, RF tra
 | :---: | :---: | :---: |
 | <img src="vk-ham-ref/images/screenshots/01-main-menu.png" width="200" alt="Main menu"> | <img src="vk-ham-ref/images/screenshots/18-airband-menu.png" width="200" alt="Airband navigation"> | <img src="vk-ham-ref/images/screenshots/03-about.png" width="200" alt="About"> |
 
-Actual radio screens, captured 26 December 2026. No radio or installation is required to review the documentation.
+Actual radio screens, captured 26 December 2026 (v0.11–v0.13; see the gallery for capture versions). No radio or installation is required to review the documentation.
 
 ## Review and documentation
 
@@ -30,7 +30,7 @@ Actual radio screens, captured 26 December 2026. No radio or installation is req
 
 Hardware-tested review candidate, not a stable public release. WIA and Airservices permission enquiries have been sent; no permission has been confirmed. Other source-rights and release checks remain open. This existing development branch is public; do not treat it as a stable distribution or an endorsement by any source organisation.
 
-Minimum firmware: 1.0.26. Latest tested build: v0.11 on firmware 1.0.27.
+Minimum firmware: 1.0.26. Latest tested build: v0.13 on firmware 1.0.27.
 
 ## Development
 

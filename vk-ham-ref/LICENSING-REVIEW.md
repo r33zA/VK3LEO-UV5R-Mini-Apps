@@ -12,7 +12,7 @@ Australian copyright distinguishes facts from their original expression and pote
 | Airservices Australia | Enquiry reported sent by VK3LEO on 22 December 2026; substantive response not confirmed. |
 | Defence / other sources | Separate rights review outstanding; no new permission confirmed. |
 
-Reviewer overview pages: [WIA](WIA-REVIEW.md) and [Airservices Australia](AIRSERVICES-REVIEW.md). Detailed screenshots are held separately for direct review. Follow-up links and detailed packs have not been confirmed sent. No fee, licence grant or approval to release is recorded. Historical notes below describe status at their respective review stages, before the enquiries were sent.
+Reviewer overview pages: [WIA](WIA-REVIEW.md) and [Airservices Australia](AIRSERVICES-REVIEW.md). Detailed screenshots are held separately for direct review. Both original enquiry messages contain the existing `tree/dev` URL, which now links to the updated reviewer pages. No supplementary email is needed solely for this update; detailed packs have not been confirmed sent. No fee, licence grant or approval to release is recorded. Historical notes below describe status at their respective review stages, before the enquiries were sent.
 
 ## Findings
 

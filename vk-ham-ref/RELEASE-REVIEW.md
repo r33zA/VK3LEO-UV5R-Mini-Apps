@@ -2,7 +2,7 @@
 
 Opened 22 December 2026 against v0.8, commit `37c5fae15a05ca3d574e9ceceed9eabd36ceb142`.
 
-Current status: v0.11 hardware validation complete; data permissions and stable release gates remain open. See the [latest validation record](#v011-review-candidate--26-december-2026) and [permission enquiry status](LICENSING-REVIEW.md#permission-enquiry-status--26-december-2026). Earlier entries are historical.
+Current status: v0.13 hardware validation complete; data permissions and stable release gates remain open. See the [latest validation record](#v013-review-candidate--26-december-2026) and [permission enquiry status](LICENSING-REVIEW.md#permission-enquiry-status--26-december-2026). Earlier entries are historical.
 
 ## Scope and status
 
@@ -252,3 +252,32 @@ Source and manifest commit `38dce60c784d00af02ecde5fb2d6a35a501626f9`. About scr
 Nominal 48 KiB slot comparison: 67.3%, 16,088 bytes remaining. This is a transfer-size comparison, not a measurement of allocated flash, RAM or stack. Other hardware variants remain unverified. Actual screenshots are in the [public gallery](SCREENSHOTS.md); detailed WIA and aviation examples are held separately for reviewer use. Visual UI review found no clipping in the supplied captures. Optional cosmetic findings: inconsistent positive/negative repeater-offset colour and ambiguous `DUPLEX / COAST RX` wording. No functional or reference data changes proposed for this documentation pass.
 
 Reviewer pages and user guide are prepared. WIA and Airservices enquiries were reported sent 22 December; see [licensing review](LICENSING-REVIEW.md). No permission is confirmed. Stable release, other source-rights checks, final data/statutory review and owner approval remain open. `main` is unchanged.
+
+## v0.12 visual refinement — 26 December 2026
+
+Source and manifest commit `18996fc6eeaad1385ae1a11b16188a4ad1cc4020`. Full host regression suite and 16 targeted UI colour checks passed. Maintainer reported **17/17 hardware checks passed** on firmware 1.0.27: installation, About readability, signed offsets, source colours, marine wording and missing-frequency colours, three invalid-entry messages, airband terms and safety notes, phonetic letters, selection contrast, read-only scrolling and normal operation after exit. Builder-reported transfer: **33,536 bytes**. Supplied screenshots support the visual changes; no clipping was observed in those captures. Reference data and navigation unchanged.
+
+## v0.13 review candidate — 26 December 2026
+
+Source and manifest commit `6bc58763615531543cbf086119be95a73d5328be`. Full host regression suite passed, including 20,000 mixed-key events, display bounds and 31 targeted colour checks. Maintainer reported **12/12 hardware checks passed** on firmware 1.0.27.
+
+| Hardware check | Result |
+| --- | --- |
+| Build and install v0.13 | PASS |
+| About displays v0.13 | PASS |
+| Callsign prefixes green | PASS |
+| Airport region identifiers green | PASS |
+| Airport directory ICAO codes green | PASS |
+| Individual airport profile ICAO codes green | PASS |
+| EME/WSPR frequency ranges cyan | PASS |
+| Selected airport rows white on blue | PASS |
+| No text clipping or alignment issues | PASS |
+| Previous v0.12 colours retained | PASS |
+| Navigation and scrolling | PASS |
+| Normal radio operation after exit | PASS |
+
+The supplied About, callsign, regional and airport directory, Moorabbin profile and operating-note screenshots corroborate the reported visual checks. The successful transfer screenshot reports **33,952 bytes** (416 more than v0.12; 69.1% of a nominal 48 KiB slot, with 15,200 bytes remaining in that comparison). Transfer size is not an allocated-flash, runtime RAM or stack measurement. The host test uses a stub API; other hardware variants are not independently validated.
+
+No reference frequency, allocation, navigation or radio-control changes in v0.12/v0.13. The public gallery has been refreshed with genuine captures, with versions identified; detailed WIA and aviation content screenshots remain separate for direct reviewer use. Original enquiry URLs point to the unchanged dev homepage and reach the updated review pages. No additional correspondence is required solely for this documentation update.
+
+Freeze v0.13 as the pre-v1.0 review candidate, not a stable public release. Permissions, other source-rights questions, final data/statutory review, remaining release gates and owner approval are unresolved. The existing public dev branch does not constitute permission. No change to `main`, MORSE LIGHT or source licensing.

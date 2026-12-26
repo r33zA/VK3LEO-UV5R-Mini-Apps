@@ -145,3 +145,14 @@ WIA Technical Advisory Committee band plan, February 2026 pp. 18–21 checked ag
 - About and Web Apps Manager presentation refined; data and functionality unchanged.
 - Host tests and 12/12 focused hardware checks passed on firmware 1.0.27. Transfer: 33,064 bytes.
 - See the [v0.11 validation record](RELEASE-REVIEW.md#v011-review-candidate--26-december-2026).
+
+### 0.12 — visual polish
+
+- Consistent positive/negative offset colours; green phonetic and aviation abbreviations; muted source dates and missing marine frequencies; yellow safety notes and red invalid-entry feedback. Clarified marine duplex wording without changing allocations.
+- 16 targeted colour checks and full host regression suite passed. Maintainer hardware checks: 17/17 on firmware 1.0.27. Transfer: 33,536 bytes.
+
+### 0.13 — final pre-v1.0 review candidate
+
+- Green VK prefixes, airport-region and ICAO identifiers; white-on-blue selected rows; cyan EME/WSPR frequency ranges; muted call-area heading. No frequency, allocation or navigation changes.
+- 31 targeted colour checks and full host regression suite passed. Maintainer hardware checks: 12/12 on firmware 1.0.27. Transfer: 33,952 bytes.
+- Feature freeze pending data permissions, remaining review gates and owner approval. See the [v0.13 validation record](RELEASE-REVIEW.md#v013-review-candidate--26-december-2026).

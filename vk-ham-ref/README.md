@@ -1,4 +1,4 @@
-# VK HAM REF v0.11
+# VK HAM REF v0.13
 
 ### Australian Radio Quick Reference
 
@@ -12,7 +12,7 @@
 | :---: | :---: | :---: |
 | <img src="images/screenshots/01-main-menu.png" width="210" alt="Main menu"> | <img src="images/screenshots/12-uhf-cb-directory.png" width="210" alt="UHF CB directory"> | <img src="images/screenshots/20-airport-regions.png" width="210" alt="Airport regions"> |
 
-Actual application screenshots; the icon above is illustrative artwork, not a hardware photograph. See the [complete public screenshot gallery](SCREENSHOTS.md).
+Actual application screenshots from v0.11–v0.13 (versions identified in the gallery); the icon above is illustrative artwork, not a hardware photograph. See the [complete public screenshot gallery](SCREENSHOTS.md).
 
 ## Review without a radio
 
@@ -48,15 +48,19 @@ Use the radio keypad to open sections, scroll through reference pages and jump d
 
 | Item | Result |
 | --- | --- |
-| Version | 0.11 review candidate |
+| Version | 0.13 review candidate |
 | Minimum firmware | 1.0.26 |
-| Tested firmware for v0.11 | 1.0.27 |
-| Host regression suite | PASS, including 20,000 mixed-key events |
-| Focused hardware checks | 12/12 PASS, including visual About confirmation |
-| Builder-reported transfer | 33,064 bytes |
+| Tested firmware for v0.13 | 1.0.27 |
+| Host regression suite | PASS, including 20,000 mixed-key events and 31 targeted UI colour checks |
+| Focused hardware checks | 12/12 PASS (v0.13); 17/17 PASS (v0.12) |
+| Builder-reported transfer | 33,952 bytes |
 | Reference data | Unchanged from v0.10 |
 
 Hardware checks are maintainer-reported on the tested Mini, not independent certification. Transfer size is not runtime RAM or stack usage. Other variants remain unverified. See [release review](RELEASE-REVIEW.md) and [development history](DEVELOPMENT.md).
+
+## Visual conventions
+
+Cyan marks frequencies and informational headings; green identifies reference codes; white is general text and selected text; yellow marks warnings, grey marks secondary information, and red marks invalid entries. Blue backgrounds identify selected menu and directory rows. Read-only pages scroll without a selection bar.
 
 ## Reference limitations and data rights
 

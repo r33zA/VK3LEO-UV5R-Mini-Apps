@@ -1,6 +1,6 @@
 # VK HAM REF — Airservices Australia review overview
 
-Actual screenshots of VK HAM REF v0.11 on a UV-5R Mini running Open-UV5R-Mini v1.0.27, captured on 26 December 2026. Screens are resized and padded for consistent presentation; displayed content is unchanged. No radio or installation is needed to view them. Development review candidate, not a stable public release.
+Actual screenshots of VK HAM REF v0.11–v0.13 on a UV-5R Mini running Open-UV5R-Mini v1.0.27, captured on 26 December 2026. The current review candidate is v0.13; earlier captures are retained where useful and identified in the [screenshot gallery](SCREENSHOTS.md). Screens are resized and padded for consistent presentation; displayed content is unchanged. No radio or installation is needed to view them. Development review candidate, not a stable public release.
 
 ## What the application does
 
