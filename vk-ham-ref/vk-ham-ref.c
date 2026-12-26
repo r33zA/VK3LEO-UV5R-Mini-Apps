@@ -1,11 +1,11 @@
-/* VK HAM REF 0.12: Australian radio quick reference.
+/* VK HAM REF 0.13: Australian radio quick reference.
  * Original code using the Open-UV5R-Mini public app API.
  * No radio tuning, transmitting, settings writes or persistent storage.
  * SPDX-License-Identifier: MIT
  */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.12"
+#define APP_VERSION "0.13"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define ROWS 9
@@ -1552,6 +1552,41 @@ static bool equals(const char *a,const char *b)
     while(*a && *b && *a==*b) { ++a; ++b; }
     return *a==*b;
 }
+/* Colour one token while preserving the original layout.
+ * Selected rows retain white text on the blue background. */
+static void token_row(int r, const char *s, int start,
+                      uint16_t color, bool active)
+{
+    if(active) {
+        row(r,s,COLOR_TEXT,true);
+        return;
+    }
+
+    char part[21];
+    int n=0;
+    uint8_t y=(uint8_t)(16+11*r);
+
+    if(start) {
+        for(int i=0;i<start;++i) part[i]=s[i];
+        part[start]=0;
+        row(r,part,COLOR_TEXT,false);
+    }
+
+    while(start+n<20 && s[start+n] && s[start+n]!=' ') {
+        part[n]=s[start+n];
+        ++n;
+    }
+    part[n]=0;
+
+    UI_PrintString(part,(uint8_t)(2+start*6),
+                   y,color,COLOR_BG,1);
+
+    if(s[start+n])
+        UI_PrintString(s+start+n,
+                       (uint8_t)(2+(start+n)*6),
+                       y,COLOR_TEXT,COLOR_BG,1);
+}
+
 static bool is_heading(const char *s)
 {
     return equals(s,"BAND SEGMENTS (MHZ)") || equals(s,"REPEATER OFFSETS") ||
@@ -1563,6 +1598,7 @@ static bool is_heading(const char *s)
 static uint16_t ref_color(const char *s)
 {
     if(is_heading(s) ||
+       equals(s,"TRADITIONAL VK AREAS") ||
        equals(s,"TX MINUS RX (MHZ)") ||
        begins(s,"WIA FEB 2026") ||
        begins(s,"ERSA 26 NOV 2026") ||
@@ -1595,6 +1631,29 @@ static void ref_row(int r, const char *s)
     if (color!=COLOR_TEXT) { row(r,s,color,false); return; }
     char part[21];
     int n=0;
+
+    if(page==5 && begins(s,"VK") &&
+       s[2]>='0' && s[2]<='9' && s[3]==' ') {
+        token_row(r,s,0,COLOR_RX,false);
+        return;
+    }
+
+    if(page==AIR_PAGE && sub_tab==1 && airport_tab>=0 &&
+       begins(s,current_ref()->title) && s[4]==' ') {
+        token_row(r,s,0,COLOR_RX,false);
+        return;
+    }
+
+    if((page==0 || page==1) && sub_tab==3) {
+        if(begins(s,"EME ")) {
+            token_row(r,s,4,COLOR_INFO,false);
+            return;
+        }
+        if(begins(s,"WSPR ")) {
+            token_row(r,s,5,COLOR_INFO,false);
+            return;
+        }
+    }
 
     bool identifier =
         page==8 ||
@@ -1787,14 +1846,16 @@ static void draw(void)
         Clear("AIRPORTS","");
         row(0,"60 AIRPORTS / VK",COLOR_INFO,false);
         for(int i=0;i<COUNT(regions);++i)
-            row(i+1,regions[i].label,COLOR_TEXT,region_selected==i);
+            token_row(i+1,regions[i].label,0,COLOR_RX,region_selected==i);
         footer("1-8 MENU OPEN EXIT");
     } else if (airport_menu()) {
         const Region *r=&regions[region_tab];
         Clear(r->title,"");
         row(0,r->heading,COLOR_INFO,false);
         for(int i=0;i<INDEX_ROWS && airport_top+i<r->count;++i)
-            row(i+1,airport_sections[r->first+airport_top+i].label,COLOR_TEXT,airport_selected==airport_top+i);
+            token_row(i+1,
+                      airport_sections[r->first+airport_top+i].label,
+                      3,COLOR_RX,airport_selected==airport_top+i);
         scrollbar(airport_top,r->count-INDEX_ROWS,INDEX_ROWS,r->count);
         if(airport_digit>=0) {
             char b[]="AIRPORT 0_  EXIT";

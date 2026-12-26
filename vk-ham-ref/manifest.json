@@ -1,7 +1,7 @@
 {
   "name": "VK HAM REF",
   "title": "VK HAM REF",
-  "version": "0.12",
+  "version": "0.13",
   "author": "@r33zA",
   "category": "Tools",
   "description": "Offline Australian radio reference: amateur bands, UHF CB, marine VHF, APRS, 60 airports, callsigns, satellites and phonetic alphabet.",
@@ -9,5 +9,5 @@
   "source": "vk-ham-ref.c",
   "picture": "vk-ham-ref.png",
   "warning": "Review candidate. Reference only; data permissions pending.",
-  "news": "Refined reference colours, offset formatting, marine terminology and error feedback. Frequency data and navigation unchanged."
+  "news": "Improved callsign and airport identifier colours, and consistent EME/WSPR frequency formatting. Reference data and navigation unchanged."
 }

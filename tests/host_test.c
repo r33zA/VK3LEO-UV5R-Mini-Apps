@@ -4,13 +4,15 @@
 #include "../vk-ham-ref/vk-ham-ref.c"
 static unsigned draws, row_highlights;
 static const char *expected_text;
-static uint16_t expected_color;
+static uint16_t expected_color, expected_bg;
+static unsigned color_checks_run;
 static unsigned color_matches;
 
 static void watch_color(const char *text, uint16_t color)
 {
     expected_text=text;
     expected_color=color;
+    expected_bg=COLOR_BG;
     color_matches=0;
 }
 
@@ -18,6 +20,7 @@ static void confirm_color(void)
 {
     assert(color_matches>0);
     expected_text=NULL;
+    ++color_checks_run;
 }
 
 _Static_assert(COUNT(pages)==10,"main page count");
@@ -29,7 +32,7 @@ void UI_PrintString(const char *s,uint8_t x,uint8_t y,uint16_t fg,uint16_t bg,ui
 
     if(expected_text && !strcmp(s,expected_text)) {
         assert(fg==expected_color);
-        assert(bg==COLOR_BG);
+        assert(bg==expected_bg);
         ++color_matches;
     }
 
@@ -158,7 +161,78 @@ static void color_checks(void)
     press(KEY_0);
     confirm_color();
 
-    puts("PASS: 16 targeted UI colour checks");
+    /* Callsign reference. */
+    enter();
+    page=5;
+    expect_ref_color("VK3 VICTORIA",
+                     "VK3",COLOR_RX);
+    expect_ref_color("VK3 VICTORIA",
+                     " VICTORIA",COLOR_TEXT);
+    expect_ref_color("TRADITIONAL VK AREAS",
+                     "TRADITIONAL VK AREAS",COLOR_DIM);
+    expect_ref_color("VK0/VK9: 12 MONTHS",
+                     "VK0/VK9: 12 MONTHS",COLOR_TEXT);
+
+    /* Frequencies following mode labels. */
+    page=0;
+    sub_tab=3;
+    expect_ref_color("EME 144.110-144.200",
+                     "144.110-144.200",COLOR_INFO);
+    expect_ref_color("WSPR 144.4904-.4906",
+                     "144.4904-.4906",COLOR_INFO);
+    expect_ref_color("EME 144.110-144.200",
+                     "EME ",COLOR_TEXT);
+
+    page=1;
+    expect_ref_color("EME 432.000-432.100",
+                     "432.000-432.100",COLOR_INFO);
+
+    /* Region selection and contrast. */
+    enter();
+    tick(true);
+    press(KEY_7);
+    press(KEY_2);
+
+    watch_color("VK2",COLOR_RX);
+    draw();
+    confirm_color();
+
+    watch_color("VK1 ACT",COLOR_TEXT);
+    expected_bg=COLOR_ACCENT;
+    draw();
+    confirm_color();
+
+    /* Airport directory. */
+    press(KEY_2);
+
+    watch_color("YMAY",COLOR_RX);
+    draw();
+    confirm_color();
+
+    watch_color(" ALBURY",COLOR_TEXT);
+    draw();
+    confirm_color();
+
+    watch_color("01 YSSY SYDNEY",COLOR_TEXT);
+    expected_bg=COLOR_ACCENT;
+    draw();
+    confirm_color();
+
+    /* Individual airport reference. */
+    press(KEY_0);
+    press(KEY_1);
+
+    watch_color("YSSY",COLOR_RX);
+    draw();
+    confirm_color();
+
+    watch_color(" SYDNEY",COLOR_TEXT);
+    draw();
+    confirm_color();
+
+    assert(color_checks_run==31);
+    printf("PASS: %u targeted UI colour checks\n",
+           color_checks_run);
 }
 
 int main(void) {
