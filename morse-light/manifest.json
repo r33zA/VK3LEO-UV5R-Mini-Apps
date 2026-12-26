@@ -1,6 +1,6 @@
 {
   "name": "MORSE LIGHT",
-  "title": "Optical Morse Signalling",
+  "title": "MORSE LIGHT",
   "version": "1.1",
   "author": "@r33zA",
   "category": "Tools",
@@ -8,6 +8,5 @@
   "system": "1.0.26",
   "source": "morse-light.c",
   "picture": "morse-light.png",
-  "warning": "Updates may erase saved messages/settings. Firmware fix requested. Copy data first. SOS for genuine distress only.",
-  "news": "Updated About screen with MIT licence information."
+  "news": "Updated About screen and verified data retention on firmware 1.0.27."
 }
