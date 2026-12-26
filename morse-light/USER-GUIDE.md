@@ -11,22 +11,26 @@
 >
 > **Before updating, manually record any important saved messages and settings.**
 
-This guide describes MORSE LIGHT v1.0. The release candidate retains the validated v0.8 functionality. Final v1.0 validation and publication are pending.
+This guide describes the functionally validated MORSE LIGHT v1.0.
 
 MORSE LIGHT uses the UV-5R Mini's built-in torch to send optical Morse code. It makes no RF transmit calls. The radio's normal physical PTT controls remain subject to the firmware.
 
-Screenshots in this guide show the validated v0.8 interface.
+Screenshots show the validated v0.8 and final v1.0 interfaces.
 
 ## Install
 
 Requires Open-UV5R-Mini 1.0.26 or later with the documented Light API; persistent storage requires the Store API. Hardware validation was performed on a UV-5R Mini NRFB V0.05 / HW V1.7 running firmware 1.0.26. Other variants have not been independently verified.
 
 1. Back up the radio. Open the [Web Apps Manager](https://megathelegend.github.io/Open-UV5R-Mini/remote.html#apps) using a supported Chromium browser.
-2. Expand **Apps from other people**, add the [development repository URL](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/morse-light-dev) and connect the radio.
+2. Expand **Apps from other people**, add the [stable repository URL](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps) and connect the radio.
 3. Select **Install**, follow the prompts, then open **MENU > APPS > MORSE LIGHT** on the radio.
 4. For updates, connect and click **Sync**, then **Update** if offered. Write down saved messages and settings before updating: application replacement on the tested firmware erases them.
 
-The repository default branch will become the stable installation source only after the public release is published. Until then, use the development branch above.
+The default branch is the intended stable installation source once v1.0 is integrated into main.
+
+<p align="center">
+  <img src="images/screenshots/14-app-manager-warning.png" width="720" alt="Application update warning">
+</p>
 
 ## Quick start
 
@@ -60,6 +64,14 @@ Point the torch at a safe surface, away from eyes and road users. SOS is reserve
 | 5 | ABOUT | Version and attribution |
 
 Quick presets: SOS, NEED HELP, I AM OK, WAIT HERE, YES, NO, THANK YOU, TEST, G'DAY MATE.
+
+### SOS distress warning
+
+<p align="center">
+  <img src="images/screenshots/10-sos-confirmation.png" width="200" alt="SOS distress warning">
+</p>
+
+SOS is reserved for genuine distress. Use TEST for routine testing.
 
 ## Compose and save
 
@@ -112,6 +124,21 @@ Use UP/DOWN to select a row and MENU to cycle its value, or press 1–3. Select 
 
 Settings apply to all message types. Continuous mode must be started manually and stopped with MENU or EXIT. Use finite repeats for everyday use. The gap is the dark interval between passes. The display shows the current character or SOS element, progress, repeat count for finite modes and a countdown between passes.
 
+### Settings feedback
+
+<p align="center">
+  <img src="images/screenshots/11-settings-unsaved.png" width="200" alt="Unsaved changes">
+  <img src="images/screenshots/12-settings-saved.png" width="200" alt="Settings saved">
+</p>
+
+Successful saves remain within Settings. Unsaved changes are discarded when leaving without saving. Save confirmation expires after two seconds or on the next key.
+
+## About
+
+<p align="center">
+  <img src="images/screenshots/09-about.png" width="200" alt="MORSE LIGHT 1.0 About">
+</p>
+
 ## Timing reference
 
 Nominal dot = 1200 / WPM milliseconds. Dash = three dots. Element/letter/word gaps = one/three/seven dots.
@@ -128,6 +155,10 @@ Nominal dot = 1200 / WPM milliseconds. Dash = three dots. Element/letter/word ga
 These are nominal values verified in simulated host tests. Cooperative firmware scheduling and display work can extend optical intervals; physical pulse-duration measurement is deferred.
 
 ## Storage and troubleshooting
+
+<p align="center">
+  <img src="images/screenshots/13-settings-save-failed.png" width="200" alt="Save failed - retry">
+</p>
 
 - Messages and settings survive ordinary app reopening and radio power cycles on the tested firmware.
 - Application update or deletion can erase saved data. Keep an external copy of important messages and settings. This is a known firmware limitation; an upstream feature request has been submitted by the maintainer.

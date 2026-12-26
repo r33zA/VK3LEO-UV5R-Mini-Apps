@@ -11,7 +11,7 @@
 >
 > **Before updating, manually record any important saved messages and settings.**
 
-Status: **v1.0 release candidate**. Production version metadata has been prepared. Final host regression testing, target smoke testing and About screen verification are required before publication.
+Status: **Final v1.0 build validated.** All planned functional release tests passed. Integration into main and public release publication remain pending.
 
 MORSE LIGHT is an optical Morse signalling utility for Open-UV5R-Mini. It uses the radio's built-in flashlight, not an RF transmission.
 
@@ -28,11 +28,33 @@ MORSE LIGHT is an optical Morse signalling utility for Open-UV5R-Mini. It uses t
 
 ## Compatibility and testing
 
-Target: Open-UV5R-Mini 1.0.26 or later with required documented features. Maintainer validation: NRFB V0.05 / HW V1.7, firmware 1.0.26, v0.8 strict host suite passed, 16/16 focused hardware checks passed. v0.8 application transfer size: 11,684 bytes. These results do not certify v1.0 or other hardware variants. Actual optical pulse durations and RAM/stack usage remain unmeasured.
+Target: Open-UV5R-Mini 1.0.26 or later with required documented features.
+
+Validated hardware: UV-5R Mini NRFB V0.05 / HW V1.7.
+Tested firmware: 1.0.26.
+
+- v0.8 hardware checks: 16/16 passed.
+- Initial v1.0 hardware smoke test: 10/10 passed.
+- Final v1.0 refinement checks: 10/10 passed.
+- Final strict host regression suite: passed.
+- Final validated application build: `3cd6d4f`.
+- Final application transfer size: **11,672 bytes**.
+
+Other hardware variants have not been independently verified.
+Actual optical pulse durations and RAM/stack usage remain unmeasured.
+
+## Final interface refinements
+
+- Save Settings remains on the Settings screen.
+- Save confirmation and unchanged-settings feedback appear in Settings.
+- Removed the development preview label from About.
+- Shortened the manifest warning to comply with the upstream limit.
+- Expanded documentation to include 14 actual screenshots.
+- No changes to the Morse timing engine or persistent record format.
 
 ## Important limitations
 
-Updating the application erased stored messages and settings on the tested firmware, although both survive normal power cycles. Copy important data before updating or deleting the app. A request for firmware-side preservation has been submitted by the maintainer; no fix is assumed. No direct flash workaround is used.
+Updating to v0.8 and subsequently from v0.8 to v1.0 erased stored messages and settings on the tested firmware, although both survive normal power cycles. Copy important data before updating or deleting the app. A request for firmware-side preservation has been submitted by the maintainer; no fix is assumed. No direct flash workaround is used.
 
 SOS is for genuine distress only. Never aim the torch at eyes or drivers. Optical signalling is supplementary to emergency services. Ordinary physical PTT behaviour is not changed by the app.
 
@@ -42,11 +64,11 @@ SOS is for genuine distress only. Never aim the torch at eyes or drivers. Optica
 - [x] Draft user guide and release notes
 - [x] Upstream storage preservation request submitted (maintainer reported)
 - [x] Square PNG application artwork and manifest integration
-- [x] Eight actual application screenshots and documentation integration
-- [ ] Final v1.0 About screenshot
-- [ ] Production version, manifest warning and About screen
-- [ ] Final v1.0 strict host test
-- [ ] Final v1.0 target smoke test and transfer size
+- [x] Fourteen actual screenshots and documentation integration
+- [x] Final v1.0 About screenshot
+- [x] Production version, manifest warning and About screen
+- [x] Final v1.0 strict host test
+- [x] Final v1.0 target smoke test and transfer size
 - [ ] Integrate MORSE LIGHT into main, preserving the separate VK HAM REF development branch
 - [ ] Publish versioned GitHub release and stable installation instructions
 

@@ -15,13 +15,13 @@
   <img src="morse-light.png" width="160" alt="MORSE LIGHT application icon">
 </p>
 
-Version 1.0 release candidate for Open-UV5R-Mini. Final release validation is pending. Original MIT implementation. Uses documented flashlight and app-specific storage features; no RF calls or firmware modifications. It does not disable ordinary physical PTT behavior of the radio.
+Version 1.0 for Open-UV5R-Mini. All planned functional release tests have passed. Original MIT implementation. Uses documented flashlight and app-specific storage features; no RF calls or firmware modifications. It does not disable ordinary physical PTT behavior of the radio.
 
 See the [user guide](USER-GUIDE.md) for everyday operation and [draft v1.0 release notes](RELEASE-NOTES-1.0.md) for release preparation.
 
 ## Screenshots
 
-Actual v0.8 screens captured from a UV-5R Mini.
+Actual application screens captured from a UV-5R Mini during v0.8 and final v1.0 hardware testing.
 
 | Main menu | Quick Send | New Message | My Messages |
 | :---: | :---: | :---: | :---: |
@@ -30,6 +30,22 @@ Actual v0.8 screens captured from a UV-5R Mini.
 | Settings | Confirm Send | Sending | Message Complete |
 | :---: | :---: | :---: | :---: |
 | <img src="images/screenshots/05-settings.png" width="180"> | <img src="images/screenshots/06-confirm-send.png" width="180"> | <img src="images/screenshots/07-sending.png" width="180"> | <img src="images/screenshots/08-message-complete.png" width="180"> |
+
+### Release interface
+
+| About | SOS confirmation | Unsaved settings |
+| :---: | :---: | :---: |
+| <img src="images/screenshots/09-about.png" width="180" alt="About"> | <img src="images/screenshots/10-sos-confirmation.png" width="180" alt="SOS confirmation"> | <img src="images/screenshots/11-settings-unsaved.png" width="180" alt="Unsaved settings"> |
+
+| Settings saved | Save failed |
+| :---: | :---: |
+| <img src="images/screenshots/12-settings-saved.png" width="180" alt="Settings saved"> | <img src="images/screenshots/13-settings-save-failed.png" width="180" alt="Save failed"> |
+
+### Web Apps Manager
+
+The application card displays the upstream data retention warning.
+
+<img src="images/screenshots/14-app-manager-warning.png" width="720" alt="Application warning">
 
 ## Controls
 
@@ -46,13 +62,13 @@ Default nominal timing at 8 WPM: 150 ms dot, 450 ms dash; 150/450/1050 ms elemen
 
 ## Install and test
 
-Follow the [repository installation instructions](../README.md#install-apps). In **Apps from other people**, add `https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/tree/morse-light-dev` once, then choose **Install** on the MORSE LIGHT card. To check for updates, reconnect the radio and click **Sync**, then **Update** if offered. Use a known-good backup and the same radio/firmware used for VK HAM REF. Do not install on compiler error. If the Light API is absent, sending is unavailable. No firmware upgrade is implied.
+Follow the [repository installation instructions](../README.md#install-apps). In **Apps from other people**, add `https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps` once after the release is integrated into main, then choose **Install** on the MORSE LIGHT card. To check for updates, reconnect the radio and click **Sync**, then **Update** if offered. Use a known-good backup and the same radio/firmware used for VK HAM REF. Do not install on compiler error. If the Light API is absent, sending is unavailable. No firmware upgrade is implied.
 
 Host tests from the repository root: `sh tests/morse-light/run.sh`. The test double checks all nine presets against independently written waveform strings, letters/digits, rollover, cancellation, missing/short API tables and display bounds. The editor test double checks draft validation, lifecycle, length, custom waveform, exact two-line rendering at every length from 0 to 40, and navigation. The display stub checks the sending screen is not cleared between pulses. It does not verify actual firmware keypad behavior. This is not hardware or firmware ABI verification.
 
 ## Roadmap
 
-0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 two-line editor and stable sending screen; 0.5 confirmed clear-all shortcut; 0.6 persistent personal messages; 0.7 speed/repeat/progress refinements; 0.8 UI polish and regression audit; 1.0 stable release candidate after validation. Five 40-character saved messages implemented in v0.6; host and focused target tests passed. Application-update erasure has been confirmed on the tested firmware; see the retention caveat below.
+0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 two-line editor and stable sending screen; 0.5 confirmed clear-all shortcut; 0.6 persistent personal messages; 0.7 speed/repeat/progress refinements; 0.8 UI polish and regression audit; 1.0 initial stable release build. Five 40-character saved messages implemented in v0.6; host and focused target tests passed. Application-update erasure has been confirmed on the tested firmware; see the retention caveat below.
 
 ## Attribution
 
@@ -202,3 +218,42 @@ At `c71278b`, the maintainer reported a passing complete strict host suite and i
 - Power-cycle retention was confirmed in earlier v0.6/v0.7 tests and reconfirmed in v0.8 for both saved messages and settings. Actual optical pulse timing remains unmeasured. All planned v0.8 functional hardware checks are now complete.
 
 No application code or version changes in this validation record.
+
+
+## v1.0 final validation results
+
+Validated on UV-5R Mini NRFB V0.05 / HW V1.7,
+running Open-UV5R-Mini firmware 1.0.26.
+
+Final application build: `3cd6d4f`.
+
+| Validation | Result |
+| --- | --- |
+| v0.8 focused hardware checks | 16/16 PASS |
+| Initial v1.0 hardware smoke test | 10/10 PASS |
+| Final v1.0 refinement checks | 10/10 PASS |
+| Final strict C11 host regression suite | PASS |
+| Saved messages survive power cycle | PASS |
+| Settings survive power cycle | PASS |
+| Save remains within Settings | PASS |
+| Save feedback and expiry | PASS |
+| Production About screen | PASS |
+| Web Apps Manager update warning | PASS |
+| Final application transfer size | 11,672 bytes |
+
+The final transfer size was confirmed by the installation
+confirmation screenshot. Results are maintainer-reported
+hardware checks, not independent certification.
+
+Updating from v0.8 to the initial v1.0 candidate erased both
+saved messages and settings, reconfirming the known upstream
+firmware limitation. A firmware-side preservation request
+has been submitted. No fix has been confirmed.
+
+Physical optical pulse timing and RAM/stack usage remain
+unmeasured. Host timing results represent simulated nominal
+timing, not measured optical output.
+
+Third-party application card artwork is not currently
+supported by the upstream Web Apps Manager. The repository
+artwork is retained.
