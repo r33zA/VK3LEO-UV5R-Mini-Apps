@@ -4,6 +4,15 @@ Independent, open-source radio utilities and applications for [Open-UV5R-Mini](h
 
 ## Quick Install
 
+<a href="https://megathelegend.github.io/Open-UV5R-Mini/remote.html?add=r33zA/VK3LEO-UV5R-Mini-Apps">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://megathelegend.github.io/Open-UV5R-Mini/img/add-apps-dark.svg">
+    <img alt="Add app repository to Open UV-5R Mini" src="https://megathelegend.github.io/Open-UV5R-Mini/img/add-apps-light.svg" width="270" height="66">
+  </picture>
+</a>
+
+The button opens the web page and asks before it adds this repository. Or add it by hand:
+
 **Use the following repository URL to install stable applications.**
 
 ```text
