@@ -1,11 +1,11 @@
-/* VK HAM REF 0.10: Australian radio quick reference.
+/* VK HAM REF 0.11: Australian radio quick reference.
  * Original code using the Open-UV5R-Mini public app API.
  * No radio tuning, transmitting, settings writes or persistent storage.
  * SPDX-License-Identifier: MIT
  */
 #include "app/userapp.h"
 
-#define APP_VERSION "0.10"
+#define APP_VERSION "0.11"
 #define APP_AUTHOR "@r33zA"
 #define APP_SYSTEM "1.0.26"
 #define ROWS 9
@@ -160,8 +160,15 @@ static const char *const calls[] = {
     "SEE ACMA POLICY"
 };
 static const char *const about[] = {
-    ("VK HAM REF " APP_VERSION), "BY VK3LEO / R33ZA", "22 DEC 2026", "WIA FEB 2026 PLAN",
-    "ACMA / AMSA GUIDANCE", "REFERENCE ONLY", "CHECK CURRENT RULES", "GITHUB: R33ZA"
+    ("VK HAM REF " APP_VERSION),
+    "BY VK3LEO / R33ZA",
+    "MIT CODE LICENCE",
+    "WIA FEB 2026 PLAN",
+    "ACMA / AMSA GUIDANCE",
+    "AIRSERVICES / ERSA",
+    "REFERENCE ONLY",
+    "CHECK CURRENT RULES",
+    "GITHUB: R33ZA"
 };
 
 static const char *const air_freq[] = {
