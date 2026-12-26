@@ -1,27 +1,16 @@
-# MORSE LIGHT 1.0
-
-> [!WARNING]
-> **Application updates and data retention**
->
-> Updating or reinstalling MORSE LIGHT may erase existing saved messages and settings due to a limitation in the upstream Open-UV5R-Mini firmware.
->
-> This behaviour has been confirmed on firmware 1.0.26. Saved messages and settings survive normal radio power cycles.
->
-> A feature request has been submitted to the firmware developer to preserve application data during updates. A fix has not yet been confirmed.
->
-> **Before updating, manually record any important saved messages and settings.**
+# MORSE LIGHT 1.1
 
 <p align="center">
   <img src="morse-light.png" width="160" alt="MORSE LIGHT application icon">
 </p>
 
-Version 1.0 for Open-UV5R-Mini. All planned functional release tests have passed. Original MIT implementation. Uses documented flashlight and app-specific storage features; no RF calls or firmware modifications. It does not disable ordinary physical PTT behavior of the radio.
+Version 1.1 for Open-UV5R-Mini. All planned functional release tests have passed. Original MIT implementation. Uses documented flashlight and app-specific storage features; no RF calls or firmware modifications. It does not disable ordinary physical PTT behavior of the radio.
 
-See the [user guide](USER-GUIDE.md) for everyday operation and [v1.0 release notes](RELEASE-NOTES-1.0.md) for release details.
+See the [user guide](USER-GUIDE.md) for everyday operation and [v1.1 release notes](RELEASE-NOTES-1.1.md) for release details.
 
 ## Screenshots
 
-Actual application screens captured from a UV-5R Mini during v0.8 and final v1.0 hardware testing.
+Actual application screens captured during v0.8, v1.0 and v1.1 hardware testing.
 
 | Main menu | Quick Send | New Message | My Messages |
 | :---: | :---: | :---: | :---: |
@@ -35,7 +24,7 @@ Actual application screens captured from a UV-5R Mini during v0.8 and final v1.0
 
 | About | SOS confirmation | Unsaved settings |
 | :---: | :---: | :---: |
-| <img src="images/screenshots/09-about.png" width="180" alt="About"> | <img src="images/screenshots/10-sos-confirmation.png" width="180" alt="SOS confirmation"> | <img src="images/screenshots/11-settings-unsaved.png" width="180" alt="Unsaved settings"> |
+| <img src="images/screenshots/15-about-v1.1.png" width="180" alt="About"> | <img src="images/screenshots/10-sos-confirmation.png" width="180" alt="SOS confirmation"> | <img src="images/screenshots/11-settings-unsaved.png" width="180" alt="Unsaved settings"> |
 
 | Settings saved | Save failed |
 | :---: | :---: |
@@ -43,9 +32,8 @@ Actual application screens captured from a UV-5R Mini during v0.8 and final v1.0
 
 ### Web Apps Manager
 
-The application card displays the upstream data retention warning.
-
-<img src="images/screenshots/14-app-manager-warning.png" width="720" alt="Application warning">
+Install and update through the
+[repository homepage](../README.md#quick-install).
 
 ## Controls
 
@@ -62,13 +50,21 @@ Default nominal timing at 8 WPM: 150 ms dot, 450 ms dash; 150/450/1050 ms elemen
 
 ## Install and test
 
-Follow the [repository installation instructions](../README.md#install-apps). In **Apps from other people**, add `https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps` once, then choose **Install** on the MORSE LIGHT card. To check for updates, reconnect the radio and click **Sync**, then **Update** if offered. Use a known-good backup and the same radio/firmware used for VK HAM REF. Do not install on compiler error. If the Light API is absent, sending is unavailable. No firmware upgrade is implied.
+Follow the [repository installation instructions](../README.md#quick-install)
+and [update instructions](../README.md#updating-applications).
 
-Host tests from the repository root: `sh tests/morse-light/run.sh`. The test double checks all nine presets against independently written waveform strings, letters/digits, rollover, cancellation, missing/short API tables and display bounds. The editor test double checks draft validation, lifecycle, length, custom waveform, exact two-line rendering at every length from 0 to 40, and navigation. The display stub checks the sending screen is not cleared between pulses. It does not verify actual firmware keypad behavior. This is not hardware or firmware ABI verification.
+Host tests from the repository root:
+
+```bash
+sh tests/morse-light/run.sh
+```
+
+Host tests use a simulated API. They do not independently
+verify target hardware or physical optical timing.
 
 ## Roadmap
 
-0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 two-line editor and stable sending screen; 0.5 confirmed clear-all shortcut; 0.6 persistent personal messages; 0.7 speed/repeat/progress refinements; 0.8 UI polish and regression audit; 1.0 initial stable release build. Five 40-character saved messages implemented in v0.6; host and focused target tests passed. Application-update erasure has been confirmed on the tested firmware; see the retention caveat below.
+0.1 quick messages and timing engine; 0.2 ninth preset (G'DAY MATE), with all nine entries visible; 0.3 native custom text entry; 0.4 two-line editor and stable sending screen; 0.5 confirmed clear-all shortcut; 0.6 persistent personal messages; 0.7 speed/repeat/progress refinements; 0.8 UI polish and regression audit; 1.0 initial stable release build; 1.1 About screen and firmware compatibility update. Five 40-character saved messages implemented in v0.6; host and focused target tests passed. See the validation history below for results across firmware versions.
 
 ## Attribution
 
@@ -186,7 +182,7 @@ Explicit success feedback appears on the destination screen for two seconds (or 
 
 Source audit: fixed 224-byte record/key/marker unchanged, existing revision-1 storage limit and settings offsets retained; no new flash writes or APIs. Added explicit rejection of non-terminated maximum-length drafts, size-before-revision API checks and settings validation before starting the torch. Feedback is nonblocking and wrap-safe; no changes to pulse deadlines, stop controls or repeat spacing. Tests extend existing checks to success/no-op/failure feedback, expiry across uptime rollover, all five maximum-length slots, numeric hints and completed-pass display. The supplied v0.6 saved-message photographs showed no obvious clipping. The subsequent validation results below record the compiled transfer size, update behaviour and v0.8 hardware regression. Physical optical pulse measurement is deferred. No independent target build or optical measurement performed.
 
-### Application update retention caveat
+### Historical application update limitation (v0.8)
 
 Upstream [shelf.c](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/66aade58744e7b35c5bf09799dd537afd798bcf5/src/module/shelf.c) was reviewed: both `put` and streamed `end` install an image in fresh sectors and remove the previous app via `take_out`, which erases the previous app's two data sectors. No data-copy step is visible in these paths. Thus application replacement through these paths is expected to erase saved messages/settings regardless of our unchanged record format. The maintainer subsequently confirmed that updating to v0.8 erased both messages and settings on the tested Mini. Other firmware versions or update paths may behave differently. Copy important messages and note settings externally before updating; use disposable values for the retention check. Persistence across ordinary app reopen and radio power cycling was separately verified by the maintainer. A firmware-side preservation mechanism or an explicit export/import workflow would be required for reliable update retention if the observed path is used. Do not access flash outside the app's documented storage API.
 
@@ -248,7 +244,7 @@ hardware checks, not independent certification.
 Updating from v0.8 to the initial v1.0 candidate erased both
 saved messages and settings, reconfirming the known upstream
 firmware limitation. A firmware-side preservation request
-has been submitted. No fix has been confirmed.
+had been submitted. No fix had been confirmed at the v1.0 release.
 
 Physical optical pulse timing and RAM/stack usage remain
 unmeasured. Host timing results represent simulated nominal
@@ -257,3 +253,32 @@ timing, not measured optical output.
 Third-party application card artwork is not currently
 supported by the upstream Web Apps Manager. The repository
 artwork is retained.
+
+
+## v1.1 validation results
+
+Validated on UV-5R Mini NRFB V0.05 / HW V1.7,
+running Open-UV5R-Mini firmware v1.0.27.
+
+| Validation | Result |
+| --- | --- |
+| Strict host regression tests | PASS |
+| Firmware upgrade retention | PASS |
+| Application update from v1.0 to v1.1 | PASS |
+| Saved message retention | 5/5 PASS |
+| Settings retention | 3/3 PASS |
+| Subsequent power-cycle retention | PASS |
+| Quick Send TEST | PASS |
+| MENU / EXIT stop controls | PASS |
+| Normal radio operation after exiting | PASS |
+
+The upstream firmware storage-preservation fix was
+successfully verified on the maintainer's radio.
+
+Application identity, Morse engine, storage key and
+224-byte record format remain unchanged.
+
+See the [repository compatibility information](../README.md#morse-light).
+
+Physical optical timing and RAM/stack usage remain unmeasured.
+Other hardware variants have not been independently validated.

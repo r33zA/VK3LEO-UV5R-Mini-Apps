@@ -4,26 +4,36 @@ Independent, open-source radio utilities and applications for [Open-UV5R-Mini](h
 
 ## Quick Install
 
-**Use the following repository URL to install stable applications.**
+<a href="https://megathelegend.github.io/Open-UV5R-Mini/remote.html?add=r33zA/VK3LEO-UV5R-Mini-Apps">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://megathelegend.github.io/Open-UV5R-Mini/img/add-apps-dark.svg">
+    <img alt="Add app repository to Open UV-5R Mini" src="https://megathelegend.github.io/Open-UV5R-Mini/img/add-apps-light.svg" width="270" height="66">
+  </picture>
+</a>
+
+Click the button above to open the Web Apps Manager
+and confirm adding the repository.
+
+**Alternatively, copy the stable repository URL:**
 
 ```text
 https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps
 ```
 
 1. Open the [Web Apps Manager](https://megathelegend.github.io/Open-UV5R-Mini/remote.html#apps) using a supported Chromium browser.
-2. Expand **Apps from other people**.
-3. Copy and paste the repository URL above.
-4. Click **Add**.
-5. Connect your radio and install your chosen application.
+2. Open **Radio > App sources** in the new interface, or **Apps from other people** in the older interface.
+3. Paste the repository URL and click **Add**.
+4. Connect your radio and open the **Apps** tab.
+5. Install your chosen application and follow the prompts.
 6. Open **MENU > APPS** on your radio.
 
-Back up your radio before installing applications and review any application-specific warnings.
+Back up your radio before installing applications.
 
 ## Available Applications
 
 | Application | Version | Status |
 | --- | --- | --- |
-| [MORSE LIGHT](#morse-light) | 1.0 | Stable |
+| [MORSE LIGHT](#morse-light) | 1.1 | Stable |
 | [VK HAM REF](#vk-ham-ref) | 0.10 | Development candidate |
 
 ---
@@ -38,8 +48,10 @@ Back up your radio before installing applications and review any application-spe
 
 Send optical Morse code using the UV-5R Mini's built-in flashlight. MORSE LIGHT makes no RF transmission calls and provides ready-to-use messages, custom text and adjustable signalling options.
 
-**Version:** 1.0 — Stable
+**Version:** 1.1 — Stable
 **Minimum firmware:** Open-UV5R-Mini 1.0.26
+
+**Recommended firmware:** Open-UV5R-Mini 1.0.27
 **Licence:** MIT
 
 ### Features
@@ -55,16 +67,7 @@ Send optical Morse code using the UV-5R Mini's built-in flashlight. MORSE LIGHT 
 - Explicit send confirmation and stop controls.
 - SOS distress prosign with dedicated warning.
 
-> [!WARNING]
-> **Application updates and data retention**
->
-> Updating or reinstalling MORSE LIGHT may erase existing saved messages and settings due to a limitation in the upstream Open-UV5R-Mini firmware.
->
-> This behaviour has been confirmed on firmware 1.0.26. Saved messages and settings survive normal radio power cycles.
->
-> A feature request has been submitted to the firmware developer to preserve application data during updates. A fix has not yet been confirmed.
->
-> **Before updating, manually record any important saved messages and settings.**
+**Data retention:** Firmware v1.0.27 resolves the application update storage issue. Users running v1.0.26 should manually back up saved messages and settings before updating. Uninstalling the application erases its stored data.
 
 ### Screenshots
 
@@ -76,9 +79,10 @@ Actual application screenshots captured during v0.8 and v1.0 hardware testing.
 
 ### Documentation and Release
 
-- [Download and release information](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/releases/tag/morse-light-v1.0)
+- [GitHub releases](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps/releases)
 - [Application overview and full screenshot gallery](morse-light/)
 - [Illustrated user guide](morse-light/USER-GUIDE.md)
+- [v1.1 release notes](morse-light/RELEASE-NOTES-1.1.md)
 - [v1.0 release notes](morse-light/RELEASE-NOTES-1.0.md)
 - [Technical documentation and validation history](morse-light/README.md#validation-history)
 
@@ -115,18 +119,18 @@ VK HAM REF is not yet available from the stable repository.
 ## Updating Applications
 
 1. Connect your radio and open the [Web Apps Manager](https://megathelegend.github.io/Open-UV5R-Mini/remote.html#apps).
-2. Expand **Apps from other people**.
-3. Click **Sync** to check your existing repositories for updates.
-4. Review the application-specific warnings.
-5. Click **Update** if a newer version is offered.
+2. Open the Apps tab and select **Updates**.
+3. Choose the application to update and follow the prompts.
+
+The redesigned Web Apps Manager checks repositories
+automatically, normally at intervals of at least ten minutes.
+
+The older interface provides a manual **Sync** button.
 
 You only need to add the repository once.
+Repository checks do not install updates automatically.
 
-**Sync checks for updates; it does not install them automatically.**
-
-MORSE LIGHT users should review the [data retention warning](#morse-light) before updating.
-
-No manual source download or separate Make an App step is needed for normal repository installation.
+No manual source download or separate build step is required.
 
 ## Development
 

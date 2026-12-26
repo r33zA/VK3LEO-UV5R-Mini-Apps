@@ -1,36 +1,27 @@
 # MORSE LIGHT — User guide
 
-> [!WARNING]
-> **Application updates and data retention**
->
-> Updating or reinstalling MORSE LIGHT may erase existing saved messages and settings due to a limitation in the upstream Open-UV5R-Mini firmware.
->
-> This behaviour has been confirmed on firmware 1.0.26. Saved messages and settings survive normal radio power cycles.
->
-> A feature request has been submitted to the firmware developer to preserve application data during updates. A fix has not yet been confirmed.
->
-> **Before updating, manually record any important saved messages and settings.**
-
-This guide describes the functionally validated MORSE LIGHT v1.0.
+This guide describes the functionally validated MORSE LIGHT v1.1.
 
 MORSE LIGHT uses the UV-5R Mini's built-in torch to send optical Morse code. It makes no RF transmit calls. The radio's normal physical PTT controls remain subject to the firmware.
 
-Screenshots show the validated v0.8 and final v1.0 interfaces.
+Screenshots show the validated v0.8, v1.0 and v1.1 interfaces.
 
 ## Install
 
-Requires Open-UV5R-Mini 1.0.26 or later with the documented Light API; persistent storage requires the Store API. Hardware validation was performed on a UV-5R Mini NRFB V0.05 / HW V1.7 running firmware 1.0.26. Other variants have not been independently verified.
+Requires Open-UV5R-Mini 1.0.26 or later with the documented
+Light API. Persistent storage requires the Store API.
 
-1. Back up the radio. Open the [Web Apps Manager](https://megathelegend.github.io/Open-UV5R-Mini/remote.html#apps) using a supported Chromium browser.
-2. Expand **Apps from other people**, add the [stable repository URL](https://github.com/r33zA/VK3LEO-UV5R-Mini-Apps) and connect the radio.
-3. Select **Install**, follow the prompts, then open **MENU > APPS > MORSE LIGHT** on the radio.
-4. For updates, connect and click **Sync**, then **Update** if offered. Write down saved messages and settings before updating: application replacement on the tested firmware erases them.
+Hardware validation was performed on a UV-5R Mini
+NRFB V0.05 / HW V1.7.
 
-The default branch is the stable installation source for MORSE LIGHT v1.0.
+Follow the [Quick Install instructions](../README.md#quick-install)
+using the official repository installation button or repository URL.
 
-<p align="center">
-  <img src="images/screenshots/14-app-manager-warning.png" width="720" alt="Application update warning">
-</p>
+Connect your radio and install MORSE LIGHT. On the radio,
+open **MENU > APPS > MORSE LIGHT**.
+
+For updates, follow the
+[repository update instructions](../README.md#updating-applications).
 
 ## Quick start
 
@@ -136,7 +127,7 @@ Successful saves remain within Settings. Unsaved changes are discarded when leav
 ## About
 
 <p align="center">
-  <img src="images/screenshots/09-about.png" width="200" alt="MORSE LIGHT 1.0 About">
+  <img src="images/screenshots/15-about-v1.1.png" width="200" alt="MORSE LIGHT 1.1 About">
 </p>
 
 ## Timing reference
@@ -161,7 +152,7 @@ These are nominal values verified in simulated host tests. Cooperative firmware 
 </p>
 
 - Messages and settings survive ordinary app reopening and radio power cycles on the tested firmware.
-- Application update or deletion can erase saved data. Keep an external copy of important messages and settings. This is a known firmware limitation; an upstream feature request has been submitted by the maintainer.
+- See the [firmware compatibility information](../README.md#morse-light) for application update and storage behaviour.
 - SAVE FAILED — RETRY: allow at least six seconds between storage writes and retry or cancel. A failed write does not replace the in-app saved record.
 - NO STORAGE API / INVALID SAVED DATA: saved-message actions are unavailable. Settings can be applied for the current session only. Quick and custom messages remain usable if the Light API is available.
 - NO LIGHT API / LIGHT API REQUIRED: the torch feature is unavailable; sending is disabled.
